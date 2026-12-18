@@ -303,10 +303,23 @@ form.add textarea{grid-column:1/-1}
    <div class="chart"><h3 id="fuh">Filamentverbrauch</h3><div id="fuse"></div></div>
    <div class="chart"><h3>Was ich habe (Wert)</h3><div id="fstock"></div></div>
   </div>
+  <div class="chart"><h3>Filament nach Farbe</h3><p class="meta" style="margin:0 0 6px">Was am Lager ist, nach Farbe (alle Materialien zusammen) – Balken in der Farbe der Spule. Darüberfahren zeigt Spulen, Wert und Materialien.</p><div id="fcolor"></div></div>
   <div class="chart"><h3>Ausblick nächste 3 Monate</h3><p class="meta">Schätzung aus den letzten 3 Monaten plus offenen Rechnungen und laufenden Kundenaufträgen.</p><div class="kpis fkpis4" id="fprog"></div><div id="fprognote" class="meta"></div></div>
   <div class="bar" style="margin-top:22px"><h2>Projekte &amp; Aufträge – Zeit und Geld</h2></div>
   <p class="meta">Kosten = Material (inkl. 10 % Fehldruck) + Strom + Maschine, mit den Sätzen aus deinem Rechnungstool. Verkauf = Rechnungsbetrag, sonst fixer Preis, sonst kalkuliert (Preistyp, Standard «Freunde»). Ohne Druckzeit wird mit 15 g pro Stunde geschätzt (~). Eigene Projekte haben nur Kosten.</p>
   <div class="scroll"><table class="stack"><thead><tr><th>Projekt / Auftrag</th><th>Art</th><th>Druckzeit</th><th>Arbeit</th><th>Kosten</th><th>Verkauf</th><th>Gewinn</th></tr></thead><tbody id="fjobs"></tbody></table></div>
+  <details class="chart" style="margin-top:22px"><summary><b>Woher kommen die Zahlen?</b></summary><div class="meta" style="line-height:1.6;margin-top:8px">
+   Der Hub rechnet alles live aus den Daten, die er schon hat – es gibt keine separate Liste.<br>
+   <b>Einnahmen</b> = bezahlte Rechnungen (Rechnungsjournal im Excel-Rechnungstool, «Bezahlt am»).<br>
+   <b>Offene Rechnungen</b> = Rechnungen ohne Bezahlt-Datum.<br>
+   <b>Ausgaben</b> = Einkäufe mit Preis und Status Bestellt, Unterwegs oder Geliefert (aus Bestellmails, dem Warenkorb und «Ausgabe erfassen»). Kategorie aus dem Artikelnamen oder deiner Auswahl.<br>
+   <b>Wert von allem</b> = Filament am Lager (Restgewicht × CHF/kg) + erfasste Einkäufe der Kategorien Drucker &amp; Geräte, Zubehör &amp; Werkzeug, Ersatzteile. Was nie als Einkauf erfasst wurde (z. B. der Drucker), fehlt – unten mit «Ausgabe erfassen» nachtragen.<br>
+   <b>CHF/kg Filament</b> = Preis der Spule, falls eingetragen, sonst Sätze aus deinem Rechnungstool (PLA/PETG 25, Silk/Matt 28, ASA 30, TPU 35, sonst 30).<br>
+   <b>Filament verbraucht, Teile, Druckstunden</b> = «+1 gedruckt» bei Projekten und Aufträgen (Gramm × Stück) plus erledigte LayerForge-Aufträge. Druckzeit aus «Druckzeit min/Stk», sonst geschätzt mit 15 g pro Stunde (~).<br>
+   <b>Kosten pro Projekt/Auftrag</b> = Material + 10 % Fehldruck + Strom (0.15 kW × CHF 0.32/kWh) + Maschine (CHF 0.20/h), wie im Rechnungstool. <b>Arbeitszeit</b> = 10 min Nacharbeit pro Stück + 15 min Einrichten.<br>
+   <b>Verkauf</b> = Rechnungsbetrag, sonst dein fixer Preis, sonst kalkuliert nach Preistyp (Freunde CHF 15/h, gewerblich CHF 30/h, + 20 % Marge).<br>
+   <b>Ausblick</b> = offene Rechnungen + kalkulierter Preis laufender Kundenaufträge; Ausgaben = Durchschnitt der letzten 3 Monate ohne Gerätekäufe; Reichweite = Lagerbestand ÷ Ø Verbrauch.
+  </div></details>
   <div class="bar" style="margin-top:22px"><h2>Ausgabe erfassen</h2></div>
   <p class="meta">Für alles, was nicht über Bestellmails kommt (z. B. Drucker, Werkzeug, Barkauf). Erscheint auch unter Einkäufe.</p>
   <form class="edit" id="fform"><div class="r"><label>Datum<input type="date" id="ff_d" required></label><label>Artikel<input id="ff_a" required placeholder="z. B. Bambu Lab P2S Combo"></label><label>Kategorie<select id="ff_k"></select></label><label>Betrag CHF<input id="ff_p" type="number" min="0" step="0.05" required></label><label>Shop<input id="ff_s" placeholder="optional"></label></div><div><button class="btn sm" type="submit">Ausgabe speichern</button></div></form>
@@ -652,7 +665,7 @@ let ftipEl;function ftip(R){if(!ftipEl){ftipEl=document.createElement('div');fti
 function hbars(R,rows,color,empty,fmt){fmt=fmt||chf0; // rows: [label,value,tipExtra]
  rows=rows.filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]);if(!rows.length){R.innerHTML=`<div class="meta" style="padding:8px 0">${empty}</div>`;return}
  const W=Math.max(280,Math.round(R.clientWidth||420)),lw=Math.min(150,Math.round(W*0.32)),rh=28,H=rows.length*rh,max=Math.max(...rows.map(r=>r[1]));
- R.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="width:${W}px;max-width:100%" role="img" aria-label="Balkendiagramm">${rows.map((r,i)=>{const w=Math.max(3,(W-lw-80)*r[1]/max),y=i*rh+5;return `<text class="ax" x="${lw-8}" y="${y+12}" text-anchor="end">${esc(r[0].length>18?r[0].slice(0,17)+'…':r[0])}</text><g data-tip="<b>${esc(r[0])}</b><br>${esc(fmt===chf0?chf(r[1]):fmt(r[1]))}${r[2]?'<br>'+esc(r[2]):''}"><rect x="${lw}" y="${y-3}" width="${W-lw}" height="${rh-2}" fill="transparent"/><path d="M${lw},${y} h${w-4} q4,0 4,4 v8 q0,4 -4,4 h-${w-4} z" fill="${color(r,i)}"/></g><text class="vl" x="${lw+w+6}" y="${y+12}">${esc(fmt(r[1]))}</text>`}).join('')}</svg>`;ftip(R)}
+ R.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="width:${W}px;max-width:100%" role="img" aria-label="Balkendiagramm">${rows.map((r,i)=>{const w=Math.max(6,(W-lw-80)*r[1]/max),y=i*rh+5;return `<text class="ax" x="${lw-8}" y="${y+12}" text-anchor="end">${esc(r[0].length>18?r[0].slice(0,17)+'…':r[0])}</text><g data-tip="<b>${esc(r[0])}</b><br>${esc(fmt===chf0?chf(r[1]):fmt(r[1]))}${r[2]?'<br>'+esc(r[2]):''}"><rect x="${lw}" y="${y-3}" width="${W-lw}" height="${rh-2}" fill="transparent"/><path d="M${lw},${y} h${(w-4).toFixed(1)} q4,0 4,4 v8 q0,4 -4,4 h-${(w-4).toFixed(1)} z" fill="${color(r,i)}" stroke="var(--line)" stroke-width="1"/></g><text class="vl" x="${lw+w+6}" y="${y+12}">${esc(fmt(r[1]))}</text>`}).join('')}</svg>`;ftip(R)}
 let FV='m';
 function isoWeekStart(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());const wd=(x.getDay()+6)%7;x.setDate(x.getDate()-wd);return x}
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -696,6 +709,11 @@ function finanzen(){
  hbars($('fcat'),FKAT.map(k=>[k,kat[k]||0]),r=>`var(--s${FKAT.indexOf(r[0])+1})`,'Noch keine Ausgaben mit Preis.');
  const PK=['Kundenaufträge','LayerForge','Eigene Projekte','Konstruktionen','Geschenke'];const pk={};evY.forEach(e=>{pk[e.kat]=pk[e.kat]||{g:0,h:0,n:0};pk[e.kat].g+=e.g;pk[e.kat].h+=e.h;pk[e.kat].n++});
  hbars($('fprint'),PK.filter(k=>pk[k]).map(k=>[k,pk[k].g,`${pk[k].n} Teile · ${pk[k].h.toFixed(1)} h`]),r=>`var(--s${PK.indexOf(r[0])+1})`,'Noch nichts als gedruckt gezählt («+1 gedruckt» bei Projekten und Aufträgen).',v=>Math.round(v)+' g');
+ {const fc={};S.fil.forEach(f=>{if(f.status==='Leer')return;const g=f.rest!=null?+f.rest:(f.status==='Neu / verschlossen'?(+f.netto||1000):null);if(g==null||!g)return;const c=hex(f.farbe);const nmF=String(f.farbe||'?').replace(/\s*\(.*$/,'');fc[c]=fc[c]||{g:0,v:0,n:0,c,names:{},mat:{}};const x=fc[c];x.g+=g;x.v+=g/1000*kgPreis(f.material,f.farbe,f.hersteller);x.n++;x.names[nmF]=(x.names[nmF]||0)+g;x.mat[f.material||'?']=(x.mat[f.material||'?']||0)+g});
+  let rows=Object.values(fc).sort((a,b)=>b.g-a.g);const rest=rows.slice(20);rows=rows.slice(0,20);
+  const top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]).map(e=>e[0]);
+  const R2=rows.map(x=>[top(x.names)[0],x.g,`${x.n} Spule${x.n>1?'n':''} · ${chf(x.v)} · ${top(x.mat).join(', ')}`,x.c]);if(rest.length)R2.push([`Weitere (${rest.length})`,rest.reduce((a,r)=>a+r.g,0),chf(rest.reduce((a,r)=>a+r.v,0)),'#8a8f98']);
+  hbars($('fcolor'),R2,r=>r[3],'Kein Filament mit bekannter Restmenge.',v=>(v/1000).toFixed(2).replace('.',',')+' kg')}
  hbars($('fstock'),Object.entries(stock),r=>r[0].startsWith('Filament')?'var(--s1)':'var(--s4)','Noch kein Bestand mit Wert.');
  if(unk)$('fstock').insertAdjacentHTML('beforeend',`<p class="meta">${unk} angebrochene Spule${unk>1?'n':''} ohne Restgewicht nicht mitgerechnet. Geräte und Zubehör = erfasste Einkäufe.</p>`);
  // Ausblick
