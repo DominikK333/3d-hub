@@ -168,6 +168,9 @@ form.add textarea{grid-column:1/-1}
    <div class="droprow" onclick="event.stopPropagation()"><input id="dr_proj" list="dr_projl" placeholder="Projekt (optional, sonst erkennt Claude es)" aria-label="Projekt"><datalist id="dr_projl"></datalist><label class="meta"><input type="checkbox" id="dr_ged"> schon gedruckt (3MF abbuchen)</label><button class="btn alt" type="button" id="dr_pick">Dateien wählen</button><input type="file" id="dr_file" multiple hidden></div>
    <div id="dr_out" class="meta" aria-live="polite"></div>
   </div>
+  <div class="note" id="autobox"><b>Automatik</b> · <span id="autostat">läuft täglich 20:30 auf dem Laptop (Archiv, Eingang, Rechnungen)</span>
+   <div class="droprow"><button class="btn alt sm" id="b-auto-setup" hidden>Automatik einrichten</button><button class="btn sm" id="b-auto-run" hidden>Jetzt ausführen</button></div>
+   <pre class="ans" id="autoout" hidden></pre></div>
   <div class="two">
    <div>
     <div class="bar"><h2>Einkaufsliste</h2></div>
@@ -677,7 +680,7 @@ async function graphLoad(){
  if(!meta.ok)throw new Error('HTTP '+meta.status);
  const m=await meta.json();etag=m.eTag;const r=await gfetch(GRAPH_PATH+':/content');const d=await r.json();
  const n=mergeInto(S,d);ls.set('hub3d-data',JSON.stringify(snapshot()));ready=true;all();
- $('modepill').textContent='Web-App · OneDrive verbunden · '+new Date().toTimeString().slice(0,5);return n;
+ $('modepill').textContent='Web-App · OneDrive verbunden · '+new Date().toTimeString().slice(0,5);if(!window.__ag){window.__ag=1;autoGraph()}return n;
 }
 async function graphSave(){
  if(!GRAPH_PATH)return;if(gbusy){clearTimeout(wt);wt=setTimeout(graphSave,1500);return}gbusy=true;
@@ -749,6 +752,26 @@ async function excelSync(silent){
  }catch(e){if(!silent)toast('Excel-Abgleich: '+e.message)}
 }
 
+/* ---------- Automatik (Windows-Aufgabe) ---------- */
+const AUTO_TASK='3D-Druck Hub Automatik';
+const psq=s=>"'"+String(s).replace(/'/g,"''")+"'";
+async function autoLogTail(n){try{return(await desk.fs.readFile(join(base(),'00_HUB','System','automatik_log.txt'),'utf8')).trim().split(/\r?\n/).slice(-n)}catch(e){return[]}}
+async function autoDesk(){
+ const sys=join(base(),'00_HUB','System');const st=$('autostat');
+ $('b-auto-setup').hidden=false;$('b-auto-run').hidden=false;
+ const ps=c=>desk.childProcess.exec('powershell -NoProfile -ExecutionPolicy Bypass -Command "'+c.replace(/"/g,'\\"')+'"',{cwd:base(),timeout:120000});
+ const next=async()=>{try{const r=await ps("(Get-ScheduledTaskInfo -TaskName "+psq(AUTO_TASK)+").NextRunTime.ToString('dd.MM. HH:mm')");return r.stdout.trim()}catch(e){return''}};
+ const setup=async(silent)=>{try{const r=await desk.childProcess.exec('powershell -NoProfile -ExecutionPolicy Bypass -File "'+join(sys,'hub_automatik_einrichten.ps1')+'"',{cwd:base(),timeout:120000});if(!silent)toast(r.stdout.trim().split('\n').pop()||'Automatik eingerichtet');return true}catch(e){if(!silent)toast('Einrichten fehlgeschlagen: '+e.message);return false}};
+ const show=async()=>{const n=await next();const last=(await autoLogTail(1))[0]||'';st.textContent=n?`eingerichtet · nächster Lauf ${n}`+(last?` · zuletzt: ${last.slice(0,16).replace('T',' ')}`:''):'noch nicht eingerichtet';$('b-auto-setup').textContent=n?'Neu einrichten':'Automatik einrichten'};
+ $('b-auto-setup').onclick=async()=>{await setup(false);await show()};
+ $('b-auto-run').onclick=async()=>{const o=$('autoout');o.hidden=false;o.textContent='Läuft … (Archiv, Eingang, Rechnungen – kann 1–2 Minuten dauern)';$('b-auto-run').disabled=true;
+  try{await desk.childProcess.exec('powershell -NoProfile -ExecutionPolicy Bypass -File "'+join(sys,'hub_automatik.ps1')+'"',{cwd:base(),timeout:1800000})}catch(e){o.textContent='Fehler: '+e.message}
+  const l=await autoLogTail(40);const k=l.map(x=>x.includes('--- Start')).lastIndexOf(true);o.textContent=(k>=0?l.slice(k):l).join('\n')||o.textContent;$('b-auto-run').disabled=false;toast('Automatik ausgeführt');await show();rescan()};
+ if(!(await next())&&await desk.fs.exists(join(sys,'hub_automatik_einrichten.ps1')).catch(()=>false)){if(await setup(true))toast('Automatik eingerichtet – läuft jetzt täglich 20:30')}
+ await show();
+}
+async function autoGraph(){try{const r=await gfetch(GRAPH_PATH.replace(/hub-daten\.json$/,'System/automatik_log.txt')+':/content');if(!r.ok)return;const l=(await r.text()).trim().split(/\r?\n/);const last=l[l.length-1]||'';$('autostat').textContent='läuft täglich 20:30 auf dem Laptop'+(last?` · zuletzt: ${last.slice(0,16).replace('T',' ')}`:'')+' · sofort: Windows-App oder Automatik_jetzt_ausfuehren.bat im Ordner'}catch(e){}}
+
 async function afterAccess(){
  $('modepill').textContent='Windows-App · Ordner wird gelesen …';
  $('b-studio').hidden=false;$('b-folder').hidden=false;$('b-excel').hidden=false;$('b-excel').onclick=()=>excelSync(false);
@@ -758,7 +781,7 @@ async function afterAccess(){
  $('b-clean').onclick=async()=>{const o=$('cleanout');o.hidden=false;o.textContent='Läuft … (grosse OneDrive-Dateien werden für den Duplikat-Vergleich kurz geladen)';
   try{const r=await desk.childProcess.exec('powershell -NoProfile -ExecutionPolicy Bypass -File "'+join(base(),'Ordner_aufraeumen.ps1')+'"',{cwd:base(),timeout:1800000});o.textContent=(r.stdout+'\n'+r.stderr).trim().split('\n').slice(-40).join('\n');toast('Aufräumen fertig');rescan()}catch(e){o.textContent='Fehler: '+e.message}};
  if(loaded>=Object.keys(C).length+1&&!deskSynced)deskSync();
- rescan();
+ rescan();autoDesk();
 }
 async function startOnline(){
  MODE='db';$('modepill').textContent='Online · Claude-Datenbank';
