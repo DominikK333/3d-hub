@@ -592,7 +592,8 @@ function renderCards(R,l,empty){
    ${pos.map((x,i)=>`<div class="r"><label>Teil<input name="t${i}" value="${esc(x.teil)}"></label><label>Material<input name="m${i}" value="${esc(x.material)}"></label><label>Farbe<input name="f${i}" value="${esc(x.farbe)}"></label><label>Marke<input name="h${i}" value="${esc(x.hersteller||'')}" placeholder="beliebig"></label><label>Gramm/Stk<input name="g${i}" type="number" min="0" step="0.1" value="${esc(x.gramm)}"></label><label>Anzahl<input name="a${i}" type="number" min="1" value="${esc(x.anzahl||1)}"></label><label>Gedruckt<input name="d${i}" type="number" min="0" value="${esc(+x.gedruckt||0)}"></label></div>`).join('')}
    <label>Notiz<textarea name="notiz" rows="2">${esc(p.notiz||'')}</textarea></label>
    <div><button class="btn sm" type="submit">Speichern</button></div></form></details>
-  <details><summary>Teile hinzufügen</summary><textarea data-pt="${esc(p.id)}" rows="3" placeholder="Teil; Material; Farbe; Gramm; Anzahl&#10;z. B. Halter; PETG; Schwarz; 45; 4"></textarea><button class="btn alt sm" data-padd="${esc(p.id)}">Übernehmen</button> <button class="btn alt sm" data-pdel="${esc(p.id)}">Löschen</button></details></div>`}).join(''):empty;
+  <details><summary>Teile hinzufügen</summary><textarea data-pt="${esc(p.id)}" rows="3" placeholder="Teil; Material; Farbe; Gramm; Anzahl&#10;z. B. Halter; PETG; Schwarz; 45; 4"></textarea><button class="btn alt sm" data-padd="${esc(p.id)}">Übernehmen</button> <button class="btn alt sm" data-pdel="${esc(p.id)}">Löschen</button></details>
+  <div style="margin-top:6px">${p.typ==='Kundenauftrag'?`<button class="btn alt sm" data-pmv="${esc(p.id)}" data-to="p">→ Zu Projekten verschieben</button>`:`<button class="btn alt sm" data-pmv="${esc(p.id)}" data-to="a">→ Zu Aufträgen verschieben</button>`}</div></div>`}).join(''):empty;
  const P=id=>S.proj.find(x=>x.id===id);
  R.querySelectorAll('[data-pst]').forEach(s=>s.onchange=()=>save('projects',s.dataset.pst,{status:s.value},'Status gespeichert'));
  R.querySelectorAll('[data-pp]').forEach(b=>b.onclick=async()=>{const p=P(b.dataset.pp);const pos=structuredClone(p.positionen);const x=pos[+b.dataset.i];let f=bestSpool(x.material,x.farbe,+x.gramm);if(f&&x.hersteller&&!String(f.hersteller||'').toLowerCase().includes(String(x.hersteller).split(/\s+/)[0].toLowerCase()))f=null;x.gedruckt=(+x.gedruckt||0)+1;
@@ -606,6 +607,10 @@ function renderCards(R,l,empty){
   const pos=structuredClone(p.positionen||[]).map((x,i)=>({...x,teil:v('t'+i)||x.teil,material:v('m'+i),farbe:v('f'+i),hersteller:v('h'+i)||undefined,gramm:+v('g'+i)||0,anzahl:Math.max(1,+v('a'+i)||1),gedruckt:Math.max(0,+v('d'+i)||0)}));
   pos.forEach(x=>{if(!x.hersteller)delete x.hersteller});save('projects',p.id,{name:v('name')||p.name,typ:v('typ'),kunde:v('kunde')||null,frist:v('frist')||null,notiz:v('notiz')||null,positionen:pos},'Projekt gespeichert')});
  R.querySelectorAll('[data-pdel]').forEach(b=>b.onclick=()=>{if(confirm('Wirklich löschen? (Lieber auf «fertig» setzen – dann wird verrechnet und archiviert.)'))save('projects',b.dataset.pdel,{geloescht:true},'Gelöscht')});
+ R.querySelectorAll('[data-pmv]').forEach(b=>b.onclick=()=>{const p=P(b.dataset.pmv);
+  if(b.dataset.to==='p'){if(confirm('«'+p.name+'» zu den Projekten verschieben? Es wird dann als eigenes Projekt geführt (ohne Kunde, keine Rechnung).'))save('projects',p.id,{typ:'Eigenes',kunde:null},'Zu Projekten verschoben')}
+  else{let k=p.kunde||'';try{const r=prompt('Für welchen Kunden ist «'+p.name+'»?',k);if(r===null)return;k=r.trim()}catch(e){}
+   if(!k)return toast('Bitte Kunde angeben (oder unter «Bearbeiten» eintragen)');save('projects',p.id,{typ:'Kundenauftrag',kunde:k},'Zu Aufträgen verschoben')}});
 }
 
 $('kaform').onsubmit=e=>{e.preventDefault();const name=$('ka_name').value.trim(),kunde=$('ka_kunde').value.trim();if(!name||!kunde)return;
