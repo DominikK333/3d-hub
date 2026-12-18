@@ -135,6 +135,7 @@ pre.ans{font:12px/1.5 var(--mono)}
 .more{margin-top:6px;width:100%;font-size:13px}
 .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--panel2);color:var(--ink);border:1px solid var(--baby);font-size:14px;padding:10px 16px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;box-shadow:0 8px 24px rgba(0,0,0,.4)}
 .toast.on{opacity:1}
+.drop{border:1.5px dashed var(--baby);border-radius:8px;padding:14px 16px;margin:0 0 18px;background:var(--panel);cursor:pointer;transition:background .15s}.drop.over{background:var(--panel2)}.drop b{color:var(--baby)}.droprow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.droprow input[type=text],.droprow input:not([type]){flex:1 1 180px;min-width:0}.droprow label{display:flex;gap:6px;align-items:center}
 .note{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--baby);padding:10px 14px;border-radius:6px;margin-bottom:14px;font-size:13.5px}
 @media(max-width:600px){.slots{gap:4px}.slot{font-size:10px;padding:6px 2px;overflow-wrap:anywhere}nav{position:fixed;top:auto;bottom:0;left:0;right:0;border-bottom:0;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}nav a{padding:12px 12px 10px;border-bottom:0;border-top:2px solid transparent}nav a.on{border-top-color:var(--baby)}main{padding-bottom:90px}.toast{bottom:70px}}
 .pcard{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px}
@@ -162,6 +163,11 @@ form.add textarea{grid-column:1/-1}
 
 <main class="wrap">
  <section class="view" id="v-uebersicht">
+  <div class="drop" id="drop" tabindex="0" role="button" aria-label="Dateien ablegen">
+   <b>⇪ Dateien hier ablegen</b> <span class="meta">Listen (Excel, PDF, Foto), Modelle (STL, STEP, 3MF), Rechnungen – alles landet in 00_EINGANG und wird automatisch zugeordnet: Projekt anlegen, Bedarf, Warenkorb, Ablage.</span>
+   <div class="droprow" onclick="event.stopPropagation()"><input id="dr_proj" list="dr_projl" placeholder="Projekt (optional, sonst erkennt Claude es)" aria-label="Projekt"><datalist id="dr_projl"></datalist><label class="meta"><input type="checkbox" id="dr_ged"> schon gedruckt (3MF abbuchen)</label><button class="btn alt" type="button" id="dr_pick">Dateien wählen</button><input type="file" id="dr_file" multiple hidden></div>
+   <div id="dr_out" class="meta" aria-live="polite"></div>
+  </div>
   <div class="two">
    <div>
     <div class="bar"><h2>Einkaufsliste</h2></div>
@@ -189,6 +195,7 @@ form.add textarea{grid-column:1/-1}
   <form class="add" id="prform">
    <input id="pr_name" placeholder="Projektname, z. B. Roboterarm" required aria-label="Projektname">
    <select id="pr_typ" aria-label="Typ"><option>Konstruktion</option><option>Eigenes</option><option>Kundenauftrag</option><option>Geschenk</option></select>
+   <input id="pr_kunde" placeholder="Kunde (für Rechnung, optional)" aria-label="Kunde">
    <textarea id="pr_list" rows="3" placeholder="Teile, eine Zeile pro Teil:&#10;Teil; Material; Farbe; Gramm; Anzahl&#10;Basis; PETG; Schwarz; 120; 1" aria-label="Teileliste"></textarea>
    <button class="btn" type="submit">Projekt anlegen</button>
   </form>
@@ -245,8 +252,8 @@ form.add textarea{grid-column:1/-1}
  </section>
 
  <section class="view" id="v-auftraege">
-  <div class="bar"><h2>Kundenaufträge (LayerForge)</h2></div>
-  <div class="scroll"><table class="stack"><thead><tr><th>Frist</th><th>Auftrag</th><th>Typ</th><th>Ampel</th><th>Status</th></tr></thead><tbody id="jtab"></tbody></table></div>
+  <div class="bar"><h2>Kundenaufträge</h2></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Frist</th><th>Auftrag</th><th>Typ</th><th>Ampel</th><th>Status</th><th>Rechnung</th></tr></thead><tbody id="jtab"></tbody></table></div>
  </section>
 
  <section class="view" id="v-assistent">
@@ -380,8 +387,9 @@ $('pform').onsubmit=e=>{e.preventDefault();add('purchases',{id:'p'+Date.now(),ar
 const JST=['offen','angenommen','in Arbeit','erledigt','abgelehnt','abgelaufen'];
 function jobs(){
  const amp={Grün:'var(--ok)',Gelb:'var(--warn)',Rot:'var(--hot)'};
- $('jtab').innerHTML=S.jobs.length?[...S.jobs].sort((a,b)=>(a.nr||0)-(b.nr||0)).map(j=>`<tr><td>${esc(j.frist)}</td><td><b>${esc(j.titel)}</b><div class="meta">${esc(j.einschaetzung||'')}</div></td><td>${esc(j.typ)}</td><td><span class="tag" style="background:${amp[j.ampel]||'var(--line)'};color:#071425">${esc(j.ampel)}</span></td><td><select data-j="${esc(j.id)}" aria-label="Status">${JST.map(s=>`<option${s===j.status?' selected':''}>${s}</option>`).join('')}</select></td></tr>`).join(''):'<tr><td colspan="5" class="meta">Keine Aufträge.</td></tr>';
+ $('jtab').innerHTML=S.jobs.length?[...S.jobs].sort((a,b)=>(a.nr||0)-(b.nr||0)).map(j=>`<tr><td>${esc(j.frist)}</td><td><b>${esc(j.titel)}</b><div class="meta">${esc(j.einschaetzung||'')}</div></td><td>${esc(j.typ)}</td><td><span class="tag" style="background:${amp[j.ampel]||'var(--line)'};color:#071425">${esc(j.ampel)}</span></td><td><select data-j="${esc(j.id)}" aria-label="Status">${JST.map(s=>`<option${s===j.status?' selected':''}>${s}</option>`).join('')}</select></td><td>${j.rechnung_nr?`<b>${esc(j.rechnung_nr)}</b><div class="meta">${esc(j.rechnung_status||'offen')}${j.rechnung_betrag?' · CHF '+esc(Number(j.rechnung_betrag).toFixed(2)):''}</div>`:j.rechnung==='angefordert'?'<span class="meta">wird erstellt</span>':j.status==='erledigt'?`<button class="btn alt sm" data-rg="${esc(j.id)}">Rechnung</button>`:''}</td></tr>`).join(''):'<tr><td colspan="6" class="meta">Keine Aufträge.</td></tr>';
  $('jtab').querySelectorAll('[data-j]').forEach(s=>s.onchange=()=>save('jobs',s.dataset.j,{status:s.value},'Status gespeichert'));
+ $('jtab').querySelectorAll('[data-rg]').forEach(b=>b.onclick=async()=>{const j=S.jobs.find(x=>x.id===b.dataset.rg);const k=prompt('Kunde (Name wie im Rechnungstool):',j.kunde||'');if(!k)return;await save('jobs',j.id,{kunde:k.trim(),rechnung:'angefordert'},'');await add('requests',{id:'r'+Date.now(),typ:'rechnung',titel:'Rechnung erstellen',beschreibung:'Auftrag '+j.id+' ('+(j.titel||'')+') für '+k.trim(),job:j.id,status:'offen',at:today()+' '+new Date().toTimeString().slice(0,5)},'Rechnung wird beim nächsten Check erstellt (PDF in 03_Rechnungen)')});
 }
 
 /* ---------- Dateien & Slicer ---------- */
@@ -500,6 +508,31 @@ function parseLines(t){ // "Teil; Material; Farbe; Gramm; Anzahl"
   const num=s=>+(String(s||'').replace(/[^0-9.]/g,''))||0;
   return {teil:p[0]||'Teil',material:(p[1]||'PLA').toUpperCase().replace('BASIC','').trim(),farbe:p[2]||'beliebig',gramm:num(p[3]),anzahl:num(p[4])||1,gedruckt:0}}).filter(x=>x.gramm>0);
 }
+/* ---------- Ablage → 00_EINGANG ---------- */
+const clean=s=>String(s||'').replace(/[\\/:*?"<>|#%]/g,'-').replace(/\s+/g,' ').trim();
+async function graphUpload(rel,file){
+ const root=GRAPH_PATH.replace(/\/00_HUB\/hub-daten\.json$/,'');const ip=root+'/'+rel;
+ if(file.size<=4e6){const r=await gfetch(ip+':/content?@microsoft.graph.conflictBehavior=rename',{method:'PUT',body:file});if(!r.ok)throw new Error('Upload '+r.status);return}
+ const s=await gfetch(ip+':/createUploadSession',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({item:{'@microsoft.graph.conflictBehavior':'rename'}})});if(!s.ok)throw new Error('Upload '+s.status);
+ const{uploadUrl}=await s.json();const CH=3276800;
+ for(let a=0;a<file.size;a+=CH){const b=Math.min(a+CH,file.size);const r=await fetch(uploadUrl,{method:'PUT',headers:{'Content-Range':`bytes ${a}-${b-1}/${file.size}`},body:file.slice(a,b)});if(!r.ok&&r.status!==202)throw new Error('Upload '+r.status)}
+}
+async function toEingang(fl){
+ fl=[...fl];if(!fl.length)return;const proj=clean($('dr_proj').value);const ged=$('dr_ged').checked;
+ const parts=['00_EINGANG',...(ged?['gedruckt']:proj?[proj]:[])];const out=$('dr_out');let ok=0,err='';
+ if(MODE!=='graph'&&!desk?.fs&&!(dir&&dir.name!=='00_HUB')){out.textContent=dir?'Bitte den ganzen Ordner «3d druck» verbinden (nicht nur 00_HUB).':MODE==='db'?'Im Online-Hub geht das Ablegen nicht direkt: Datei hier im Chat an Claude senden, oder Web-App bzw. Windows-App nutzen.':'Zuerst oben «Ordner verbinden» (ganzer Ordner «3d druck») oder in der Web-App mit Microsoft anmelden.';return}
+ for(const f of fl){const name=clean(f.name);out.textContent=`Lade ${name} … (${ok+1}/${fl.length})`;
+  try{if(MODE==='graph')await graphUpload(parts.join('/')+'/'+name,f);
+   else if(desk?.fs){const p=join(base(),...parts);await desk.fs.mkdir(p,{recursive:true}).catch(()=>{});await desk.fs.writeFile(join(p,name),new Uint8Array(await f.arrayBuffer()))}
+   else{let h=dir;for(const s of parts)h=await h.getDirectoryHandle(s,{create:true});const w=await(await h.getFileHandle(name,{create:true})).createWritable();await w.write(f);await w.close()}
+   ok++}catch(e){err=e.message||String(e)}}
+ if(ok)await add('requests',{id:'r'+Date.now(),typ:'eingang',titel:'Eingang verarbeiten',beschreibung:`${ok} Datei(en) in ${parts.join('\\')}`+(proj&&!ged?` · Projekt ${proj}`:'')+(ged?' · gedruckt, abbuchen':''),status:'offen',at:today()+' '+new Date().toTimeString().slice(0,5)},'');
+ out.innerHTML=(ok?`✓ ${ok} Datei${ok>1?'en':''} in ${esc(parts.join('\\'))} abgelegt. Claude ordnet sie beim Abend-Check zu – sofort: im Chat «Hub-Aufgaben erledigen».`:'')+(err?` <span style="color:var(--hot)">Fehler: ${esc(err)}</span>`:'');
+ $('dr_file').value='';
+}
+{const d=$('drop');d.onclick=()=>$('dr_file').click();d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('dr_file').click()}};$('dr_pick').onclick=()=>$('dr_file').click();$('dr_file').onchange=e=>toEingang(e.target.files);
+ ['dragenter','dragover'].forEach(v=>d.addEventListener(v,e=>{e.preventDefault();d.classList.add('over')}));['dragleave','drop'].forEach(v=>d.addEventListener(v,e=>{e.preventDefault();d.classList.remove('over')}));d.addEventListener('drop',e=>toEingang(e.dataTransfer.files));}
+
 function projects(){
  const d=demand();
  $('bedarf').innerHTML=d.length?`<div class="scroll"><table class="stack"><thead><tr><th>Material · Farbe</th><th>Benötigt</th><th>Am Lager</th><th>Bestellt</th><th>Fehlt</th><th>Projekte</th></tr></thead><tbody>${d.map(x=>`<tr><td><span class="chip" style="display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:6px;background:${esc(hex(x.farbe))}"></span><b>${esc(x.material)}</b> ${esc(x.farbe)}</td><td>${x.g?x.g+' g':'–'}</td><td>${x.stock} g</td><td>${x.inc?x.inc+' g':'–'}</td><td>${x.miss?`<span class="tag low">${x.miss} g · ${x.spulen} Spule${x.spulen>1?'n':''}</span>`:'<span class="tag">gedeckt</span>'}</td><td class="meta">${esc(x.projekte.join(', '))}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Kein Bedarf – lege ein Projekt mit Teilen an.</div>';
@@ -510,12 +543,14 @@ function projects(){
   :`<div class="row"><div class="chip" style="background:var(--baby)"></div><div><h4>Im Warenkorb bei ${esc(s)}</h4><div class="meta">${lines(l)}</div></div><div class="acts"><a class="btn alt" style="text-decoration:none;display:inline-flex;align-items:center" href="${esc(CART[s]||'#')}" target="_blank" rel="noopener">Zum Warenkorb</a><button class="btn" data-ordered="${esc(s)}">Bestellt</button></div></div>`).join(''):'<div class="empty">Keine Bestellung nötig – Bestand deckt alles.</div>';
  if($('b-cart'))$('b-cart').onclick=()=>add('requests',{id:'r'+Date.now(),typ:'warenkorb',titel:'Warenkorb füllen',beschreibung:'Bedarfs-Einkäufe (Geplant) in die Shop-Warenkörbe legen, nicht bestellen',status:'offen',at:today()+' '+new Date().toTimeString().slice(0,5)},'Claude füllt den Warenkorb beim nächsten Check – sofort: im Chat «Hub-Aufgaben erledigen»');
  $('order').querySelectorAll('[data-ordered]').forEach(b=>b.onclick=async()=>{for(const p of shops[b.dataset.ordered])await put('purchases',{...p,status:'Bestellt',datum:today()});toast('Als bestellt markiert');if(MODE!=='db')all()});
- const l=live(S.proj).sort((a,b)=>PRS.indexOf(a.status)-PRS.indexOf(b.status)||(b.geaendert||0)-(a.geaendert||0));
+ const arch=live(S.proj).filter(p=>p.archiviert);$('dr_projl').innerHTML=live(S.proj).filter(p=>!p.archiviert).map(p=>`<option value="${esc(p.name)}">`).join('');
+ const l=live(S.proj).filter(p=>!p.archiviert).sort((a,b)=>PRS.indexOf(a.status)-PRS.indexOf(b.status)||(b.geaendert||0)-(a.geaendert||0));
  $('plist').innerHTML=l.length?l.map(p=>{const pos=p.positionen||[];const tot=pos.reduce((a,x)=>a+(+x.gramm||0)*(+x.anzahl||1),0);const done=pos.reduce((a,x)=>a+(+x.gramm||0)*Math.min(+x.anzahl||1,+x.gedruckt||0),0);
-  return `<div class="pcard"><div class="phead"><div><h4>${esc(p.name)}</h4><div class="meta">${esc(p.typ||'Projekt')} · ${pos.length} Teile · ${Math.round(tot)} g gesamt · ${tot?Math.round(done/tot*100):0} % gedruckt</div></div><select data-pst="${esc(p.id)}" aria-label="Status">${PRS.map(s=>`<option${s===p.status?' selected':''}>${s}</option>`).join('')}</select></div>
+  return `<div class="pcard"><div class="phead"><div><h4>${esc(p.name)}</h4><div class="meta">${esc(p.typ||'Projekt')}${p.kunde?' · Kunde '+esc(p.kunde):''}${p.rechnung_nr?' · Rechnung '+esc(p.rechnung_nr)+(p.rechnung_status?' ('+esc(p.rechnung_status)+')':''):''} · ${pos.length} Teile · ${Math.round(tot)} g gesamt · ${tot?Math.round(done/tot*100):0} % gedruckt</div></div><select data-pst="${esc(p.id)}" aria-label="Status">${PRS.map(s=>`<option${s===p.status?' selected':''}>${s}</option>`).join('')}</select></div>
   <div class="meter"><i style="width:${tot?Math.round(done/tot*100):0}%"></i></div>
   <div class="ptab">${pos.map((x,i)=>`<div class="prow"><span class="chip" style="width:16px;height:16px;background:${esc(hex(x.farbe))}"></span><span><b>${esc(x.teil)}</b> <span class="meta">${esc(x.material)} ${esc(x.farbe)} · ${esc(x.gramm)} g × ${esc(x.anzahl||1)}</span></span><span class="meta">${+x.gedruckt||0}/${x.anzahl||1}</span><button class="btn alt sm" data-pp="${esc(p.id)}" data-i="${i}" ${(+x.gedruckt||0)>=(+x.anzahl||1)?'disabled':''}>+1 gedruckt</button><button class="btn alt sm" data-pd="${esc(p.id)}" data-i="${i}" aria-label="Teil entfernen">✕</button></div>`).join('')||'<div class="meta">Noch keine Teile.</div>'}</div>
-  <details><summary>Teile hinzufügen</summary><textarea data-pt="${esc(p.id)}" rows="3" placeholder="Teil; Material; Farbe; Gramm; Anzahl&#10;z. B. Halter; PETG; Schwarz; 45; 4"></textarea><button class="btn alt sm" data-padd="${esc(p.id)}">Übernehmen</button> <button class="btn alt sm" data-pdel="${esc(p.id)}">Projekt löschen</button></details></div>`}).join(''):'<div class="empty">Noch keine Projekte. Oben ein Projekt anlegen, eine 3MF hinzufügen – oder Claude im Chat eine Teileliste geben.</div>';
+  <details><summary>Teile hinzufügen</summary><textarea data-pt="${esc(p.id)}" rows="3" placeholder="Teil; Material; Farbe; Gramm; Anzahl&#10;z. B. Halter; PETG; Schwarz; 45; 4"></textarea><button class="btn alt sm" data-padd="${esc(p.id)}">Übernehmen</button> <button class="btn alt sm" data-pdel="${esc(p.id)}">Projekt löschen</button></details></div>`}).join(''):'<div class="empty">Noch keine Projekte. Oben Dateien ablegen, ein Projekt anlegen – oder Claude im Chat eine Teileliste geben.</div>';
+ if(arch.length)$('plist').insertAdjacentHTML('beforeend',`<p class="meta">${arch.length} fertige${arch.length>1?'':'s'} Projekt${arch.length>1?'e':''} archiviert (99_Archiv): ${arch.map(p=>esc(p.name)).join(', ')}</p>`);
  const P=id=>S.proj.find(x=>x.id===id);
  $('plist').querySelectorAll('[data-pst]').forEach(s=>s.onchange=()=>save('projects',s.dataset.pst,{status:s.value},'Status gespeichert'));
  $('plist').querySelectorAll('[data-pp]').forEach(b=>b.onclick=async()=>{const p=P(b.dataset.pp);const pos=structuredClone(p.positionen);const x=pos[+b.dataset.i];const f=bestSpool(x.material,x.farbe,+x.gramm);x.gedruckt=(+x.gedruckt||0)+1;
@@ -525,7 +560,7 @@ function projects(){
  $('plist').querySelectorAll('[data-pdel]').forEach(b=>b.onclick=()=>{if(confirm('Projekt löschen?'))save('projects',b.dataset.pdel,{geloescht:true},'Projekt gelöscht')});
 }
 $('prform').onsubmit=e=>{e.preventDefault();const name=$('pr_name').value.trim();if(!name)return;const pos=parseLines($('pr_list').value);
- add('projects',{id:'pr'+Date.now().toString(36),name,typ:$('pr_typ').value,status:'geplant',positionen:pos,erstellt:today()},pos.length?`Projekt mit ${pos.length} Teilen angelegt`:'Projekt angelegt');e.target.reset()};
+ add('projects',{id:'pr'+Date.now().toString(36),name,typ:$('pr_typ').value,...($('pr_kunde').value.trim()?{kunde:$('pr_kunde').value.trim()}:{}),status:'geplant',positionen:pos,erstellt:today()},pos.length?`Projekt mit ${pos.length} Teilen angelegt`:'Projekt angelegt');e.target.reset()};
 
 /* ---------- 3MF lesen (Bambu Studio / Orca / Prusa) ---------- */
 async function unzipText(buf,want){ // liest ausgewählte Dateien aus einem ZIP
