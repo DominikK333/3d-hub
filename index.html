@@ -257,6 +257,10 @@ form.add textarea{grid-column:1/-1}
 
  <section class="view" id="v-auftraege">
   <div class="bar"><h2>Kundenaufträge</h2></div>
+  <details class="note"><summary><b>+ Neuer Kundenauftrag</b></summary>
+   <form class="edit" id="kaform"><div class="r"><label>Auftrag<input id="ka_name" required placeholder="z. B. Engel für Gabi"></label><label>Kunde<input id="ka_kunde" required placeholder="Name wie im Rechnungstool"></label><label>Frist<input id="ka_frist" type="date"></label></div>
+   <label>Teile (eine Zeile pro Teil: Teil; Material; Farbe; Gramm; Anzahl – Marke optional am Schluss)<textarea id="ka_list" rows="3" placeholder="Engel; PLA+; Weiss; 52; 10; eSun"></textarea></label>
+   <div><button class="btn sm" type="submit">Auftrag anlegen</button> <span class="meta">Bedarf, Warenkorb, Rechnung und Archiv laufen danach automatisch.</span></div></form></details>
   <div class="scroll"><table class="stack"><thead><tr><th>Frist</th><th>Auftrag</th><th>Typ</th><th>Ampel</th><th>Status</th><th>Rechnung</th></tr></thead><tbody id="jtab"></tbody></table></div>
   <div class="bar" style="margin-top:22px"><h2>Rechnungen</h2></div>
   <p class="meta">Kommt aus dem Journal deines Rechnungstools. Bezahlt-Datum und Zahlungsart kannst du hier ändern – der Abend-Check trägt es ins Excel ein (und umgekehrt). Zahlungsbestätigungen in Outlook oder im Eingang werden automatisch erkannt.</p>
@@ -596,6 +600,9 @@ function projects(){
   pos.forEach(x=>{if(!x.hersteller)delete x.hersteller});save('projects',p.id,{name:v('name')||p.name,typ:v('typ'),kunde:v('kunde')||null,frist:v('frist')||null,notiz:v('notiz')||null,positionen:pos},'Projekt gespeichert')});
  $('plist').querySelectorAll('[data-pdel]').forEach(b=>b.onclick=()=>{if(confirm('Projekt löschen?'))save('projects',b.dataset.pdel,{geloescht:true},'Projekt gelöscht')});
 }
+$('kaform').onsubmit=e=>{e.preventDefault();const name=$('ka_name').value.trim(),kunde=$('ka_kunde').value.trim();if(!name||!kunde)return;
+ const pos=$('ka_list').value.split(/\n/).map(l=>l.split(';').map(s=>s.trim())).filter(c=>c[0]).map(c=>{const x={teil:c[0],material:c[1]||'PLA',farbe:c[2]||'',gramm:+c[3]||0,anzahl:Math.max(1,+c[4]||1),gedruckt:0};if(c[5])x.hersteller=c[5];return x});
+ add('projects',{id:'pr'+Date.now().toString(36),name,typ:'Kundenauftrag',kunde,...($('ka_frist').value?{frist:$('ka_frist').value}:{}),status:'geplant',positionen:pos,erstellt:today()},'Kundenauftrag angelegt');e.target.reset();e.target.closest('details').open=false};
 $('prform').onsubmit=e=>{e.preventDefault();const name=$('pr_name').value.trim();if(!name)return;const pos=parseLines($('pr_list').value);
  add('projects',{id:'pr'+Date.now().toString(36),name,typ:$('pr_typ').value,...($('pr_kunde').value.trim()?{kunde:$('pr_kunde').value.trim()}:{}),status:'geplant',positionen:pos,erstellt:today()},pos.length?`Projekt mit ${pos.length} Teilen angelegt`:'Projekt angelegt');e.target.reset()};
 
