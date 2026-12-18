@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D-Druck Hub</title>
+<meta name="claude:search" content="Zentrale Übersicht für einen 3D-Drucker: Filamentbestand mit Restmengen, Zubehör-Checkliste, Materialeinkäufe, Kundenaufträge und Druckdateien, die sich im Slicer öffnen lassen. Man bucht Verbrauch, hakt Ausstattung ab, plant Einkäufe und fragt einen Assistenten. Dunkles Navy mit Babyblau, technisches Kontrollpult mit Raster, Mono-Zahlen und farbigen Spulen-Chips.">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07111f;--bg2:#0b1830;--ink:#e8f3ff;--mut:#88a2c3;--sky:#8fd3ff;--baby:#a9dcff;--deep:#1e5bd8;--band:#0c1d38;--acc:#8fd3ff;--hot:#ff7a8a;--line:#1b3152;--card:#0d1c33;--card2:#112443;--ok:#4be0a0;--warn:#ffc65c;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace;--disp:"Space Grotesk",Inter,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;
+ background-image:linear-gradient(rgba(143,211,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(143,211,255,.035) 1px,transparent 1px);background-size:28px 28px;background-attachment:fixed}
+h1,h2,h3{font-family:var(--disp);line-height:1.1;margin:0;letter-spacing:-.01em}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.scroll{overflow-x:auto}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:radial-gradient(120% 140% at 0% 0%,#16407a 0%,#0c1d38 45%,#08142a 100%);color:var(--ink);padding:20px 0 18px;border-bottom:1px solid #1f3b66;position:relative;overflow:hidden}
+header::after{content:"";position:absolute;right:-80px;top:-120px;width:360px;height:360px;border-radius:50%;background:radial-gradient(circle,rgba(143,211,255,.25),transparent 65%);pointer-events:none}
+.top{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;justify-content:space-between;position:relative;z-index:1}
+header h1{font-size:clamp(28px,5vw,44px);font-weight:700;background:linear-gradient(90deg,#fff 0%,var(--baby) 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
+header h1::before{content:"// ";color:var(--sky);-webkit-text-fill-color:var(--sky);font-family:var(--mono);font-size:.55em;vertical-align:.25em}
+.sub{font:500 13px/1.4 var(--mono);color:var(--baby);background:rgba(143,211,255,.08);border:1px solid rgba(143,211,255,.25);border-radius:999px;padding:5px 12px}
+.sub::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok);margin-right:8px;vertical-align:1px}
+.modebar{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center;position:relative;z-index:1}
+.modebar .btn{background:rgba(143,211,255,.08);color:var(--ink);border:1px solid rgba(143,211,255,.3);font-size:14px;min-height:40px;padding:8px 12px}
+.modebar .btn:hover{background:rgba(143,211,255,.18);border-color:var(--sky)}
+.modebar a.btn{text-decoration:none;display:inline-flex;align-items:center}
+.pill{font:500 12px var(--mono);text-transform:uppercase;letter-spacing:.06em;background:var(--sky);color:#06203d;border-radius:999px;padding:5px 11px}.pill:empty{display:none}
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;margin-top:16px;position:relative;z-index:1}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+.ams,.alert,.kpi{background:rgba(9,22,44,.72);border:1px solid #21406c;border-radius:16px;backdrop-filter:blur(6px)}
+.ams{padding:14px}
+.ams h3,.alert b{font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--sky);margin-bottom:12px;display:flex;justify-content:space-between}
+.slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.slot{text-align:center;font-size:12px;font-family:var(--mono);color:var(--mut)}
+.spool{aspect-ratio:1;border-radius:50%;border:5px solid #1c3a63;box-shadow:0 0 0 1px rgba(143,211,255,.35),0 0 18px rgba(143,211,255,.15);display:grid;place-items:center;margin:0 auto 6px;max-width:74px}
+.spool::after{content:"";width:30%;aspect-ratio:1;border-radius:50%;background:#0a1830;box-shadow:inset 0 0 0 2px rgba(143,211,255,.4)}
+.alert{padding:14px;display:flex;flex-direction:column;gap:6px;border-color:rgba(255,122,138,.55);box-shadow:inset 3px 0 0 var(--hot)}
+.alert b{color:var(--hot);margin-bottom:4px}
+.alert span{font-size:14px}
+.alert.okay{border-color:rgba(75,224,160,.5);box-shadow:inset 3px 0 0 var(--ok)}.alert.okay b{color:var(--ok)}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:14px;position:relative;z-index:1}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.kpi{padding:10px 12px}
+.kpi span{display:block;font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
+.kpi b{font:700 28px/1.15 var(--mono);color:var(--baby)}
+.kpi.hot{border-color:rgba(255,122,138,.6)}.kpi.hot b{color:var(--hot)}
+</style>
+<header>
+ <div class="wrap">
+  <div class="top"><h1>3D-Druck Hub</h1><div class="sub" id="sync">Bambi · Bambu Lab P2S + AMS 2 Pro · lädt …</div></div>
+  <div class="modebar">
+   <span class="pill" id="modepill">…</span>
+   <button class="btn" id="b-connect" hidden>Ordner verbinden</button>
+   <button class="btn" id="b-save" hidden>Daten als Datei speichern</button>
+   <label class="btn" id="b-load" hidden style="cursor:pointer">Datei laden<input type="file" id="f-load" accept=".json" hidden></label>
+   <a class="btn" id="b-online" hidden href="https://claude.ai/artifact/M7m2hvcwTNBQwbt16Syrxu" target="_blank" rel="noopener">Online-Hub öffnen</a>
+   <button class="btn" id="b-install" hidden>Als Windows-App installieren</button><span class="pill" id="instinfo"></span>
+   <button class="btn" id="b-studio" hidden>Bambu Studio starten</button>
+   <button class="btn" id="b-excel" hidden>Excel abgleichen</button>
+   <button class="btn" id="b-ms" hidden>Mit Microsoft anmelden</button>
+   <button class="btn" id="b-folder" hidden>Ordner öffnen</button>
+  </div>
+  <div class="hero">
+   <div class="ams"><h3><span>AMS 2 Pro</span><span id="hum"></span></h3><div class="slots" id="slots"></div></div>
+   <div class="alert" id="alert"><b>Drucker-Hinweise</b><span>lädt …</span></div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+ </div>
+</header>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:rgba(7,17,31,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:8px}
+nav a{flex:none;padding:8px 14px;color:var(--mut);text-decoration:none;font-weight:600;font-size:15px;border-radius:999px;border:1px solid transparent}
+nav a:hover{color:var(--ink);border-color:var(--line)}
+nav a.on{color:#06203d;background:var(--sky);box-shadow:0 0 16px rgba(143,211,255,.35)}
+main{padding:22px 0 60px}
+section.view{display:none}section.view.on{display:block;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+.bar h2{font-size:24px;margin-right:auto}
+.bar h2::before{content:"▸ ";color:var(--sky);font-family:var(--mono)}
+input,select{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-height:44px}
+input:focus,select:focus{border-color:var(--sky);outline:none;box-shadow:0 0 0 3px rgba(143,211,255,.15)}
+.btn{background:linear-gradient(135deg,var(--sky),#5fb6f5);color:#06203d;border:0;border-radius:10px;padding:10px 14px;min-height:44px;font-weight:600;transition:filter .15s,transform .1s}
+.btn:hover{filter:brightness(1.08)}.btn:active{transform:translateY(1px)}
+.btn.alt{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
+.btn.alt:hover{border-color:var(--sky);color:var(--baby)}
+.btn.acc{background:linear-gradient(135deg,var(--deep),#3b82f6);color:#fff}
+.list{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;transition:border-color .15s}
+.row:hover{border-color:#2d5288}
+.chip{width:40px;height:40px;border-radius:50%;border:2px solid #23406a;box-shadow:0 0 12px rgba(0,0,0,.35)}
+.row h4{margin:0;font-size:16px;overflow-wrap:anywhere;font-weight:600}
+.meta{color:var(--mut);font-size:13px;overflow-wrap:anywhere}
+.meter{height:6px;background:#132a4a;border-radius:4px;margin-top:7px;overflow:hidden}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--deep),var(--sky));box-shadow:0 0 8px rgba(143,211,255,.5)}
+.meter i.low{background:linear-gradient(90deg,#c2415a,var(--hot));box-shadow:none}
+.tag{display:inline-block;font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.05em;padding:3px 8px;border-radius:6px;background:#16304f;color:var(--baby);margin-right:4px}
+.tag.low{background:rgba(255,122,138,.18);color:var(--hot)}.tag.hi{background:var(--hot);color:#2a0710}.tag.mid{background:rgba(255,198,92,.2);color:var(--warn)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.acts input{width:84px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg2)}
+.seg button{border:0;background:transparent;padding:8px 10px;min-height:40px;font-size:13px;color:var(--mut)}
+.seg button.on[data-v=Ja]{background:var(--ok);color:#04261a}
+.seg button.on[data-v=Nein]{background:var(--hot);color:#2a0710}
+.seg button.on[data-v="Prüfen"]{background:var(--warn);color:#2b1d00}
+.grp{font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--sky);margin:22px 0 8px;display:flex;align-items:center;gap:10px}
+.grp::after{content:"";flex:1;height:1px;background:var(--line)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+table{width:100%;border-collapse:collapse;font-size:15px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--sky);background:var(--card2)}
+tr:last-child td{border-bottom:0}
+form.add{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;background:var(--card);border:1px dashed #2a4b7a;padding:12px;border-radius:14px;margin-bottom:14px}
+.empty{color:var(--mut);padding:14px;background:var(--card);border:1px dashed var(--line);border-radius:14px;font-family:var(--mono);font-size:13px}
+.ans{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px;min-height:60px}
+pre.ans{font:13px/1.5 var(--mono);color:var(--baby)}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--sky);color:#06203d;font-weight:600;padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;box-shadow:0 0 24px rgba(143,211,255,.4)}
+.toast.on{opacity:1}
+.note{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--sky);padding:10px 14px;border-radius:10px;margin-bottom:14px;font-size:14px}
+::-webkit-scrollbar{height:8px;width:8px}::-webkit-scrollbar-thumb{background:#1f3a60;border-radius:4px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--sky);font:500 11px/1.8 var(--mono);text-transform:uppercase}.stack td:empty{display:none}.stack tr{border-bottom:1px solid var(--line)}.row{grid-template-columns:40px minmax(0,1fr)}.row .acts{grid-column:1/-1;justify-content:flex-start}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+<nav><div class="wrap" id="nav">
+ <a href="#uebersicht">Übersicht</a><a href="#filament">Filament</a><a href="#dateien">Dateien &amp; Slicer</a><a href="#ausstattung">Ausstattung</a><a href="#einkaeufe">Einkäufe</a><a href="#auftraege">Aufträge</a><a href="#assistent">Assistent</a>
+</div></nav>
+
+<main class="wrap">
+ <section class="view" id="v-uebersicht">
+  <div class="two">
+   <div>
+    <div class="bar"><h2>Einkaufsliste</h2></div>
+    <div class="list" id="shop"></div>
+   </div>
+   <div>
+    <div class="bar"><h2>Aufgaben an Claude</h2></div>
+    <p class="meta">Erledigt der Abend-Check (19:47) oder sofort, wenn du im Chat «Hub-Aufgaben erledigen» schreibst.</p>
+    <div class="quick" id="reqbtns"></div>
+    <div class="list" id="reqs"></div>
+   </div>
+  </div>
+ </section>
+
+ <section class="view" id="v-filament">
+  <div class="bar"><h2>Filament</h2>
+   <input id="fq" type="search" placeholder="Suchen: PLA, Schwarz, eSun …" aria-label="Filament suchen">
+   <select id="fs" aria-label="Status filtern"><option value="">Alle</option><option>Neu / verschlossen</option><option>Angebrochen</option><option>Fast leer</option><option>Leer</option></select>
+  </div>
+  <div class="list" id="flist"></div>
+ </section>
+
+ <section class="view" id="v-dateien">
+  <div class="bar"><h2>Dateien &amp; Slicer</h2>
+   <input id="dq" type="search" placeholder="Datei suchen …" aria-label="Datei suchen">
+   <select id="dk" aria-label="Bereich"><option value="">Alle Bereiche</option></select>
+   <button class="btn alt" id="b-rescan">Neu einlesen</button>
+  </div>
+  <div class="note" id="dnote"></div>
+  <div class="list" id="dlist"></div>
+  <div id="cleanbox" hidden style="margin-top:22px">
+   <div class="grp">Ordner aufräumen</div>
+   <p class="meta">Führt Ordner_aufraeumen.bat aus: verschiebt alles in die neue Struktur (00_HUB … 99_Archiv). Duplikate gehen nur bei identischem Inhalt nach _zu_loeschen. Nichts wird gelöscht; 00_HUB\Rueckgaengig.bat stellt alles wieder her.</p>
+   <button class="btn acc" id="b-clean">Ordner jetzt aufräumen</button>
+   <pre class="ans" id="cleanout" hidden></pre>
+  </div>
+ </section>
+
+ <section class="view" id="v-ausstattung">
+  <div class="bar"><h2>Ausstattung</h2>
+   <select id="eq" aria-label="Ausstattung filtern"><option value="">Alle</option><option>Nein</option><option>Prüfen</option><option>Ja</option></select>
+  </div>
+  <div id="elist"></div>
+ </section>
+
+ <section class="view" id="v-einkaeufe">
+  <div class="bar"><h2>Einkäufe</h2></div>
+  <form class="add" id="pform">
+   <input id="p_art" placeholder="Artikel" required aria-label="Artikel">
+   <select id="p_shop" aria-label="Shop"><option>Bambu Lab Store</option><option>Galaxus</option><option>3DJake</option><option>Andere</option></select>
+   <input id="p_qty" type="number" min="1" value="1" aria-label="Menge">
+   <input id="p_price" type="number" step="0.05" placeholder="Preis CHF" aria-label="Preis CHF">
+   <select id="p_st" aria-label="Status"><option>Geplant</option><option>Bestellt</option><option>Unterwegs</option><option>Geliefert</option></select>
+   <button class="btn" type="submit">Hinzufügen</button>
+  </form>
+  <div class="scroll"><table class="stack"><thead><tr><th>Datum</th><th>Artikel</th><th>Shop</th><th>Menge</th><th>CHF</th><th>Status</th></tr></thead><tbody id="ptab"></tbody></table></div>
+ </section>
+
+ <section class="view" id="v-auftraege">
+  <div class="bar"><h2>Kundenaufträge (LayerForge)</h2></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Frist</th><th>Auftrag</th><th>Typ</th><th>Ampel</th><th>Status</th></tr></thead><tbody id="jtab"></tbody></table></div>
+ </section>
+
+ <section class="view" id="v-assistent">
+  <div class="bar"><h2>Assistent</h2></div>
+  <p class="meta" id="anote">Fragt Claude mit deinem aktuellen Bestand als Grundlage.</p>
+  <div class="quick" id="qbtns"></div>
+  <form id="aform" style="display:flex;gap:8px;flex-wrap:wrap">
+   <input id="aq" style="flex:1 1 260px" placeholder="z. B. Welche Einstellungen für PETG-CF auf dem P2S?" aria-label="Frage an Claude">
+   <label class="meta" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="aweb" style="min-height:auto"> im Web suchen</label>
+   <button class="btn acc" type="submit">Fragen</button>
+  </form>
+  <div class="ans" id="ans">Noch keine Frage gestellt.</div>
+  <div id="src" class="meta"></div>
+ </section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script type="application/json" id="seed">{}</script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const S={fil:[],eq:[],pur:[],jobs:[],req:[],printer:null};
+const C={filaments:'fil',equipment:'eq',purchases:'pur',jobs:'jobs',requests:'req'};
+const BASE_DEFAULT='C:\\Users\\d-kur\\OneDrive\\Dokumente\\Privat\\Dokumente\\Hobby\\3d druck';
+const DATAFILE='00_HUB\\hub-daten.json';
+const MS_CLIENT_ID=''; // Azure App-Registrierung (Web-App-Modus)
+const GRAPH_PATH='/me/drive/special/documents:/Privat/Dokumente/Hobby/3d druck/00_HUB/hub-daten.json';
+const AREAS=[['06_Slices','Slices'],['04_Konstruktionen','Konstruktionen'],['02_Kundenauftraege','Kundenaufträge'],['05_Modelle','Modelle'],['08_Testdrucke_Kalibrierung','Testdrucke'],['slices','slices (alt)'],['DESIGNS','DESIGNS (alt)'],['Bestellungen','Bestellungen (alt)']];
+const EXT=/\.(3mf|stl|step|stp|obj|gcode)$/i;
+let db=null,desk=null,MODE='start',dir=null,files=[],sample=null;
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const COL=[['schwarz|black|#161616','#151515'],['anthra','#3a3d42'],['weiss|white|jade','#f4f4f2'],['navy','#1d2b5a'],['light blue|hellblau|babyblau','#a8c6ee'],['cyan','#22a8dc'],['blau|blue|indigo','#2850e0'],['lila|purple','#5b3a8c'],['beige|creme','#efe0c4'],['cocoa|kakao|braun','#6f5034'],['gelb|yellow','#f4ee2a'],['orange|kürbis','#ff9016'],['red|rot','#c12e1f'],['grün|green|wald','#2f6b2f'],['zucker','#e7c1d5'],['grey|grau','#b8bcc2']];
+const hex=n=>{n=(n||'').toLowerCase();for(const[k,v]of COL)if(new RegExp(k).test(n))return v;return '#cfd6de'};
+const isLow=f=>f.status==='Fast leer'||f.status==='Leer'||(f.rest!=null&&f.netto&&f.rest/f.netto<.25);
+const base=()=>ls.get('hub3d-base')||BASE_DEFAULT;
+const join=(...p)=>p.join('\\');
+
+/* ---------- Daten: Snapshot, Merge, Speichern ---------- */
+function snapshot(){return{version:1,gespeichert:new Date().toISOString(),filaments:S.fil,equipment:S.eq,purchases:S.pur,jobs:S.jobs,requests:S.req,printer:S.printer}}
+function mergeInto(target,src){ // neuere Einträge (geaendert) gewinnen
+ if(!src)return 0;let n=0;
+ for(const[c,k]of Object.entries(C)){for(const r of src[c]||[]){if(!r||!r.id)continue;const i=target[k].findIndex(x=>x.id===r.id);
+  if(i<0){target[k].push(r);n++}else if((r.geaendert||0)>(target[k][i].geaendert||0)){target[k][i]=r;n++}}}
+ if(src.printer&&(!target.printer||(src.printer.geaendert||0)>(target.printer.geaendert||0))){target.printer=src.printer;n++}
+ return n;
+}
+async function save(coll,id,patch,msg){
+ patch={...patch,geaendert:Date.now()};
+ if(MODE==='db'){if(!db)return toast('Datenbank nicht verbunden');try{await db.doc(coll+'/'+id).update(patch);toast(msg)}catch(e){toast('Speichern fehlgeschlagen')}}
+ else{const r=S[C[coll]].find(x=>x.id===id);if(r)Object.assign(r,patch);persistLocal();all();toast(msg)}
+}
+async function add(coll,doc,msg){
+ doc={...doc,geaendert:Date.now()};
+ if(MODE==='db'){if(!db)return toast('Datenbank nicht verbunden');await db.doc(coll+'/'+doc.id).set(doc)}
+ else{S[C[coll]].push(doc);persistLocal();all()}
+ toast(msg);
+}
+
+/* ---------- Ansichten ---------- */
+function route(){const h=(location.hash||'#uebersicht').slice(1);const ok=['uebersicht','filament','dateien','ausstattung','einkaeufe','auftraege','assistent'];const v=ok.includes(h)?h:'uebersicht';
+ document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+ document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));}
+addEventListener('hashchange',route);route();
+
+function head(){
+ const p=S.printer||{};
+ $('slots').innerHTML=(p.ams||[]).map(s=>`<div class="slot"><div class="spool" style="background:${s.empty?'transparent':esc(hex(s.color))}"></div>${esc(s.slot)} · ${esc(s.empty?'leer':(s.material||'?'))}<br><span style="opacity:.85">${esc(s.empty?'':(s.color||''))}</span></div>`).join('')||'<span class="sub">Noch keine AMS-Daten</span>';
+ $('hum').textContent=p.humidity?('Feuchte '+p.humidity+' %'):'';
+ const al=$('alert');const msgs=p.hints||[];al.classList.toggle('okay',!msgs.length);
+ al.innerHTML='<b>'+(msgs.length?'Drucker-Hinweise':'Drucker: alles ok')+'</b>'+msgs.map(m=>'<span>• '+esc(m)+'</span>').join('')+(p.nozzle?'<span style="opacity:.9">Düse: '+esc(p.nozzle)+'</span>':'');
+ $('sync').textContent='Bambi · Bambu Lab P2S + AMS 2 Pro'+(p.updated?' · Druckerstand '+p.updated:'');
+ const avail=S.fil.filter(f=>f.status!=='Leer');const kg=avail.reduce((a,f)=>a+(+f.rest||0),0)/1000;
+ const low=S.fil.filter(isLow).length,sl=shopList().length,open=S.jobs.filter(j=>['offen','angenommen','in Arbeit'].includes(j.status)).length;
+ $('kpis').innerHTML=[['Spulen',avail.length],['Filament (kg, bekannt)',kg.toFixed(1)],['Fast leer',low,low>0],['Einkaufsliste',sl,sl>0],['Aufträge offen',open]].map(([l,v,h])=>`<div class="kpi${h?' hot':''}"><span>${l}</span><b>${esc(v)}</b></div>`).join('');
+}
+function shopList(){
+ const a=S.fil.filter(isLow).filter(f=>f.status!=='Leer').map(f=>({t:`${f.material} ${f.farbe}`,why:`${f.hersteller||''} · ${f.rest??'?'} g übrig`,lvl:'low'}));
+ const b=S.eq.filter(e=>e.vorhanden==='Nein'||(e.vorhanden==='Prüfen'&&e.prio==='Hoch')).map(e=>({t:e.artikel,why:(e.vorhanden==='Nein'?'fehlt':'prüfen')+(e.prio?' · Priorität '+e.prio:''),lvl:e.prio==='Hoch'?'hi':'mid'}));
+ return [...b,...a];
+}
+function overview(){
+ const l=shopList();
+ $('shop').innerHTML=l.length?l.map((x,i)=>`<div class="row"><div class="chip" style="background:${x.lvl==='low'?'var(--hot)':x.lvl==='hi'?'#ff4d6d':'var(--warn)'}"></div><div><h4>${esc(x.t)}</h4><div class="meta">${esc(x.why)}</div></div><div class="acts"><button class="btn alt" data-plan="${i}">Planen</button></div></div>`).join(''):'<div class="empty">Nichts zu kaufen.</div>';
+ $('shop').querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>{const x=l[+b.dataset.plan];add('purchases',{id:'p'+Date.now(),artikel:x.t,shop:'',menge:1,preis:null,status:'Geplant',datum:today()},'Einkauf vorgemerkt')});
+ const st={offen:'wartet',erledigt:'erledigt',fehler:'Problem'};
+ $('reqs').innerHTML=S.req.length?[...S.req].sort((a,b)=>(b.at||'').localeCompare(a.at||'')).slice(0,8).map(r=>`<div class="row"><div class="chip" style="background:${r.status==='erledigt'?'var(--ok)':r.status==='fehler'?'var(--hot)':'var(--warn)'}"></div><div><h4>${esc(r.titel)}</h4><div class="meta">${esc(r.at)} · ${esc(st[r.status]||r.status)}${r.ergebnis?' · '+esc(r.ergebnis):''}</div></div><div></div></div>`).join(''):'<div class="empty">Keine offenen Aufgaben.</div>';
+}
+const REQ=[['Excel synchronisieren','App-Daten in 01_Material\\Materialbestand.xlsx schreiben'],['Bestand aus Bambu Studio holen','AMS und Filament Manager in Bambu Studio auslesen und hier eintragen'],['Preise prüfen','Einkaufsliste bei Bambu Store, Galaxus, 3DJake vergleichen'],['Bestellmails einlesen','Gmail nach Bestellungen durchsuchen und hier eintragen'],['Ordner prüfen','Neue Dateien, Duplikate und .tmp-Reste melden']];
+$('reqbtns').innerHTML=REQ.map((r,i)=>`<button class="btn alt" data-r="${i}">${esc(r[0])}</button>`).join('');
+$('reqbtns').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const r=REQ[+b.dataset.r];add('requests',{id:'r'+Date.now(),titel:r[0],beschreibung:r[1],status:'offen',at:today()+' '+new Date().toTimeString().slice(0,5)},'Aufgabe vorgemerkt')});
+
+function filament(){
+ const q=$('fq').value.toLowerCase(),s=$('fs').value;
+ const l=S.fil.filter(f=>(!s||f.status===s)&&(!q||[f.material,f.farbe,f.hersteller,f.lagerort].join(' ').toLowerCase().includes(q))).sort((a,b)=>(a.material||'').localeCompare(b.material||'')||(a.farbe||'').localeCompare(b.farbe||''));
+ $('flist').innerHTML=l.length?l.map(f=>{const pct=f.rest!=null&&f.netto?Math.max(0,Math.min(100,Math.round(f.rest/f.netto*100))):null;const low=isLow(f);
+  return `<div class="row"><div class="chip" style="background:${esc(hex(f.farbe))}"></div><div><h4>${esc(f.material)} · ${esc(f.farbe)}</h4><div class="meta">${esc(f.hersteller||'')}${f.lagerort?' · '+esc(f.lagerort):''} · <span class="tag${low?' low':''}">${esc(f.status||'')}</span> ${pct==null?'Rest unbekannt':esc(f.rest)+' g ('+pct+' %)'}</div>${pct==null?'':`<div class="meter"><i class="${low?'low':''}" style="width:${pct}%"></i></div>`}${f.notiz?`<div class="meta">${esc(f.notiz)}</div>`:''}</div>
+  <div class="acts"><input type="number" min="0" placeholder="g" aria-label="Gramm" id="g-${esc(f.id)}"><button class="btn alt" data-use="${esc(f.id)}">Verbrauch</button><button class="btn alt" data-set="${esc(f.id)}">Rest =</button></div></div>`}).join(''):'<div class="empty">Keine Spulen gefunden.</div>';
+ $('flist').querySelectorAll('[data-use],[data-set]').forEach(b=>b.onclick=()=>{const id=b.dataset.use||b.dataset.set;const f=S.fil.find(x=>x.id===id);const raw=$('g-'+id).value;if(raw==='')return toast('Gramm eingeben');const g=+raw;
+  const rest=b.dataset.use?Math.max(0,(f.rest??f.netto??1000)-g):g;
+  const status=rest<=0?'Leer':rest<=150?'Fast leer':(f.status==='Neu / verschlossen'&&b.dataset.use?'Angebrochen':f.status);
+  save('filaments',id,{rest,status},b.dataset.use?`${g} g abgebucht`:'Rest gesetzt')});
+}
+$('fq').oninput=filament;$('fs').onchange=filament;
+
+function equipment(){
+ const f=$('eq').value;const groups={};const pr={Hoch:'hi',Mittel:'mid'};
+ S.eq.filter(e=>!f||e.vorhanden===f).forEach(e=>(groups[e.kategorie||'Sonstiges']??=[]).push(e));
+ $('elist').innerHTML=Object.entries(groups).map(([g,l])=>`<div class="grp">${esc(g)}</div><div class="list">`+l.map(e=>`<div class="row"><div class="chip" style="background:${e.vorhanden==='Ja'?'var(--ok)':e.vorhanden==='Nein'?'var(--hot)':'var(--warn)'}"></div><div><h4>${esc(e.artikel)} ${e.prio?`<span class="tag ${pr[e.prio]||''}">${esc(e.prio)}</span>`:''}</h4><div class="meta">${esc(e.wofuer||'')}${e.notiz?' · '+esc(e.notiz):''}</div></div><div class="acts"><div class="seg" role="group" aria-label="Vorhanden">${['Ja','Prüfen','Nein'].map(v=>`<button data-e="${esc(e.id)}" data-v="${v}" class="${e.vorhanden===v?'on':''}">${v}</button>`).join('')}</div></div></div>`).join('')+'</div>').join('')||'<div class="empty">Keine Einträge.</div>';
+ $('elist').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>save('equipment',b.dataset.e,{vorhanden:b.dataset.v},'Gespeichert'));
+}
+$('eq').onchange=equipment;
+
+const PST=['Geplant','Bestellt','Unterwegs','Geliefert'];
+function purchases(){
+ const l=[...S.pur].sort((a,b)=>(b.datum||'').localeCompare(a.datum||''));
+ $('ptab').innerHTML=l.length?l.map(p=>`<tr><td>${esc(p.datum)}</td><td>${esc(p.artikel)}${p.bestellnr?'<div class="meta">'+esc(p.bestellnr)+'</div>':''}</td><td>${esc(p.shop)}</td><td>${esc(p.menge)}</td><td>${p.preis!=null&&p.preis!==''?esc(Number(p.preis).toFixed(2)):''}</td><td><select data-p="${esc(p.id)}" aria-label="Status">${PST.map(s=>`<option${s===p.status?' selected':''}>${s}</option>`).join('')}</select></td></tr>`).join(''):'<tr><td colspan="6" class="meta">Noch keine Einkäufe. Der Abend-Check trägt Bestellmails automatisch ein.</td></tr>';
+ $('ptab').querySelectorAll('[data-p]').forEach(s=>s.onchange=()=>save('purchases',s.dataset.p,{status:s.value},'Status gespeichert'));
+}
+$('pform').onsubmit=e=>{e.preventDefault();add('purchases',{id:'p'+Date.now(),artikel:$('p_art').value.trim(),shop:$('p_shop').value,menge:+$('p_qty').value||1,preis:$('p_price').value===''?null:+$('p_price').value,status:$('p_st').value,datum:today()},'Einkauf erfasst');e.target.reset()};
+
+const JST=['offen','angenommen','in Arbeit','erledigt','abgelehnt','abgelaufen'];
+function jobs(){
+ const amp={Grün:'var(--ok)',Gelb:'var(--warn)',Rot:'var(--hot)'};
+ $('jtab').innerHTML=S.jobs.length?[...S.jobs].sort((a,b)=>(a.nr||0)-(b.nr||0)).map(j=>`<tr><td>${esc(j.frist)}</td><td><b>${esc(j.titel)}</b><div class="meta">${esc(j.einschaetzung||'')}</div></td><td>${esc(j.typ)}</td><td><span class="tag" style="background:${amp[j.ampel]||'var(--line)'};color:#071425">${esc(j.ampel)}</span></td><td><select data-j="${esc(j.id)}" aria-label="Status">${JST.map(s=>`<option${s===j.status?' selected':''}>${s}</option>`).join('')}</select></td></tr>`).join(''):'<tr><td colspan="5" class="meta">Keine Aufträge.</td></tr>';
+ $('jtab').querySelectorAll('[data-j]').forEach(s=>s.onchange=()=>save('jobs',s.dataset.j,{status:s.value},'Status gespeichert'));
+}
+
+/* ---------- Dateien & Slicer ---------- */
+const SLICERS=[['Bambu Studio',['C:\\Program Files\\Bambu Studio\\bambu-studio.exe']],['PrusaSlicer',['C:\\Program Files\\Prusa3D\\PrusaSlicer\\prusa-slicer.exe','C:\\Program Files\\PrusaSlicer\\prusa-slicer.exe']],['OrcaSlicer',['C:\\Program Files\\OrcaSlicer\\orca-slicer.exe']]];
+let slicers=[];
+async function findSlicers(){slicers=[];if(!desk?.fs)return;for(const[n,c]of SLICERS)for(const p of c){if(await desk.fs.exists(p).catch(()=>false)){slicers.push([n,p]);break}}}
+async function scanDesktop(){
+ const out=[];const b=base();
+ async function walk(rel,area,depth){if(depth>4||out.length>2000)return;let ents;try{ents=await desk.fs.readdir(join(b,rel))}catch(e){return}
+  for(const e of ents){const r=rel+'\\'+e.name;if(e.isDirectory&&!e.name.startsWith('.')&&e.name!=='_zu_loeschen')await walk(r,area,depth+1);else if(e.isFile&&EXT.test(e.name))out.push({name:e.name,rel:r,area})}}
+ for(const[d,n]of AREAS)await walk(d,n,0);
+ return out;
+}
+async function scanDir(){
+ const out=[];
+ async function walk(h,rel,area,depth){if(depth>4||out.length>2000)return;for await(const[n,e]of h.entries()){const r=rel+'\\'+n;if(e.kind==='directory'&&n!=='_zu_loeschen')await walk(e,r,area,depth+1);else if(e.kind==='file'&&EXT.test(n))out.push({name:n,rel:r,area})}}
+ for(const[d,n]of AREAS){let h;try{h=await dir.getDirectoryHandle(d)}catch(e){continue}await walk(h,d,n,0)}
+ return out;
+}
+async function rescan(){
+ if(desk?.fs){files=await scanDesktop();await findSlicers()}
+ else if(dir&&dir.kind==='directory'&&dir.name!=='00_HUB'){try{files=await scanDir()}catch(e){files=[]}}
+ else files=[];
+ const areas=[...new Set(files.map(f=>f.area))];$('dk').innerHTML='<option value="">Alle Bereiche</option>'+areas.map(a=>`<option>${esc(a)}</option>`).join('');
+ drawFiles();
+}
+function drawFiles(){
+ const note=$('dnote');
+ if(desk?.fs){note.textContent=slicers.length?`Desktop-App mit Ordnerzugriff. Gefundene Slicer: ${slicers.map(s=>s[0]).join(', ')}. Ein Klick öffnet die Datei direkt.`:'Desktop-App mit Ordnerzugriff, aber kein Slicer gefunden. «Öffnen» nutzt das Standardprogramm.'}
+ else if(dir&&dir.name!=='00_HUB')note.textContent='Ordner verbunden. Der Browser kann keine Programme starten: «Pfad kopieren», dann in Bambu Studio Strg+O und einfügen. In der Windows-App öffnet ein Klick die Datei direkt im Slicer.';
+ else if(MODE==='db')note.textContent='Dateien sieht der Hub, wenn er als Windows-App installiert ist (Knopf oben) oder als Datei aus 00_HUB im Ordner geöffnet und mit «Ordner verbinden» verknüpft wird.';
+ else note.textContent='Zum Anzeigen der Dateien oben «Ordner verbinden» drücken und den Ordner «3d druck» wählen (Chrome oder Edge).';
+ const q=$('dq').value.toLowerCase(),k=$('dk').value;
+ const l=files.filter(f=>(!k||f.area===k)&&(!q||f.rel.toLowerCase().includes(q))).slice(0,300);
+ const ic={'3mf':'#8fd3ff',stl:'#4be0a0',step:'#b79bff',stp:'#b79bff',obj:'#ffc65c',gcode:'#ff9fb0'};
+ $('dlist').innerHTML=l.length?l.map((f,i)=>{const ext=f.name.split('.').pop().toLowerCase();return `<div class="row"><div class="chip" style="background:${ic[ext]||'var(--line)'};display:grid;place-items:center;color:#06203d;font:700 10px var(--mono)">${esc(ext.toUpperCase())}</div><div><h4>${esc(f.name)}</h4><div class="meta">${esc(f.rel.slice(0,-f.name.length-1))}</div></div><div class="acts">${desk?.fs?slicers.map((s,j)=>`<button class="btn alt" data-o="${i}" data-s="${j}">${esc(s[0])}</button>`).join('')+`<button class="btn alt" data-o="${i}" data-s="-1">Öffnen</button><button class="btn alt" data-x="${i}">Im Ordner</button>`:`<button class="btn alt" data-c="${i}">Pfad kopieren</button>`}</div></div>`}).join(''):(files.length?'<div class="empty">Nichts gefunden.</div>':'');
+ $('dlist').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>openFile(l[+b.dataset.o],+b.dataset.s));
+ $('dlist').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>desk.shell.showItemInFolder(join(base(),l[+b.dataset.x].rel)).catch(e=>toast(e.message)));
+ $('dlist').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{navigator.clipboard?.writeText(join(base(),l[+b.dataset.c].rel)).then(()=>toast('Pfad kopiert'),()=>toast('Kopieren nicht möglich'))});
+}
+async function openFile(f,si){
+ const p=join(base(),f.rel);
+ try{if(si<0)await desk.shell.openPath(p);else{const c=desk.childProcess.spawn(slicers[si][1],[p]);c.on('error',e=>toast('Start fehlgeschlagen: '+e.message))}toast('Öffne '+f.name)}catch(e){toast('Öffnen fehlgeschlagen: '+e.message)}
+}
+$('dq').oninput=drawFiles;$('dk').onchange=drawFiles;$('b-rescan').onclick=rescan;
+
+function all(){head();overview();filament();equipment();purchases();jobs()}
+
+/* ---------- Assistent ---------- */
+const Q=['Was soll ich als Nächstes nachbestellen und warum?','Welche Spulen sollte ich zuerst aufbrauchen?','Wie schmiere ich die Gewindestangen beim P2S?','Welche Einstellungen für PETG-CF auf dem P2S?'];
+$('qbtns').innerHTML=Q.map((q,i)=>`<button class="btn alt" data-q="${i}">${esc(q)}</button>`).join('');
+let ctl=null;
+async function ask(q,web){
+ if(!sample){$('ans').textContent='Der Assistent läuft nur im Online-Hub bzw. in der Windows-App (angemeldet bei Claude).';return}
+ ctl?.abort();ctl=new AbortController();$('ans').textContent='Denkt nach …';$('src').textContent='';
+ const ctx=JSON.stringify({drucker:S.printer,filamente:S.fil.map(({material,farbe,hersteller,rest,status,lagerort})=>({material,farbe,hersteller,rest,status,lagerort})),ausstattung:S.eq.map(({artikel,vorhanden,prio})=>({artikel,vorhanden,prio})),einkaeufe:S.pur});
+ const prompt=`Du bist der Assistent im 3D-Druck-Hub von Dominik (Schweiz, Bambu Lab P2S mit AMS 2 Pro, gehärtete 0.4-Düse, Slicer Bambu Studio/PrusaSlicer, Shops Bambu Lab Store, Galaxus, 3DJake). Antworte auf Deutsch in Schweizer Schreibweise (ss statt ß), knapp und praktisch, ohne Markdown-Überschriften. Aktueller Stand als JSON:\n${ctx}\n\nFrage: ${q}`;
+ try{const r=await sample(prompt,{signal:ctl.signal,webSearch:!!web,onText:({text})=>{$('ans').textContent=text}});$('ans').textContent=r.text;
+  if(r.sources?.length){const s=$('src');s.textContent='Quellen: ';r.sources.forEach(x=>{if(!/^https?:\/\//.test(x.url))return;const a=document.createElement('a');a.href=x.url;a.textContent=x.title||x.url;a.target='_blank';a.rel='noopener';s.append(a,' · ')})}}
+ catch(e){if(e?.name==='AbortError')return;$('ans').textContent=e?.code==='rate_limited'?'Gerade zu viele Anfragen, bitte kurz warten.':'Der Assistent konnte nicht antworten.'}
+}
+$('qbtns').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>ask(Q[+b.dataset.q],false));
+$('aform').onsubmit=e=>{e.preventDefault();const q=$('aq').value.trim();if(q)ask(q,$('aweb').checked)};
+
+/* ---------- Lokal-Modus (heruntergeladene Datei) ---------- */
+let wt=null;
+function persistLocal(){ls.set('hub3d-data',JSON.stringify(snapshot()));if(dir){clearTimeout(wt);wt=setTimeout(writeDirFile,800)}if(MODE==='graph'){clearTimeout(wt);wt=setTimeout(graphSave,800)}}
+async function hubDir(){if(!dir)return null;if(dir.name==='00_HUB')return dir;return dir.getDirectoryHandle('00_HUB',{create:true})}
+async function readDirFile(){try{const h=await(await hubDir()).getFileHandle('hub-daten.json');return JSON.parse(await(await h.getFile()).text())}catch(e){return null}}
+async function writeDirFile(){try{const h=await(await hubDir()).getFileHandle('hub-daten.json',{create:true});const w=await h.createWritable();await w.write(JSON.stringify(snapshot(),null,1));await w.close();$('modepill').textContent='Ordner verbunden · gespeichert '+new Date().toTimeString().slice(0,5)}catch(e){toast('Schreiben in den Ordner fehlgeschlagen')}}
+const idb=(op,v)=>new Promise(res=>{try{const r=indexedDB.open('hub3d',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onsuccess=()=>{const t=r.result.transaction('h',op==='get'?'readonly':'readwrite').objectStore('h');const q=op==='get'?t.get('dir'):t.put(v,'dir');q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)};r.onerror=()=>res(null)}catch(e){res(null)}});
+async function useDir(h){
+ dir=h;const f=await readDirFile();const n=mergeInto(S,f);persistLocal();all();
+ $('modepill').textContent='Ordner «'+h.name+'» verbunden';$('b-connect').textContent='Anderen Ordner wählen';
+ toast(f?`Ordner verbunden, ${n} Änderungen übernommen`:'Ordner verbunden, Datei hub-daten.json angelegt');
+ await writeDirFile();rescan();
+}
+async function startLocal(){
+ MODE='local';
+ let seed={};try{seed=JSON.parse($('seed').textContent||'{}')}catch(e){}
+ mergeInto(S,seed);let saved=null;try{saved=JSON.parse(ls.get('hub3d-data')||'null')}catch(e){}mergeInto(S,saved);
+ all();
+ const fsOk='showDirectoryPicker' in window;
+ const W=location.protocol==='https:'?'Web-App':'Offline';$('modepill').textContent=fsOk?W+' · Ordner 00_HUB verbinden':W+' · Datei laden (hub-daten.json)';
+ $('b-connect').hidden=!fsOk;$('b-save').hidden=false;$('b-load').hidden=false;$('b-online').hidden=false;
+ $('anote').textContent='Der Assistent läuft nur im Online-Hub. Knopf «Online-Hub öffnen» oben.';
+ $('b-connect').onclick=async()=>{try{const h=await showDirectoryPicker({mode:'readwrite',id:'hub3d'});await idb('put',h);await useDir(h)}catch(e){if(e.name!=='AbortError')toast('Ordner konnte nicht verbunden werden')}};
+ if(fsOk){const h=await idb('get');if(h){const p=await h.queryPermission?.({mode:'readwrite'});if(p==='granted')await useDir(h);else{$('b-connect').textContent='Ordner «'+h.name+'» wieder verbinden';$('b-connect').onclick=async()=>{if(await h.requestPermission({mode:'readwrite'})==='granted')await useDir(h)}}}}
+ $('b-save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(snapshot(),null,1)],{type:'application/json'}));a.download='hub-daten.json';a.click();toast('hub-daten.json gespeichert – in den Ordner 00_HUB legen')};
+ $('f-load').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const n=mergeInto(S,JSON.parse(await f.text()));persistLocal();all();toast(n+' Änderungen übernommen')}catch(x){toast('Datei nicht lesbar')}};
+ drawFiles();
+}
+
+
+/* ---------- Web-App: OneDrive direkt über Microsoft Graph ---------- */
+let msal=null,etag=null,gbusy=false;
+async function token(){const acc=msal.getAllAccounts()[0];if(!acc)return null;try{return(await msal.acquireTokenSilent({scopes:['Files.ReadWrite'],account:acc})).accessToken}catch(e){await msal.acquireTokenRedirect({scopes:['Files.ReadWrite'],account:acc});return null}}
+async function gfetch(path,opt={}){const tk=await token();if(!tk)throw new Error('nicht angemeldet');return fetch('https://graph.microsoft.com/v1.0'+encodeURI(path),{...opt,headers:{Authorization:'Bearer '+tk,...(opt.headers||{})}})}
+async function graphLoad(){
+ const meta=await gfetch(GRAPH_PATH);if(meta.status===404){toast('hub-daten.json in OneDrive nicht gefunden');return}
+ const m=await meta.json();etag=m.eTag;const r=await gfetch(GRAPH_PATH+':/content');const d=await r.json();
+ const n=mergeInto(S,d);ls.set('hub3d-data',JSON.stringify(snapshot()));all();
+ $('modepill').textContent='Web-App · OneDrive verbunden · '+new Date().toTimeString().slice(0,5);return n;
+}
+async function graphSave(){
+ if(gbusy){clearTimeout(wt);wt=setTimeout(graphSave,1500);return}gbusy=true;
+ try{for(let i=0;i<3;i++){
+  const r=await gfetch(GRAPH_PATH+':/content',{method:'PUT',headers:{'Content-Type':'application/json',...(etag?{'If-Match':etag}:{})},body:JSON.stringify(snapshot(),null,1)});
+  if(r.status===412||r.status===409){await graphLoad();continue} // jemand anderes hat gespeichert: zusammenführen, nochmal
+  if(!r.ok)throw new Error('HTTP '+r.status);const m=await r.json();etag=m.eTag;$('modepill').textContent='Web-App · in OneDrive gespeichert '+new Date().toTimeString().slice(0,5);break}}
+ catch(e){toast('Speichern in OneDrive fehlgeschlagen – bleibt im Browser');$('modepill').textContent='Web-App · nicht gespeichert'}finally{gbusy=false}
+}
+async function startGraph(){
+ MODE='graph';let saved=null;try{saved=JSON.parse(ls.get('hub3d-data')||'null')}catch(e){}mergeInto(S,saved);all();
+ $('anote').textContent='Der Assistent läuft im Online-Hub bei Claude.';$('b-online').hidden=false;
+ if(!MS_CLIENT_ID)return startLocal();
+ const load=src=>new Promise(r=>{const s=document.createElement('script');s.src=src;s.onload=()=>r(true);s.onerror=()=>r(false);document.head.appendChild(s)});
+ if(!window.msal&&!(await load('msal-browser.min.js')))await load('https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.27.0/lib/msal-browser.min.js');
+ if(!window.msal){$('modepill').textContent='Web-App · Anmeldebibliothek fehlt';return}
+ msal=new window.msal.PublicClientApplication({auth:{clientId:MS_CLIENT_ID,authority:'https://login.microsoftonline.com/consumers',redirectUri:location.origin+location.pathname},cache:{cacheLocation:'localStorage'}});
+ await msal.initialize();const res=await msal.handleRedirectPromise().catch(()=>null);if(res?.account)msal.setActiveAccount(res.account);
+ const b=$('b-ms');
+ if(!msal.getAllAccounts().length){b.hidden=false;b.onclick=()=>msal.loginRedirect({scopes:['Files.ReadWrite']});$('modepill').textContent='Web-App · bitte mit Microsoft anmelden';return}
+ b.hidden=false;b.textContent='Abmelden';b.onclick=()=>msal.logoutRedirect();
+ try{await graphLoad();await graphSave()}catch(e){toast('OneDrive nicht erreichbar: '+e.message)}
+ addEventListener('focus',()=>graphLoad().catch(()=>{}));setInterval(()=>{if(!document.hidden)graphLoad().catch(()=>{})},60000);
+}
+
+/* ---------- Online / Desktop-App ---------- */
+let loaded=0,deskSynced=false,dwt=null;
+async function deskReadFile(){try{return JSON.parse(await desk.fs.readFile(join(base(),DATAFILE),'utf8'))}catch(e){return null}}
+async function deskWriteFile(){try{await desk.fs.mkdir(join(base(),'00_HUB'),{recursive:true}).catch(()=>{});await desk.fs.writeFile(join(base(),DATAFILE),JSON.stringify(snapshot(),null,1),'utf8');$('modepill').textContent='Windows-App · Ordner synchron '+new Date().toTimeString().slice(0,5)}catch(e){$('modepill').textContent='Windows-App · Ordner nicht erreichbar'}}
+async function deskSync(){ // Datei-Änderungen (z. B. offline gemacht) in die Online-Datenbank übernehmen
+ deskSynced=true;const f=await deskReadFile();let n=0;
+ if(f){for(const[c,k]of Object.entries(C))for(const r of f[c]||[]){if(!r?.id)continue;const cur=S[k].find(x=>x.id===r.id);if(!cur||(r.geaendert||0)>(cur.geaendert||0)){await db.doc(c+'/'+r.id).set(r).catch(()=>{});n++}}
+  if(f.printer&&(f.printer.geaendert||0)>(S.printer?.geaendert||0)){await db.doc('printer/status').set(f.printer).catch(()=>{});n++}}
+ if(n)toast(n+' Offline-Änderungen übernommen');
+ setTimeout(async()=>{await deskWriteFile();excelSync(true)},1500);
+}
+function onData(){all();if(desk?.fs&&loaded>=6){if(!deskSynced)deskSync();else{clearTimeout(dwt);dwt=setTimeout(deskWriteFile,2000)}}}
+function drawIcon(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#0b1830';g.beginPath();g.roundRect(0,0,256,256,56);g.fill();g.fillStyle='#8fd3ff';g.beginPath();g.arc(128,128,82,0,7);g.fill();g.fillStyle='#1e5bd8';g.beginPath();g.arc(128,128,60,0,7);g.fill();g.fillStyle='#0b1830';g.beginPath();g.arc(128,128,22,0,7);g.fill();return c.toDataURL('image/png')}
+async function setupDesktop(){
+ desk=await claude.use('desktop').catch(()=>null);
+ if(!desk)return;
+ if(!desk.fs){const st=await desk.install?.state().catch(()=>'unavailable');const b=$('b-install');$('instinfo').textContent={installed:'Windows-App ist installiert – im Startmenü «3D-Druck Hub» öffnen',unavailable:'Windows-App: hier nicht verfügbar (nur in der Claude-Desktop-App)',available:''}[st]??('Windows-App: '+st);
+  if(st==='available'||(st==='installed'&&desk.install.open)){b.hidden=false;b.textContent=st==='installed'?'Windows-App öffnen':'Als Windows-App installieren';b.onclick=async()=>{b.textContent='Bitte warten …';try{const r=await desk.install[st==='installed'?'open':'request']();const m={installed:'Installation läuft – die App erscheint gleich im Startmenü.',opened:'App wird geöffnet.',cancelled:'Abgebrochen.',unavailable:'Installieren ist hier nicht möglich (Claude-Desktop-App aktuell? Desktop-Apps für dein Konto erlaubt?).',failed:'Installation fehlgeschlagen.'};toast(m[r]||('Antwort: '+r));$('instinfo').textContent=m[r]||r}catch(e){toast('Fehler: '+e.message);$('instinfo').textContent='Fehler: '+e.message}b.textContent=st==='installed'?'Windows-App öffnen':'Als Windows-App installieren'}}
+  return}
+ desk.app.dock.setIcon(drawIcon()).catch(()=>{});
+ const ps=await desk.permissions.state('full-access').catch(()=>'unavailable');
+ const go=async()=>{const r=await desk.permissions.request(['full-access']).catch(()=>({}));if(r['full-access']==='granted'){$('b-connect').hidden=true;afterAccess()}else toast('Ohne Zugriff kein Ordner und kein Slicer')};
+ if(ps==='granted')afterAccess();else{const b=$('b-connect');b.hidden=false;b.textContent='Zugriff auf Ordner und Slicer erlauben';b.onclick=go}
+}
+
+async function excelSync(silent){
+ const b=base(),sys=join(b,'00_HUB','System'),out=join(sys,'tmp_sync'),x=join(b,'01_Material','Materialbestand.xlsx');
+ try{
+  const py=(await desk.childProcess.exec('py -3 -c "import openpyxl"',{timeout:60000}).catch(()=>({code:1}))).code===0?'py -3':((await desk.childProcess.exec('python -c "import openpyxl"',{timeout:60000}).catch(()=>({code:1}))).code===0?'python':null);
+  if(!py){if(!silent){const r=await desk.childProcess.exec('py -3 -m pip install --user openpyxl',{timeout:300000}).catch(e=>({code:1,stderr:e.message}));if(r.code!==0)return toast('Python/openpyxl fehlt – Excel-Abgleich macht der Abend-Check');return excelSync(false)}return}
+  const st=await desk.fs.stat(x).catch(()=>null);
+  await desk.fs.mkdir(out,{recursive:true}).catch(()=>{});
+  await desk.fs.writeFile(join(out,'db_export.json'),JSON.stringify(snapshot()),'utf8');
+  const cmd=`${py} "${join(sys,'hub_sync.py')}" --json "${join(b,DATAFILE)}" --xlsx "${x}" --xlsx-mtime ${st?Math.round(st.mtimeMs):Date.now()} --stand "${join(sys,'excel_stand.json')}" --db "${join(out,'db_export.json')}" --out "${out}"`;
+  const r=await desk.childProcess.exec(cmd,{cwd:b,timeout:180000});
+  if(r.code!==0)throw new Error((r.stderr||r.stdout||'').slice(-200));
+  const writes=JSON.parse(await desk.fs.readFile(join(out,'db_writes.json'),'utf8'));
+  for(const w of writes)await db.doc(w.path).set(w.data).catch(()=>{});
+  try{await desk.fs.copyFile(join(out,'Materialbestand.xlsx'),x)}catch(e){toast('Excel ist offen – Abgleich beim nächsten Mal');return}
+  await desk.fs.copyFile(join(out,'excel_stand.json'),join(sys,'excel_stand.json'));
+  await desk.fs.copyFile(join(out,'hub-daten.json'),join(b,DATAFILE));
+  const rep=(await desk.fs.readFile(join(out,'bericht.txt'),'utf8')).trim().split('\n').pop();
+  if(!silent||writes.length)toast('Excel abgeglichen: '+rep);
+ }catch(e){if(!silent)toast('Excel-Abgleich: '+e.message)}
+}
+
+async function afterAccess(){
+ $('modepill').textContent='Windows-App · Ordner wird gelesen …';
+ $('b-studio').hidden=false;$('b-folder').hidden=false;$('b-excel').hidden=false;$('b-excel').onclick=()=>excelSync(false);
+ $('b-studio').onclick=()=>{const s=slicers.find(x=>x[0]==='Bambu Studio');if(!s)return toast('Bambu Studio nicht gefunden');const c=desk.childProcess.spawn(s[1],[]);c.on('error',e=>toast(e.message))};
+ $('b-folder').onclick=()=>desk.shell.openPath(base()).catch(e=>toast(e.message));
+ if(await desk.fs.exists(join(base(),'Ordner_aufraeumen.bat')).catch(()=>false))$('cleanbox').hidden=false;
+ $('b-clean').onclick=async()=>{const o=$('cleanout');o.hidden=false;o.textContent='Läuft … (grosse OneDrive-Dateien werden für den Duplikat-Vergleich kurz geladen)';
+  try{const r=await desk.childProcess.exec('powershell -NoProfile -ExecutionPolicy Bypass -File "'+join(base(),'Ordner_aufraeumen.ps1')+'"',{cwd:base(),timeout:1800000});o.textContent=(r.stdout+'\n'+r.stderr).trim().split('\n').slice(-40).join('\n');toast('Aufräumen fertig');rescan()}catch(e){o.textContent='Fehler: '+e.message}};
+ if(loaded>=6&&!deskSynced)deskSync();
+ rescan();
+}
+async function startOnline(){
+ MODE='db';$('modepill').textContent='Online · Claude-Datenbank';
+ const timer=setTimeout(()=>{if(!loaded)$('sync').textContent='Datenbank nicht erreichbar – bitte neu laden'},10000);
+ sample=await claude.use('sample').catch(()=>null);
+ db=await claude.use('db').catch(()=>null);
+ setupDesktop();
+ if(!db){clearTimeout(timer);$('sync').textContent='Datenbank nicht verfügbar (angemeldet?)';return}
+ const seen=new Set();const mark=k=>{if(!seen.has(k)){seen.add(k);loaded++}};
+ for(const[c,k]of Object.entries(C))db.collection(c).onSnapshot(s=>{clearTimeout(timer);S[k]=s.docs.map(d=>({id:d.id,...d.data()}));mark(k);onData()},()=>toast('Laden fehlgeschlagen: '+c));
+ db.doc('printer/status').onSnapshot(s=>{S.printer=s.exists?s.data():null;mark('printer');onData()});
+ drawFiles();
+}
+
+all();
+if(window.claude&&typeof window.claude.use==='function')startOnline();else if(location.protocol==='https:')startGraph();else startLocal();
+}
+</script>
+</body>
+</html>
