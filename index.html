@@ -58,6 +58,13 @@ header h1::before{content:"";width:22px;height:22px;border-radius:6px;background
 .kpi.hot b{color:var(--hot)}
 .kpi.good b{color:var(--ok)}
 .fin{--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b}
+.dgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:6px;align-items:start}@media(max-width:1000px){.dgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){.dgrid{grid-template-columns:minmax(0,1fr)}}
+.dcard{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}.dwide{grid-column:span 2}@media(max-width:640px){.dwide{grid-column:auto}}
+.dh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}.dh h3{margin:0;font:600 14px Inter,sans-serif}.dh a{font-size:12px;color:var(--baby);text-decoration:none}
+.dnums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.dnums div{min-width:0}.dnums span{display:block;font-size:11px;color:var(--mut)}.dnums b{font:600 17px var(--mono);white-space:nowrap}
+.ditem{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}.ditem:first-child{border-top:0}.ditem .dot{width:12px;height:12px;border-radius:50%;border:1px solid var(--line)}.ditem h4{margin:0;font:500 13px Inter,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ditem .meta{font-size:12px}
+.dbar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:4px}.dbar i{display:block;height:100%;background:var(--baby);border-radius:3px}.dbar.late i{background:var(--hot)}
+.dempty{color:var(--mut);font-size:13px;padding:6px 0}
 .fkpis{grid-template-columns:repeat(5,minmax(0,1fr))}@media(max-width:760px){.fkpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .fkpis .kpi b{font-size:20px}
 .fkpis4{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:760px){.fkpis4{grid-template-columns:repeat(2,minmax(0,1fr))}}.fkpis4 .kpi b{font-size:20px}.kpi small{display:block;color:var(--mut);font-size:11px;margin-top:2px}
@@ -176,10 +183,22 @@ form.add textarea{grid-column:1/-1}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 
 <nav><div class="wrap" id="nav">
- <a href="#uebersicht">Übersicht</a><a href="#projekte">Projekte</a><a href="#filament">Filament</a><a href="#dateien">Dateien &amp; Slicer</a><a href="#ausstattung">Werkstatt</a><a href="#einkaeufe">Einkäufe</a><a href="#auftraege">Aufträge</a><a href="#finanzen">Finanzen</a><a href="#assistent">Assistent</a>
+ <a href="#dashboard">Dashboard</a><a href="#uebersicht">Übersicht</a><a href="#projekte">Projekte</a><a href="#filament">Filament</a><a href="#dateien">Dateien &amp; Slicer</a><a href="#ausstattung">Werkstatt</a><a href="#einkaeufe">Einkäufe</a><a href="#auftraege">Aufträge</a><a href="#finanzen">Finanzen</a><a href="#assistent">Assistent</a>
 </div></nav>
 
 <main class="wrap">
+ <section class="view" id="v-dashboard">
+  <div class="dgrid">
+   <div class="dcard dwide"><div class="dh"><h3>Als Nächstes drucken</h3><a href="#projekte">Alle Projekte →</a></div><div id="d_next"></div></div>
+   <div class="dcard"><div class="dh"><h3>Geld diesen Monat</h3><a href="#finanzen">Finanzen →</a></div><div class="dnums" id="d_money"></div><div id="d_spark"></div><div id="d_moneynote"></div></div>
+   <div class="dcard dwide"><div class="dh"><h3>Laufende Aufträge</h3><a href="#auftraege">Aufträge →</a></div><div id="d_jobs"></div></div>
+   <div class="dcard"><div class="dh"><h3>Drucker &amp; Wartung</h3><a href="#ausstattung">Werkstatt →</a></div><div id="d_printer"></div></div>
+   <div class="dcard"><div class="dh"><h3>Material</h3><a href="#filament">Filament →</a></div><div id="d_mat"></div></div>
+   <div class="dcard"><div class="dh"><h3>Automatik &amp; Eingang</h3><a href="#uebersicht">Übersicht →</a></div><div id="d_auto"></div></div>
+   <div class="dcard"><div class="dh"><h3>Zuletzt passiert</h3></div><div id="d_log"></div></div>
+  </div>
+ </section>
+
  <section class="view" id="v-uebersicht">
   <div class="drop" id="drop" tabindex="0" role="button" aria-label="Dateien ablegen">
    <b>⇪ Dateien hier ablegen</b> <span class="meta">Listen (Excel, PDF, Foto), Modelle (STL, STEP, 3MF), Rechnungen – alles landet in 00_EINGANG und wird automatisch zugeordnet: Projekt anlegen, Bedarf, Warenkorb, Ablage.</span>
@@ -392,9 +411,9 @@ async function add(coll,doc,msg){
 }
 
 /* ---------- Ansichten ---------- */
-function route(){const h=(location.hash||'#uebersicht').slice(1);const ok=['uebersicht','projekte','filament','dateien','ausstattung','einkaeufe','auftraege','finanzen','assistent'];let v=ok.includes(h)?h:'uebersicht';if(/^f\//.test(h)){v='filament';setTimeout(()=>focusSpool(h.slice(2)),300)}
+function route(){const h=(location.hash||'#dashboard').slice(1);const ok=['dashboard','uebersicht','projekte','filament','dateien','ausstattung','einkaeufe','auftraege','finanzen','assistent'];let v=ok.includes(h)?h:'dashboard';if(/^f\//.test(h)){v='filament';setTimeout(()=>focusSpool(h.slice(2)),300)}
  document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
- document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));if(v==='finanzen'&&typeof finanzen==='function')setTimeout(()=>{try{finanzen()}catch(e){}},0)}
+ document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));if(v==='finanzen'&&typeof finanzen==='function')setTimeout(()=>{try{finanzen()}catch(e){}},0);if(v==='dashboard'&&typeof dashboard==='function')setTimeout(()=>{try{dashboard()}catch(e){}},0)}
 addEventListener('hashchange',route);route();
 
 function head(){
@@ -528,7 +547,7 @@ async function openFile(f,si){
 }
 $('dq').oninput=drawFiles;$('dk').onchange=drawFiles;$('b-rescan').onclick=rescan;
 
-function all(){invoices();finanzen();head();overview();filament();equipment();purchases();jobs();projects();maintenance();if(ready){scheduleRecon();if(!S.wart.length)seedMaint()}}
+function all(){invoices();finanzen();try{dashboard()}catch(e){console.error(e)}head();overview();filament();equipment();purchases();jobs();projects();maintenance();if(ready){scheduleRecon();if(!S.wart.length)seedMaint()}}
 function focusSpool(id){$('fq').value='';$('fs').value='';filament();const r=$('sp-'+id);if(!r)return toast('Spule '+id+' nicht gefunden');r.scrollIntoView({block:'center'});r.style.borderColor='var(--baby)';$('g-'+id)?.focus()}
 
 
@@ -641,6 +660,59 @@ function projects(){
  if(arch.length)$('plist').insertAdjacentHTML('beforeend',`<p class="meta">${arch.length} fertige${arch.length>1?'':'s'} Projekt${arch.length>1?'e':''} archiviert (99_Archiv): ${arch.map(p=>esc(p.name)).join(', ')}</p>`);
 }
 
+
+/* ---------- Dashboard ---------- */
+function relT(ms){if(!ms)return'';const d=(Date.now()-ms)/1000;if(d<90)return'gerade eben';if(d<3600)return Math.round(d/60)+' min';if(d<86400)return Math.round(d/3600)+' h';const t=Math.round(d/86400);return t===1?'gestern':'vor '+t+' Tagen'}
+function dashboard(){
+ if(!$('v-dashboard'))return;const td=today(),mon=td.slice(0,7);
+ const isK=p=>p.typ==='Kundenauftrag'||!!p.kunde;
+ // Als Nächstes drucken
+ const open=[];live(S.proj).filter(p=>!p.archiviert&&String(p.status||'').toLowerCase()!=='fertig').forEach(p=>(p.positionen||[]).forEach((x,i)=>{const n=+x.anzahl||1,d=+x.gedruckt||0;if(d<n)open.push({p,x,i,rest:n-d})}));
+ open.sort((a,b)=>(a.p.frist||'9999').localeCompare(b.p.frist||'9999')||(isK(b.p)-isK(a.p))||((b.p.geaendert||0)-(a.p.geaendert||0)));
+ $('d_next').innerHTML=open.length?open.slice(0,4).map(o=>{const late=o.p.frist&&o.p.frist<td;const sp=bestSpool(o.x.material,o.x.farbe,+o.x.gramm);
+  return `<div class="ditem"><span class="dot" style="background:${esc(hex(o.x.farbe))}"></span><div><h4>${esc(o.x.teil)} <span class="meta">· ${esc(o.p.name)}${isK(o.p)?' · '+esc(o.p.kunde||'Auftrag'):''}</span></h4><div class="meta">${esc(o.x.material)} ${esc(o.x.farbe)}${o.x.hersteller?' ('+esc(o.x.hersteller)+')':''} · ${esc(o.x.gramm)} g · noch ${o.rest} Stk${o.p.frist?` · <span style="color:${late?'var(--hot)':'inherit'}">Frist ${esc(o.p.frist)}</span>`:''}${sp?'':' · <span style="color:var(--warn)">kein passendes Filament am Lager</span>'}</div></div><button class="btn alt sm" data-dpp="${esc(o.p.id)}" data-i="${o.i}">+1 gedruckt</button></div>`}).join('')+(open.length>4?`<div class="meta" style="padding-top:6px">+ ${open.length-4} weitere offene Teile</div>`:''):'<div class="dempty">Nichts Offenes – alle Teile gedruckt.</div>';
+ $('d_next').querySelectorAll('[data-dpp]').forEach(b=>b.onclick=()=>plusOne(b.dataset.dpp,b.dataset.i));
+ // Geld
+ const sum=(l,k)=>l.reduce((a,x)=>a+(+x[k]||0),0);const BUYS=['Bestellt','Unterwegs','Geliefert'];
+ const E=sum(live(S.inv).filter(i=>String(i.bezahlt_am||'').startsWith(mon)),'betrag'),A=sum(live(S.pur).filter(p=>BUYS.includes(p.status)&&String(p.datum||'').startsWith(mon)),'preis');
+ const oi=live(S.inv).filter(i=>!i.bezahlt_am),O=sum(oi,'betrag'),ov=oi.filter(i=>invSt(i)==='überfällig');
+ $('d_money').innerHTML=`<div><span>Einnahmen</span><b>${chf0(E)}</b></div><div><span>Ausgaben</span><b>${chf0(A)}</b></div><div><span>Offen</span><b style="color:${ov.length?'var(--hot)':'inherit'}">${chf0(O)}</b></div>`;
+ {const ms=[];const d=new Date();for(let i=5;i>=0;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,1);ms.push(x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0'))}
+  const MN=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
+  const md=ms.map(m=>({lab:MN[+m.slice(5)-1],full:MN[+m.slice(5)-1]+' '+m.slice(0,4),e:sum(live(S.inv).filter(i=>String(i.bezahlt_am||'').startsWith(m)),'betrag'),a:sum(live(S.pur).filter(p=>BUYS.includes(p.status)&&String(p.datum||'').startsWith(m)),'preis')}));
+  const R=$('d_spark');R.classList.add('chart');R.style.cssText='background:none;border:0;padding:0;margin-top:10px';
+  vbars(R,md,[['e','#338ced','Einnahmen'],['a','#e76624','Ausgaben']],chf0,x=>`<b>${esc(x.full)}</b><br>Einnahmen ${esc(chf(x.e))}<br>Ausgaben ${esc(chf(x.a))}`,'Einnahmen und Ausgaben der letzten 6 Monate');
+  const sv=R.querySelector('svg');if(sv){const W=+sv.getAttribute('width');sv.setAttribute('viewBox',`0 0 ${W} ${sv.getAttribute('height')}`)}}
+ $('d_moneynote').innerHTML=`<div class="legend" style="margin:4px 0 0"><span><i style="background:#338ced"></i>Einnahmen</span><span><i style="background:#e76624"></i>Ausgaben</span></div>`+(ov.length?`<div class="meta" style="color:var(--hot);margin-top:4px">⚠ ${ov.length} Rechnung${ov.length>1?'en':''} überfällig: ${ov.map(i=>esc(i.nr+' '+i.kunde)).join(', ')}</div>`:'');
+ // Laufende Aufträge
+ const kj=live(S.proj).filter(p=>isK(p)&&!p.archiviert).sort((a,b)=>(a.frist||'9999').localeCompare(b.frist||'9999'));
+ $('d_jobs').innerHTML=kj.length?kj.slice(0,5).map(p=>{const pos=p.positionen||[];const n=pos.reduce((a,x)=>a+(+x.anzahl||1),0),d=pos.reduce((a,x)=>a+Math.min(+x.anzahl||1,+x.gedruckt||0),0);const pc=n?Math.round(d/n*100):0;const late=p.frist&&p.frist<td&&pc<100;const inv=typeof projInvoice==='function'?projInvoice(p):null;
+  return `<div class="ditem"><span class="dot" style="background:${late?'var(--hot)':pc>=100?'var(--ok)':'var(--baby)'}"></span><div><h4>${esc(p.name)} <span class="meta">· ${esc(p.kunde||'')}</span></h4><div class="dbar${late?' late':''}"><i style="width:${pc}%"></i></div><div class="meta">${d}/${n} gedruckt${p.frist?' · Frist '+esc(p.frist):''}${late?' · <b style="color:var(--hot)">verspätet</b>':''}${p.rechnung_nr||inv?' · Rechnung '+esc(p.rechnung_nr||inv.nr):pc>=100?' · bereit zum Verrechnen':''}</div></div><span class="meta">${pc} %</span></div>`}).join(''):'<div class="dempty">Keine laufenden Kundenaufträge.</div>';
+ // Drucker & Wartung
+ const pr=S.printer||{};const wl=live(S.wart).map(m=>({m,d:mdue(m)})).sort((a,b)=>a.d-b.d).slice(0,3);
+ $('d_printer').innerHTML=`<div class="meta" style="margin-bottom:6px">Bambi · P2S + AMS 2 Pro${pr.humidity?' · Feuchte '+esc(pr.humidity)+' %':''}${pr.nozzle?' · Düse '+esc(pr.nozzle):''}</div>`+((pr.ams||[]).length?`<div style="display:flex;gap:6px;margin-bottom:8px">${pr.ams.map(a=>`<span title="${esc(a.slot+' '+(a.empty?'leer':(a.material||'')+' '+(a.color||'')))}" style="width:22px;height:22px;border-radius:50%;border:1px solid var(--line);background:${a.empty?'transparent':esc(hex(a.color))}"></span>`).join('')}</div>`:'')
+  +((pr.hints||[]).length?pr.hints.map(h=>`<div class="meta" style="color:var(--hot)">⚠ ${esc(h)}</div>`).join(''):'')
+  +wl.map(({m,d})=>`<div class="ditem"><span class="dot" style="background:${d<0?'var(--hot)':d<=7?'var(--warn)':'var(--ok)'}"></span><div><h4>${esc(m.aufgabe)}</h4><div class="meta">${m.letzte?(d<0?'seit '+(-d)+' Tagen fällig':d===0?'heute fällig':'in '+d+' Tagen'):'noch nie erledigt'}</div></div><span></span></div>`).join('');
+ // Material
+ const low=S.fil.filter(f=>isLow(f)&&f.status!=='Leer');const cart=live(S.pur).filter(p=>p.status==='Im Warenkorb'),way=live(S.pur).filter(p=>p.status==='Bestellt'||p.status==='Unterwegs'),plan=live(S.pur).filter(p=>p.status==='Geplant');
+ const mrow=(c,t,m)=>`<div class="ditem"><span class="dot" style="background:${c}"></span><div><h4>${t}</h4><div class="meta">${m}</div></div><span></span></div>`;
+ $('d_mat').innerHTML=(low.length?mrow('var(--hot)',`${low.length} Spule${low.length>1?'n':''} fast leer`,esc(low.slice(0,3).map(f=>f.material+' '+f.farbe).join(', '))+(low.length>3?' …':'')):'')
+  +(cart.length?mrow('var(--baby)',`${cart.length} im Warenkorb`,esc(cart.map(p=>p.artikel+(p.shop?' ('+p.shop+')':'')).join(', '))+' – nur noch bestellen'):'')
+  +(way.length?mrow('var(--ok)',`${way.length} unterwegs`,esc(way.map(p=>p.artikel).join(', '))):'')
+  +(plan.length?mrow('var(--warn)',`${plan.length} geplant`,esc(plan.map(p=>p.artikel).join(', '))+' – kommt in den Warenkorb'):'')||'<div class="dempty">Alles da, nichts zu bestellen.</div>';
+ // Automatik & Eingang
+ const at=($('autostat')&&$('autostat').textContent)||'';const ein=live(S.req).filter(r=>r.status==='offen');
+ $('d_auto').innerHTML=mrow(at.includes('eingerichtet')||at.includes('läuft')?'var(--ok)':'var(--warn)','Windows-Automatik',esc(at||'Status nur in der Windows-App sichtbar'))
+  +mrow('var(--baby)','Abend-Check','täglich 19:47 – Eingang, Rechnungen, Warenkorb, Mails')
+  +(ein.length?mrow('var(--warn)',`${ein.length} Aufgabe${ein.length>1?'n':''} für Claude offen`,esc(ein.slice(0,3).map(r=>r.titel).join(', '))):mrow('var(--ok)','Keine offenen Aufgaben','Eingang und Aufgaben sind abgearbeitet'));
+ // Zuletzt passiert
+ const ev=[];live(S.inv).forEach(i=>i.geaendert&&ev.push({t:i.geaendert,c:'var(--s1,#338ced)',h:`Rechnung ${i.nr} · ${i.kunde}`,m:i.bezahlt_am?'bezahlt am '+i.bezahlt_am:invSt(i)}));
+ live(S.pur).forEach(p=>p.geaendert&&ev.push({t:p.geaendert,c:'#e76624',h:p.artikel,m:p.status+(p.preis?' · '+chf(p.preis):'')}));
+ live(S.proj).forEach(p=>{if(!p.geaendert)return;const pos=p.positionen||[];const n=pos.reduce((a,x)=>a+(+x.anzahl||1),0),d=pos.reduce((a,x)=>a+Math.min(+x.anzahl||1,+x.gedruckt||0),0);ev.push({t:p.geaendert,c:'#00a888',h:p.name,m:`${d}/${n} gedruckt · ${p.status||''}`})});
+ live(S.wart).forEach(m=>m.letzte&&ev.push({t:Date.parse(m.letzte),c:'#d28e05',h:m.aufgabe,m:'Wartung erledigt'}));
+ ev.sort((a,b)=>b.t-a.t);
+ $('d_log').innerHTML=ev.length?ev.slice(0,6).map(e=>`<div class="ditem"><span class="dot" style="background:${e.c}"></span><div><h4>${esc(e.h)}</h4><div class="meta">${esc(e.m)}</div></div><span class="meta">${esc(relT(e.t))}</span></div>`).join(''):'<div class="dempty">Noch keine Aktivität.</div>';
+}
 /* ---------- Finanzen ---------- */
 const FS={strom:0.32,kw:0.15,masch:0.2,fehl:0.1,freunde:15,gewerbe:30,marge:0.2,nach:10,einr:15,gph:15,rund:0.05}; // aus Rechnungstool > Einstellungen
 const PTYP=['Freunde','Material (ohne Lohn)','Gewerblich','Gewerblich + Marge'];
@@ -651,7 +723,7 @@ function kgPreis(mat,farbe,hersteller){const f=S.fil.find(x=>x.preis&&nm(x.mater
  const m=String(mat||'').toLowerCase();return /tpu/.test(m)?35:/asa/.test(m)?30:/silk|matt/.test(m)?28:/petg|pla/.test(m)?25:30}
 function ceil05(v){return Math.ceil(Math.round(v*1000)/1000/FS.rund)*FS.rund}
 function projInvoice(p){if(p.rechnung_nr){const i=live(S.inv).find(i=>i.nr===p.rechnung_nr&&(!p.kunde||i.kunde===p.kunde));if(i)return i}
- const n=String(p.name||'').toLowerCase().split(/\s+/).filter(w=>w.length>3);return live(S.inv).find(i=>p.kunde&&i.kunde===p.kunde&&n.some(w=>String(i.betreff||'').toLowerCase().includes(w)))||null}
+ const n=String(p.name||'').toLowerCase().split(/\s+/).filter(w=>w.length>3);return live(S.inv).find(i=>p.kunde&&i.kunde===p.kunde&&(!p.erstellt||!i.datum||i.datum>=p.erstellt)&&!live(S.proj).some(q=>q.id!==p.id&&q.rechnung_nr===i.nr&&q.kunde===i.kunde)&&n.some(w=>String(i.betreff||'').toLowerCase().includes(w)))||null}
 function calcProj(p){const pos=p.positionen||[];let mat=0,h=0,est=false,stk=0;
  pos.forEach(x=>{const n=+x.anzahl||1,g=(+x.gramm||0)*n;stk+=n;mat+=g*(1+FS.fehl)/1000*kgPreis(x.material,x.farbe,x.hersteller);if(+x.minuten)h+=(+x.minuten)*n/60;else{h+=g/FS.gph;if(g)est=true}});
  const strom=h*FS.kw*FS.strom,masch=h*FS.masch,kosten=mat+strom+masch,arbeit=(stk*FS.nach+(pos.length?FS.einr:0))/60;
@@ -751,6 +823,9 @@ $('fyear').onchange=finanzen;$('fkfilt').onchange=finanzen;
 let frs;addEventListener('resize',()=>{clearTimeout(frs);frs=setTimeout(()=>{if($('v-finanzen').offsetParent)finanzen()},200)});
 document.querySelectorAll('[data-fv]').forEach(b=>b.onclick=()=>{FV=b.dataset.fv;document.querySelectorAll('[data-fv]').forEach(x=>x.classList.toggle('on',x===b));finanzen()});
 $('fform').onsubmit=e=>{e.preventDefault();add('purchases',{id:'p'+Date.now(),artikel:$('ff_a').value.trim(),kategorie:$('ff_k').value,shop:$('ff_s').value.trim(),menge:1,preis:+$('ff_p').value||0,status:'Geliefert',datum:$('ff_d').value||today(),manuell:true},'Ausgabe erfasst');e.target.reset();$('ff_d').value=today()};
+async function plusOne(pid,idx){const p=S.proj.find(x=>x.id===pid);if(!p)return;const pos=structuredClone(p.positionen);const x=pos[+idx];let f=bestSpool(x.material,x.farbe,+x.gramm);if(f&&x.hersteller&&!String(f.hersteller||'').toLowerCase().includes(String(x.hersteller).split(/\s+/)[0].toLowerCase()))f=null;x.gedruckt=(+x.gedruckt||0)+1;x.druck_daten=[...(x.druck_daten||[]),today()];
+  if(f)x.abbuchungen=[...(x.abbuchungen||[]),{f:f.id,g:+x.gramm,rest:f.rest??null,status:f.status||null,d:today()}];
+  await save('projects',p.id,{positionen:pos,status:p.status==='geplant'?'aktiv':p.status},'Gedruckt gezählt');if(f)await deduct(f,+x.gramm,p.name+': '+x.teil);else toast('Keine passende Spule zum Abbuchen gefunden')}
 function renderCards(R,l,empty){
  R.innerHTML=l.length?l.map(p=>{const pos=p.positionen||[];const tot=pos.reduce((a,x)=>a+(+x.gramm||0)*(+x.anzahl||1),0);const done=pos.reduce((a,x)=>a+(+x.gramm||0)*Math.min(+x.anzahl||1,+x.gedruckt||0),0);
   return `<div class="pcard"><div class="phead"><div><h4>${esc(p.name)}${R.id==='plist'&&p.typ==='Kundenauftrag'?' <a class="tag" href="#auftraege" style="text-decoration:none;background:var(--baby);color:#071425" title="Wird über Aufträge verrechnet">Auftrag</a>':''}</h4><div class="meta">${esc(p.typ||'Projekt')}${p.kunde?' · Kunde '+esc(p.kunde):''}${p.rechnung_nr?' · Rechnung '+esc(p.rechnung_nr)+(p.rechnung_status?' ('+esc(p.rechnung_status)+')':''):''} · ${pos.length} Teile · ${Math.round(tot)} g gesamt · ${tot?Math.round(done/tot*100):0} % gedruckt</div></div><select data-pst="${esc(p.id)}" aria-label="Status">${PRS.map(s=>`<option${s===p.status?' selected':''}>${s}</option>`).join('')}</select></div>
@@ -766,9 +841,7 @@ function renderCards(R,l,empty){
   <div style="margin-top:6px">${p.typ==='Kundenauftrag'?`<button class="btn alt sm" data-pmv="${esc(p.id)}" data-to="p">→ Zu Projekten verschieben</button>`:`<button class="btn alt sm" data-pmv="${esc(p.id)}" data-to="a">→ Zu Aufträgen verschieben</button>`}</div></div>`}).join(''):empty;
  const P=id=>S.proj.find(x=>x.id===id);
  R.querySelectorAll('[data-pst]').forEach(s=>s.onchange=()=>save('projects',s.dataset.pst,{status:s.value},'Status gespeichert'));
- R.querySelectorAll('[data-pp]').forEach(b=>b.onclick=async()=>{const p=P(b.dataset.pp);const pos=structuredClone(p.positionen);const x=pos[+b.dataset.i];let f=bestSpool(x.material,x.farbe,+x.gramm);if(f&&x.hersteller&&!String(f.hersteller||'').toLowerCase().includes(String(x.hersteller).split(/\s+/)[0].toLowerCase()))f=null;x.gedruckt=(+x.gedruckt||0)+1;x.druck_daten=[...(x.druck_daten||[]),today()];
-  if(f)x.abbuchungen=[...(x.abbuchungen||[]),{f:f.id,g:+x.gramm,rest:f.rest??null,status:f.status||null,d:today()}];
-  await save('projects',p.id,{positionen:pos,status:p.status==='geplant'?'aktiv':p.status},'Gedruckt gezählt');if(f)await deduct(f,+x.gramm,p.name+': '+x.teil);else toast('Keine passende Spule zum Abbuchen gefunden')});
+ R.querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>plusOne(b.dataset.pp,b.dataset.i));
  R.querySelectorAll('[data-pm]').forEach(b=>b.onclick=async()=>{const p=P(b.dataset.pm);const pos=structuredClone(p.positionen);const x=pos[+b.dataset.i];x.gedruckt=Math.max(0,(+x.gedruckt||0)-1);if(x.druck_daten)x.druck_daten.pop();const a=(x.abbuchungen||[]).pop();
   await save('projects',p.id,{positionen:pos},'Rückgängig gemacht');if(a){const f=S.fil.find(y=>y.id===a.f);if(f)await save('filaments',f.id,{rest:a.rest==null?null:(+f.rest||0)+a.g,status:a.status||f.status},'Bestand zurückgebucht')}});
  R.querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>{const p=P(b.dataset.pd);const pos=structuredClone(p.positionen);pos.splice(+b.dataset.i,1);save('projects',p.id,{positionen:pos},'Teil entfernt')});
