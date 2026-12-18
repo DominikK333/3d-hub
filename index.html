@@ -308,6 +308,9 @@ form.add textarea{grid-column:1/-1}
   <div class="bar" style="margin-top:22px"><h2>Projekte &amp; Aufträge – Zeit und Geld</h2></div>
   <p class="meta">Kosten = Material (inkl. 10 % Fehldruck) + Strom + Maschine, mit den Sätzen aus deinem Rechnungstool. Verkauf = Rechnungsbetrag, sonst fixer Preis, sonst kalkuliert (Preistyp, Standard «Freunde»). Ohne Druckzeit wird mit 15 g pro Stunde geschätzt (~). Eigene Projekte haben nur Kosten.</p>
   <div class="scroll"><table class="stack"><thead><tr><th>Projekt / Auftrag</th><th>Art</th><th>Druckzeit</th><th>Arbeit</th><th>Kosten</th><th>Verkauf</th><th>Gewinn</th></tr></thead><tbody id="fjobs"></tbody></table></div>
+  <div class="bar" style="margin-top:22px"><h2>Ausgabenliste</h2><select id="fkfilt" aria-label="Kategorie"></select></div>
+  <p class="meta">Alles, was Geld gekostet hat (Status Bestellt, Unterwegs oder Geliefert) im gewählten Zeitraum. Kategorie direkt hier ändern.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Datum</th><th>Artikel</th><th>Kategorie</th><th>Shop</th><th style="text-align:right">Betrag</th></tr></thead><tbody id="fexp"></tbody></table></div>
   <details class="chart" style="margin-top:22px"><summary><b>Woher kommen die Zahlen?</b></summary><div class="meta" style="line-height:1.6;margin-top:8px">
    Der Hub rechnet alles live aus den Daten, die er schon hat – es gibt keine separate Liste.<br>
    <b>Einnahmen</b> = bezahlte Rechnungen (Rechnungsjournal im Excel-Rechnungstool, «Bezahlt am»).<br>
@@ -729,6 +732,12 @@ function finanzen(){
  $('fjobs').innerHTML=all.length?all.map(p=>{const c=calcProj(p),kunde=p.typ==='Kundenauftrag'||!!p.kunde;tk+=c.kosten;th+=c.h;ta+=c.arbeit;if(kunde)tv+=c.verkauf;
   return`<tr><td><b>${esc(p.name)}</b><div class="meta">${esc(p.status||'')}${p.archiviert?' · archiviert':''}${p.kunde?' · '+esc(p.kunde):''}</div></td><td>${kunde?'<span class="tag" style="background:var(--baby);color:#071425">Auftrag</span>':esc(p.typ||'Projekt')}</td><td>${c.est?'~':''}${c.h.toFixed(1)} h</td><td>${c.arbeit.toFixed(1)} h</td><td>${chf(c.kosten)}<div class="meta">Material ${chf(c.mat)} · Strom/Maschine ${chf(c.strom+c.masch)}</div></td><td>${kunde?chf(c.verkauf)+`<div class="meta">${esc(c.quelle)}</div>`:'–'}</td><td style="color:${!kunde?'var(--mut)':c.gewinn>=0?'var(--ok)':'var(--hot)'}">${kunde?chf(c.gewinn):'–'}</td></tr>`}).join('')
   +`<tr><td><b>Total</b></td><td></td><td><b>${th.toFixed(1)} h</b></td><td><b>${ta.toFixed(1)} h</b></td><td><b>${chf(tk)}</b></td><td><b>${chf(tv)}</b></td><td><b>${chf(tv-sum(all.filter(p=>p.typ==='Kundenauftrag'||p.kunde).map(p=>calcProj(p)),'kosten'))}</b></td></tr>`:'<tr><td colspan="7" class="meta">Noch keine Projekte mit Teilen.</td></tr>';
+ // Ausgabenliste
+ {const kf=$('fkfilt'),kv=kf.value||'';kf.innerHTML=['',...FKAT].map(k=>`<option value="${esc(k)}"${k===kv?' selected':''}>${k||'Alle Kategorien'}</option>`).join('');
+  const L2=out.filter(p=>!kv||purKat(p)===kv).sort((a,b)=>String(b.datum||'').localeCompare(String(a.datum||'')));
+  const tot=L2.reduce((a,p)=>a+(+p.preis||0)*1,0);
+  $('fexp').innerHTML=L2.length?L2.map(p=>`<tr><td>${esc(p.datum||'')}</td><td><b>${esc(p.artikel||'')}</b>${+p.menge>1?` <span class="meta">× ${esc(p.menge)}</span>`:''}${p.bestellnr?`<div class="meta">${esc(p.bestellnr)}</div>`:''}</td><td><select data-fk="${esc(p.id)}" aria-label="Kategorie">${FKAT.map(k=>`<option${k===purKat(p)?' selected':''}>${k}</option>`).join('')}</select></td><td>${esc(p.shop||'')}</td><td style="text-align:right;font-family:var(--mono)">${chf(p.preis)}</td></tr>`).join('')+`<tr><td></td><td><b>Total</b> <span class="meta">${L2.length} Posten</span></td><td></td><td></td><td style="text-align:right;font-family:var(--mono)"><b>${chf(tot)}</b></td></tr>`:'<tr><td colspan="5" class="meta">Keine Ausgaben in diesem Zeitraum.</td></tr>';
+  $('fexp').querySelectorAll('[data-fk]').forEach(sel=>sel.onchange=()=>save('purchases',sel.dataset.fk,{kategorie:sel.value},'Kategorie gespeichert'))}
  if(!$('ff_k').options.length){$('ff_k').innerHTML=FKAT.map(k=>`<option>${k}</option>`).join('');$('ff_d').value=today()}
 }
 function vbars(R,md,ser,fmt,tip,label,single){
@@ -738,7 +747,7 @@ function vbars(R,md,ser,fmt,tip,label,single){
  let g='';for(let v=0;v<=top;v+=step)g+=`<line class="gl" x1="${L}" x2="${W}" y1="${sy(v)}" y2="${sy(v)}"/><text class="ax" x="${L-6}" y="${sy(v)+4}" text-anchor="end">${esc(fmt(v))}</text>`;
  g+=md.map((x,i)=>{const cx=L+i*cw+cw/2,tw=ser.length*(bw+2)-2,x0=cx-tw/2;return `<g data-tip="${esc(tip(x))}"><rect x="${L+i*cw}" y="0" width="${cw}" height="${H-B}" fill="transparent"/>${ser.map((s,k)=>bar(x0+k*(bw+2),x[s[0]],s[1])).join('')}</g><text class="ax" x="${cx}" y="${H-6}" text-anchor="middle">${esc(x.lab)}</text>`}).join('');
  R.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="width:${W}px;max-width:100%" role="img" aria-label="${esc(label)}">${g}<line class="base" x1="${L}" x2="${W}" y1="${H-B}" y2="${H-B}"/></svg>`;ftip(R)}
-$('fyear').onchange=finanzen;
+$('fyear').onchange=finanzen;$('fkfilt').onchange=finanzen;
 let frs;addEventListener('resize',()=>{clearTimeout(frs);frs=setTimeout(()=>{if($('v-finanzen').offsetParent)finanzen()},200)});
 document.querySelectorAll('[data-fv]').forEach(b=>b.onclick=()=>{FV=b.dataset.fv;document.querySelectorAll('[data-fv]').forEach(x=>x.classList.toggle('on',x===b));finanzen()});
 $('fform').onsubmit=e=>{e.preventDefault();add('purchases',{id:'p'+Date.now(),artikel:$('ff_a').value.trim(),kategorie:$('ff_k').value,shop:$('ff_s').value.trim(),menge:1,preis:+$('ff_p').value||0,status:'Geliefert',datum:$('ff_d').value||today(),manuell:true},'Ausgabe erfasst');e.target.reset();$('ff_d').value=today()};
