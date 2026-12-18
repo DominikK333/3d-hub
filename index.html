@@ -56,6 +56,23 @@ header h1::before{content:"";width:22px;height:22px;border-radius:6px;background
 .kpi span{display:block;font:500 12px/1.3 Inter,sans-serif;color:var(--mut)}
 .kpi b{font:600 24px/1.25 var(--mono);color:var(--ink)}
 .kpi.hot b{color:var(--hot)}
+.kpi.good b{color:var(--ok)}
+.fin{--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b}
+.fkpis{grid-template-columns:repeat(5,minmax(0,1fr))}@media(max-width:760px){.fkpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fkpis .kpi b{font-size:20px}
+.fkpis4{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:760px){.fkpis4{grid-template-columns:repeat(2,minmax(0,1fr))}}.fkpis4 .kpi b{font-size:20px}.kpi small{display:block;color:var(--mut);font-size:11px;margin-top:2px}
+.fctl{display:flex;gap:8px;align-items:center}.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}.seg button{background:transparent;color:var(--mut);border:0;padding:6px 10px;font:500 12px Inter,sans-serif;cursor:pointer}.seg button.on{background:var(--panel);color:var(--ink)}
+.chart{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-top:12px}
+.chart h3{margin:0 0 2px;font:600 14px Inter,sans-serif}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .ax{fill:var(--mut);font:11px var(--mono)}
+.chart .gl{stroke:var(--line2);stroke-width:1}
+.chart .base{stroke:var(--line);stroke-width:1}
+.chart .vl{fill:var(--ink);font:500 11px var(--mono)}
+.chart [data-tip]{cursor:default}.chart [data-tip]:hover{opacity:.82}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin:4px 0 6px}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+#ftip{position:fixed;z-index:50;pointer-events:none;background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:6px 9px;font:12px/1.4 Inter,sans-serif;color:var(--ink);box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.fcalc{display:flex;gap:6px 14px;flex-wrap:wrap;font:500 12px var(--mono);color:var(--mut);margin:8px 0 2px}.fcalc b{color:var(--ink);font-weight:600}.fcalc .pos{color:var(--ok)}.fcalc .neg{color:var(--hot)}
 </style>
 <header>
  <div class="wrap">
@@ -159,7 +176,7 @@ form.add textarea{grid-column:1/-1}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 
 <nav><div class="wrap" id="nav">
- <a href="#uebersicht">Übersicht</a><a href="#projekte">Projekte</a><a href="#filament">Filament</a><a href="#dateien">Dateien &amp; Slicer</a><a href="#ausstattung">Werkstatt</a><a href="#einkaeufe">Einkäufe</a><a href="#auftraege">Aufträge</a><a href="#assistent">Assistent</a>
+ <a href="#uebersicht">Übersicht</a><a href="#projekte">Projekte</a><a href="#filament">Filament</a><a href="#dateien">Dateien &amp; Slicer</a><a href="#ausstattung">Werkstatt</a><a href="#einkaeufe">Einkäufe</a><a href="#auftraege">Aufträge</a><a href="#finanzen">Finanzen</a><a href="#assistent">Assistent</a>
 </div></nav>
 
 <main class="wrap">
@@ -270,6 +287,31 @@ form.add textarea{grid-column:1/-1}
   <div class="scroll"><table class="stack"><thead><tr><th>Nr.</th><th>Kunde</th><th>Betreff</th><th>Betrag</th><th>Fällig</th><th>Status</th><th>Bezahlt</th></tr></thead><tbody id="itab"></tbody></table></div>
  </section>
 
+ <section class="view fin" id="v-finanzen">
+  <div class="bar"><h2>Finanzen &amp; Auswertung</h2><div class="fctl"><select id="fyear" aria-label="Zeitraum"></select><div class="seg" role="group" aria-label="Ansicht"><button type="button" data-fv="m" class="on">Monate</button><button type="button" data-fv="w">Wochen</button></div></div></div>
+  <div class="grp">Geld</div>
+  <div class="kpis fkpis" id="fkpis"></div>
+  <div class="grp">Produktion</div>
+  <div class="kpis fkpis4" id="fkpis2"></div>
+  <div class="chart"><h3 id="fmh">Einnahmen und Ausgaben</h3><div class="legend"><span><i style="background:var(--s1)"></i>Einnahmen (bezahlte Rechnungen)</span><span><i style="background:var(--s2)"></i>Ausgaben (Einkäufe)</span></div><div id="fmonth"></div>
+   <details><summary class="meta">Als Tabelle</summary><div class="scroll"><table class="stack"><thead><tr><th>Zeitraum</th><th>Einnahmen</th><th>Ausgaben</th><th>Saldo</th><th>Filament</th><th>Druckzeit</th></tr></thead><tbody id="fmtab"></tbody></table></div></details></div>
+  <div class="two">
+   <div class="chart"><h3>Wohin das Geld ging</h3><div id="fcat"></div></div>
+   <div class="chart"><h3>Was ich gedruckt habe</h3><div id="fprint"></div></div>
+  </div>
+  <div class="two">
+   <div class="chart"><h3 id="fuh">Filamentverbrauch</h3><div id="fuse"></div></div>
+   <div class="chart"><h3>Was ich habe (Wert)</h3><div id="fstock"></div></div>
+  </div>
+  <div class="chart"><h3>Ausblick nächste 3 Monate</h3><p class="meta">Schätzung aus den letzten 3 Monaten plus offenen Rechnungen und laufenden Kundenaufträgen.</p><div class="kpis fkpis4" id="fprog"></div><div id="fprognote" class="meta"></div></div>
+  <div class="bar" style="margin-top:22px"><h2>Projekte &amp; Aufträge – Zeit und Geld</h2></div>
+  <p class="meta">Kosten = Material (inkl. 10 % Fehldruck) + Strom + Maschine, mit den Sätzen aus deinem Rechnungstool. Verkauf = Rechnungsbetrag, sonst fixer Preis, sonst kalkuliert (Preistyp, Standard «Freunde»). Ohne Druckzeit wird mit 15 g pro Stunde geschätzt (~). Eigene Projekte haben nur Kosten.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Projekt / Auftrag</th><th>Art</th><th>Druckzeit</th><th>Arbeit</th><th>Kosten</th><th>Verkauf</th><th>Gewinn</th></tr></thead><tbody id="fjobs"></tbody></table></div>
+  <div class="bar" style="margin-top:22px"><h2>Ausgabe erfassen</h2></div>
+  <p class="meta">Für alles, was nicht über Bestellmails kommt (z. B. Drucker, Werkzeug, Barkauf). Erscheint auch unter Einkäufe.</p>
+  <form class="edit" id="fform"><div class="r"><label>Datum<input type="date" id="ff_d" required></label><label>Artikel<input id="ff_a" required placeholder="z. B. Bambu Lab P2S Combo"></label><label>Kategorie<select id="ff_k"></select></label><label>Betrag CHF<input id="ff_p" type="number" min="0" step="0.05" required></label><label>Shop<input id="ff_s" placeholder="optional"></label></div><div><button class="btn sm" type="submit">Ausgabe speichern</button></div></form>
+ </section>
+
  <section class="view" id="v-assistent">
   <div class="bar"><h2>Assistent</h2></div>
   <p class="meta" id="anote">Fragt Claude mit deinem aktuellen Bestand als Grundlage.</p>
@@ -334,9 +376,9 @@ async function add(coll,doc,msg){
 }
 
 /* ---------- Ansichten ---------- */
-function route(){const h=(location.hash||'#uebersicht').slice(1);const ok=['uebersicht','projekte','filament','dateien','ausstattung','einkaeufe','auftraege','assistent'];let v=ok.includes(h)?h:'uebersicht';if(/^f\//.test(h)){v='filament';setTimeout(()=>focusSpool(h.slice(2)),300)}
+function route(){const h=(location.hash||'#uebersicht').slice(1);const ok=['uebersicht','projekte','filament','dateien','ausstattung','einkaeufe','auftraege','finanzen','assistent'];let v=ok.includes(h)?h:'uebersicht';if(/^f\//.test(h)){v='filament';setTimeout(()=>focusSpool(h.slice(2)),300)}
  document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
- document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));}
+ document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));if(v==='finanzen'&&typeof finanzen==='function')setTimeout(()=>{try{finanzen()}catch(e){}},0)}
 addEventListener('hashchange',route);route();
 
 function head(){
@@ -470,7 +512,7 @@ async function openFile(f,si){
 }
 $('dq').oninput=drawFiles;$('dk').onchange=drawFiles;$('b-rescan').onclick=rescan;
 
-function all(){invoices();head();overview();filament();equipment();purchases();jobs();projects();maintenance();if(ready){scheduleRecon();if(!S.wart.length)seedMaint()}}
+function all(){invoices();finanzen();head();overview();filament();equipment();purchases();jobs();projects();maintenance();if(ready){scheduleRecon();if(!S.wart.length)seedMaint()}}
 function focusSpool(id){$('fq').value='';$('fs').value='';filament();const r=$('sp-'+id);if(!r)return toast('Spule '+id+' nicht gefunden');r.scrollIntoView({block:'center'});r.style.borderColor='var(--baby)';$('g-'+id)?.focus()}
 
 
@@ -582,30 +624,131 @@ function projects(){
  renderCards($('plist'),l,'<div class="empty">Noch keine Projekte. Oben Dateien ablegen, ein Projekt anlegen – oder Claude im Chat eine Teileliste geben. Kundenaufträge erscheinen hier mit dem Hinweis «Auftrag» und zusätzlich im Tab Aufträge.</div>');
  if(arch.length)$('plist').insertAdjacentHTML('beforeend',`<p class="meta">${arch.length} fertige${arch.length>1?'':'s'} Projekt${arch.length>1?'e':''} archiviert (99_Archiv): ${arch.map(p=>esc(p.name)).join(', ')}</p>`);
 }
+
+/* ---------- Finanzen ---------- */
+const FS={strom:0.32,kw:0.15,masch:0.2,fehl:0.1,freunde:15,gewerbe:30,marge:0.2,nach:10,einr:15,gph:15,rund:0.05}; // aus Rechnungstool > Einstellungen
+const PTYP=['Freunde','Material (ohne Lohn)','Gewerblich','Gewerblich + Marge'];
+const FKAT=['Filament','Zubehör & Werkzeug','Ersatzteile','Drucker & Geräte','Sonstiges'];
+const chf=v=>'CHF '+(Math.round((+v||0)*100)/100).toLocaleString('de-CH',{minimumFractionDigits:2,maximumFractionDigits:2});
+const chf0=v=>(Math.round(+v||0)).toLocaleString('de-CH');
+function kgPreis(mat,farbe,hersteller){const f=S.fil.find(x=>x.preis&&nm(x.material)===nm(mat)&&(!farbe||String(x.farbe||'').toLowerCase()===String(farbe).toLowerCase()));if(f)return +f.preis/((+f.netto||1000)/1000);
+ const m=String(mat||'').toLowerCase();return /tpu/.test(m)?35:/asa/.test(m)?30:/silk|matt/.test(m)?28:/petg|pla/.test(m)?25:30}
+function ceil05(v){return Math.ceil(Math.round(v*1000)/1000/FS.rund)*FS.rund}
+function projInvoice(p){if(p.rechnung_nr){const i=live(S.inv).find(i=>i.nr===p.rechnung_nr&&(!p.kunde||i.kunde===p.kunde));if(i)return i}
+ const n=String(p.name||'').toLowerCase().split(/\s+/).filter(w=>w.length>3);return live(S.inv).find(i=>p.kunde&&i.kunde===p.kunde&&n.some(w=>String(i.betreff||'').toLowerCase().includes(w)))||null}
+function calcProj(p){const pos=p.positionen||[];let mat=0,h=0,est=false,stk=0;
+ pos.forEach(x=>{const n=+x.anzahl||1,g=(+x.gramm||0)*n;stk+=n;mat+=g*(1+FS.fehl)/1000*kgPreis(x.material,x.farbe,x.hersteller);if(+x.minuten)h+=(+x.minuten)*n/60;else{h+=g/FS.gph;if(g)est=true}});
+ const strom=h*FS.kw*FS.strom,masch=h*FS.masch,kosten=mat+strom+masch,arbeit=(stk*FS.nach+(pos.length?FS.einr:0))/60;
+ const t=p.preistyp||'Freunde';let kalk=t==='Material (ohne Lohn)'?kosten:t==='Freunde'?kosten+arbeit*FS.freunde:kosten+arbeit*FS.gewerbe;if(t==='Gewerblich + Marge')kalk*=1+FS.marge;kalk=ceil05(kalk);
+ const inv=projInvoice(p);let verkauf=kalk,quelle='kalkuliert';if(inv&&inv.betrag!=null){verkauf=+inv.betrag;quelle='Rechnung '+inv.nr}else if(p.verkaufspreis!=null&&p.verkaufspreis!==''){verkauf=+p.verkaufspreis;quelle='fixer Preis'}
+ return{mat,strom,masch,kosten,h,arbeit,kalk,verkauf,quelle,gewinn:verkauf-kosten,est,inv,typ:t}}
+function finLine(p){const c=calcProj(p);if(!c.kosten&&!c.inv)return'';
+ if(p.typ!=='Kundenauftrag'&&!p.kunde)return `<div class="fcalc"><span>Kosten <b>${chf(c.kosten)}</b>${c.est?' ~':''}</span><span>Druckzeit <b>${c.est?'~':''}${c.h.toFixed(1)} h</b></span><span>Material ${chf(c.mat)}</span></div>`;
+ return `<div class="fcalc"><span>Kosten <b>${chf(c.kosten)}</b>${c.est?' ~':''}</span><span>Verkauf <b>${chf(c.verkauf)}</b> (${esc(c.quelle)})</span><span>Gewinn <b class="${c.gewinn>=0?'pos':'neg'}">${chf(c.gewinn)}</b></span><span>Zeit ${c.est?'~':''}${c.h.toFixed(1)} h Druck · ${c.arbeit.toFixed(1)} h Arbeit</span></div>`}
+function purKat(p){if(p.kategorie)return p.kategorie;const a=String(p.artikel||'').toLowerCase();if(p.auto||/filament|\bpla\b|petg|\btpu\b|\basa\b|\babs\b|spule/.test(a))return'Filament';if(/hotend|düse|duese|nozzle|ersatz|riemen|lüfter|heizbett|extruder|platte|plate/.test(a))return'Ersatzteile';if(/drucker|p2s|ams|trockner|dryer/.test(a))return'Drucker & Geräte';if(/schraube|mutter|magnet|kleber|werkzeug|zange|entgrat|spachtel|insert|zubehör/.test(a))return'Zubehör & Werkzeug';return'Sonstiges'}
+const BUY=['Bestellt','Unterwegs','Geliefert'];
+let ftipEl;function ftip(R){if(!ftipEl){ftipEl=document.createElement('div');ftipEl.id='ftip';ftipEl.hidden=true;document.body.append(ftipEl)}
+ R.querySelectorAll('[data-tip]').forEach(el=>{el.onpointerenter=el.onpointermove=e=>{ftipEl.hidden=false;ftipEl.innerHTML=el.dataset.tip;const w=ftipEl.offsetWidth;ftipEl.style.left=Math.min(innerWidth-w-8,e.clientX+12)+'px';ftipEl.style.top=(e.clientY+14)+'px'};el.onpointerleave=()=>ftipEl.hidden=true})}
+function hbars(R,rows,color,empty,fmt){fmt=fmt||chf0; // rows: [label,value,tipExtra]
+ rows=rows.filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]);if(!rows.length){R.innerHTML=`<div class="meta" style="padding:8px 0">${empty}</div>`;return}
+ const W=Math.max(280,Math.round(R.clientWidth||420)),lw=Math.min(150,Math.round(W*0.32)),rh=28,H=rows.length*rh,max=Math.max(...rows.map(r=>r[1]));
+ R.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="width:${W}px;max-width:100%" role="img" aria-label="Balkendiagramm">${rows.map((r,i)=>{const w=Math.max(3,(W-lw-80)*r[1]/max),y=i*rh+5;return `<text class="ax" x="${lw-8}" y="${y+12}" text-anchor="end">${esc(r[0].length>18?r[0].slice(0,17)+'…':r[0])}</text><g data-tip="<b>${esc(r[0])}</b><br>${esc(fmt===chf0?chf(r[1]):fmt(r[1]))}${r[2]?'<br>'+esc(r[2]):''}"><rect x="${lw}" y="${y-3}" width="${W-lw}" height="${rh-2}" fill="transparent"/><path d="M${lw},${y} h${w-4} q4,0 4,4 v8 q0,4 -4,4 h-${w-4} z" fill="${color(r,i)}"/></g><text class="vl" x="${lw+w+6}" y="${y+12}">${esc(fmt(r[1]))}</text>`}).join('')}</svg>`;ftip(R)}
+let FV='m';
+function isoWeekStart(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());const wd=(x.getDay()+6)%7;x.setDate(x.getDate()-wd);return x}
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function kwNr(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=(t.getUTCDay()+6)%7;t.setUTCDate(t.getUTCDate()-n+3);const f=new Date(Date.UTC(t.getUTCFullYear(),0,4));return 1+Math.round(((t-f)/864e5-3+((f.getUTCDay()+6)%7))/7)}
+function printEvents(){ // gedruckte Teile: {d,g,h,est,kat}
+ const ev=[];live(S.proj).forEach(p=>{const kat=p.typ==='Kundenauftrag'||p.kunde?'Kundenaufträge':p.typ==='Geschenk'?'Geschenke':p.typ==='Konstruktion'?'Konstruktionen':'Eigene Projekte';
+  const fall=String(p.geaendert?new Date(p.geaendert).toISOString():p.erstellt||today()).slice(0,10);
+  (p.positionen||[]).forEach(x=>{const n=Math.min(+x.anzahl||1,+x.gedruckt||0);if(!n)return;const g=+x.gramm||0;const h1=+x.minuten?(+x.minuten)/60:g/FS.gph;const ab=(x.druck_daten||[]).map(d=>({d}));
+   for(let k=0;k<n;k++){const d=(ab[k]&&ab[k].d)||fall;ev.push({d,g,h:h1,est:!+x.minuten,kat,p:p.name})}})});
+ live(S.jobs).forEach(j=>{const g=+j.gramm||+j.verbrauch_g||0;if(!g||!['erledigt','gedruckt','fertig'].includes(String(j.status||'').toLowerCase()))return;ev.push({d:String(j.gedruckt_am||j.erledigt_am||j.datum||today()).slice(0,10),g,h:+j.druckzeit_h||g/FS.gph,est:!j.druckzeit_h,kat:'LayerForge',p:j.titel||''})});
+ return ev}
+function finanzen(){
+ const yrs=new Set([String(new Date().getFullYear())]);live(S.pur).forEach(p=>p.datum&&yrs.add(p.datum.slice(0,4)));live(S.inv).forEach(i=>i.bezahlt_am&&yrs.add(i.bezahlt_am.slice(0,4)));
+ const ys=$('fyear'),cur=ys.value||'alle';ys.innerHTML=['alle',...[...yrs].sort().reverse()].map(y=>`<option value="${y}"${y===cur?' selected':''}>${y==='alle'?'Gesamt':y}</option>`).join('');
+ const inY=d=>cur==='alle'||String(d||'').startsWith(cur);
+ const sum=(l,k)=>l.reduce((a,x)=>a+(+x[k]||0),0);
+ const allOut=live(S.pur).filter(p=>BUY.includes(p.status)&&p.preis!=null&&p.preis!=='');
+ const out=allOut.filter(p=>inY(p.datum));
+ const paid=live(S.inv).filter(i=>i.bezahlt_am&&inY(i.bezahlt_am)),open=live(S.inv).filter(i=>!i.bezahlt_am);
+ const A=sum(out,'preis'),E=sum(paid,'betrag'),O=sum(open,'betrag'),G=E-A;
+ let unk=0,stockKg=0;const stock={};S.fil.forEach(f=>{if(f.status==='Leer')return;const g=f.rest!=null?+f.rest:(f.status==='Neu / verschlossen'?(+f.netto||1000):null);if(g==null){unk++;return}stockKg+=g/1000;const k='Filament '+(f.material||'?');stock[k]=(stock[k]||0)+g/1000*kgPreis(f.material,f.farbe,f.hersteller)});
+ ['Drucker & Geräte','Zubehör & Werkzeug','Ersatzteile'].forEach(k=>{const v=sum(allOut.filter(p=>purKat(p)===k),'preis');if(v)stock[k]=v});
+ const WERT=Object.values(stock).reduce((a,b)=>a+b,0);
+ const ev=printEvents(),evY=ev.filter(e=>inY(e.d));const kg=evY.reduce((a,e)=>a+e.g,0)/1000,hrs=evY.reduce((a,e)=>a+e.h,0),est=evY.some(e=>e.est);
+ const kp=live(S.proj).filter(p=>p.typ==='Kundenauftrag'||p.kunde);const arbH=live(S.proj).reduce((a,p)=>a+calcProj(p).arbeit*((p.positionen||[]).some(x=>+x.gedruckt)?1:0),0);
+ const kpi=(l,v,c,sub)=>`<div class="kpi ${c||''}"><span>${l}</span><b>${esc(v)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div>`;
+ $('fkpis').innerHTML=[kpi('Einnahmen',chf(E)),kpi('Ausgaben',chf(A)),kpi('Gewinn / Verlust',chf(G),G<0?'hot':G>0?'good':''),kpi('Offene Rechnungen',chf(O),open.some(i=>invSt(i)==='überfällig')?'hot':'',open.length+' Rechnung'+(open.length===1?'':'en')),kpi('Wert von allem',chf(WERT),'','Filament, Drucker, Zubehör')].join('');
+ $('fkpis2').innerHTML=[kpi('Filament verbraucht',kg.toFixed(2).replace('.',',')+' kg','',`ca. ${chf(evY.reduce((a,e)=>a+e.g/1000*25,0))} Material`),kpi('Druckstunden',(est?'~':'')+Math.round(hrs)+' h','',`Strom+Maschine ca. ${chf(hrs*(FS.kw*FS.strom+FS.masch))}`),kpi('Teile gedruckt',String(evY.length),'',`${evY.filter(e=>e.kat==='Kundenaufträge'||e.kat==='LayerForge').length} für Kunden`),kpi('Arbeitszeit',Math.round(arbH)+' h','','Nacharbeit + Einrichten')].join('');
+ // Zeitachse
+ const MN=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];let buckets=[];
+ if(FV==='w'){let s0=isoWeekStart(new Date());for(let i=11;i>=0;i--){const a=new Date(s0);a.setDate(a.getDate()-7*i);const b=new Date(a);b.setDate(b.getDate()+7);buckets.push({lab:'KW '+kwNr(a),full:'KW '+kwNr(a)+' ('+a.getDate()+'.'+(a.getMonth()+1)+'.)',in:d=>d&&d>=ymd(a)&&d<ymd(b)})}}
+ else{let months=[];if(cur==='alle'){const d=new Date();for(let i=11;i>=0;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,1);months.push(x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0'))}}else for(let m=1;m<=12;m++)months.push(cur+'-'+String(m).padStart(2,'0'));
+  buckets=months.map(m=>{const[yy,mm]=m.split('-');return{lab:MN[+mm-1],full:MN[+mm-1]+' '+yy,in:d=>String(d||'').startsWith(m)}})}
+ const md=buckets.map(b=>{const e2=ev.filter(x=>b.in(x.d));return{...b,e:sum(live(S.inv).filter(i=>b.in(i.bezahlt_am)),'betrag'),a:sum(allOut.filter(p=>b.in(p.datum)),'preis'),g:e2.reduce((s,x)=>s+x.g,0),h:e2.reduce((s,x)=>s+x.h,0)}});
+ $('fmh').textContent='Einnahmen und Ausgaben pro '+(FV==='w'?'Woche (letzte 12)':'Monat');$('fuh').textContent='Filamentverbrauch pro '+(FV==='w'?'Woche':'Monat');
+ vbars($('fmonth'),md,[['e','var(--s1)','Einnahmen'],['a','var(--s2)','Ausgaben']],chf0,x=>`<b>${esc(x.full)}</b><br>Einnahmen ${esc(chf(x.e))}<br>Ausgaben ${esc(chf(x.a))}<br>Saldo ${esc(chf(x.e-x.a))}`,'Einnahmen und Ausgaben');
+ if(!E&&!A)$('fmonth').insertAdjacentHTML('beforeend','<p class="meta">Noch keine Beträge im Zeitraum – Einkäufe brauchen einen Preis und Status Bestellt/Unterwegs/Geliefert, Einnahmen ein Bezahlt-Datum.</p>');
+ vbars($('fuse'),md,[['g','var(--s3)','Filament']],v=>Math.round(v)+' g',x=>`<b>${esc(x.full)}</b><br>${Math.round(x.g)} g Filament<br>${x.h.toFixed(1)} h Druckzeit`,'Filamentverbrauch',true);
+ $('fmtab').innerHTML=md.map(x=>`<tr><td>${esc(x.full)}</td><td>${chf(x.e)}</td><td>${chf(x.a)}</td><td>${chf(x.e-x.a)}</td><td>${Math.round(x.g)} g</td><td>${x.h.toFixed(1)} h</td></tr>`).join('');
+ const kat={};out.forEach(p=>{const k=purKat(p);kat[k]=(kat[k]||0)+(+p.preis||0)});
+ hbars($('fcat'),FKAT.map(k=>[k,kat[k]||0]),r=>`var(--s${FKAT.indexOf(r[0])+1})`,'Noch keine Ausgaben mit Preis.');
+ const PK=['Kundenaufträge','LayerForge','Eigene Projekte','Konstruktionen','Geschenke'];const pk={};evY.forEach(e=>{pk[e.kat]=pk[e.kat]||{g:0,h:0,n:0};pk[e.kat].g+=e.g;pk[e.kat].h+=e.h;pk[e.kat].n++});
+ hbars($('fprint'),PK.filter(k=>pk[k]).map(k=>[k,pk[k].g,`${pk[k].n} Teile · ${pk[k].h.toFixed(1)} h`]),r=>`var(--s${PK.indexOf(r[0])+1})`,'Noch nichts als gedruckt gezählt («+1 gedruckt» bei Projekten und Aufträgen).',v=>Math.round(v)+' g');
+ hbars($('fstock'),Object.entries(stock),r=>r[0].startsWith('Filament')?'var(--s1)':'var(--s4)','Noch kein Bestand mit Wert.');
+ if(unk)$('fstock').insertAdjacentHTML('beforeend',`<p class="meta">${unk} angebrochene Spule${unk>1?'n':''} ohne Restgewicht nicht mitgerechnet. Geräte und Zubehör = erfasste Einkäufe.</p>`);
+ // Ausblick
+ const last3=[];{const d=new Date();for(let i=1;i<=3;i++){const x=new Date(d.getFullYear(),d.getMonth()-i,1);last3.push(x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0'))}}
+ const avg=f=>last3.reduce((a,m)=>a+f(m),0)/3;
+ const avA=avg(m=>sum(allOut.filter(p=>purKat(p)!=='Drucker & Geräte'&&String(p.datum||'').startsWith(m)),'preis')),avE=avg(m=>sum(live(S.inv).filter(i=>String(i.bezahlt_am||'').startsWith(m)),'betrag')),avG=avg(m=>ev.filter(e=>e.d.startsWith(m)).reduce((a,e)=>a+e.g,0));
+ const pipe=kp.filter(p=>!p.archiviert&&!p.rechnung_nr&&!calcProj(p).inv&&String(p.status||'').toLowerCase()!=='fertig').reduce((a,p)=>a+calcProj(p).verkauf,0);
+ const pE=O+pipe,pA=avA*3,reach=avG>0?stockKg*1000/avG:null;
+ $('fprog').innerHTML=[kpi('Erwartete Einnahmen',chf(pE),'',`${chf(O)} offen + ${chf(pipe)} laufende Aufträge`),kpi('Erwartete Ausgaben',chf(pA),'',`Ø ${chf(avA)} pro Monat, ohne Gerätekäufe`),kpi('Erwarteter Gewinn',chf(pE-pA),pE-pA<0?'hot':'good'),kpi('Filament reicht',reach==null?'–':(reach>24?'> 2 Jahre':reach.toFixed(1).replace('.',',')+' Monate'),'',`${stockKg.toFixed(1).replace('.',',')} kg am Lager · Ø ${Math.round(avG)} g/Monat`)].join('');
+ $('fprognote').textContent=avA||avE||avG?'':'Noch wenig Verlauf – die Prognose wird genauer, je mehr Monate erfasst sind.';
+ // Tabelle Projekte & Aufträge
+ const all=live(S.proj).filter(p=>(p.positionen||[]).length).sort((a,b)=>(b.typ==='Kundenauftrag'||b.kunde?1:0)-(a.typ==='Kundenauftrag'||a.kunde?1:0)||(b.geaendert||0)-(a.geaendert||0));let tk=0,tv=0,th=0,ta=0;
+ $('fjobs').innerHTML=all.length?all.map(p=>{const c=calcProj(p),kunde=p.typ==='Kundenauftrag'||!!p.kunde;tk+=c.kosten;th+=c.h;ta+=c.arbeit;if(kunde)tv+=c.verkauf;
+  return`<tr><td><b>${esc(p.name)}</b><div class="meta">${esc(p.status||'')}${p.archiviert?' · archiviert':''}${p.kunde?' · '+esc(p.kunde):''}</div></td><td>${kunde?'<span class="tag" style="background:var(--baby);color:#071425">Auftrag</span>':esc(p.typ||'Projekt')}</td><td>${c.est?'~':''}${c.h.toFixed(1)} h</td><td>${c.arbeit.toFixed(1)} h</td><td>${chf(c.kosten)}<div class="meta">Material ${chf(c.mat)} · Strom/Maschine ${chf(c.strom+c.masch)}</div></td><td>${kunde?chf(c.verkauf)+`<div class="meta">${esc(c.quelle)}</div>`:'–'}</td><td style="color:${!kunde?'var(--mut)':c.gewinn>=0?'var(--ok)':'var(--hot)'}">${kunde?chf(c.gewinn):'–'}</td></tr>`}).join('')
+  +`<tr><td><b>Total</b></td><td></td><td><b>${th.toFixed(1)} h</b></td><td><b>${ta.toFixed(1)} h</b></td><td><b>${chf(tk)}</b></td><td><b>${chf(tv)}</b></td><td><b>${chf(tv-sum(all.filter(p=>p.typ==='Kundenauftrag'||p.kunde).map(p=>calcProj(p)),'kosten'))}</b></td></tr>`:'<tr><td colspan="7" class="meta">Noch keine Projekte mit Teilen.</td></tr>';
+ if(!$('ff_k').options.length){$('ff_k').innerHTML=FKAT.map(k=>`<option>${k}</option>`).join('');$('ff_d').value=today()}
+}
+function vbars(R,md,ser,fmt,tip,label,single){
+ const mx=Math.max(single?10:10,...md.map(x=>Math.max(...ser.map(s=>x[s[0]]))));const steps=[5,10,20,50,100,200,500,1000,2000,5000,10000];const step=steps.find(s=>mx/s<=4)||20000,top=Math.ceil(mx/step)*step;
+ const W=Math.max(300,Math.round(R.clientWidth||640)),H=Math.min(220,Math.max(170,Math.round(W*0.3))),L=50,B=22,cw=(W-L)/md.length,bw=Math.min(single?22:16,(cw-6)/ser.length-2),sy=v=>H-B-(H-B-8)*v/top;
+ const bar=(x,v,c)=>{const y=sy(v),h=H-B-y;if(h<1)return'';const r=Math.min(4,h,bw/2);return `<path d="M${x},${H-B} v-${h-r} q0,-${r} ${r},-${r} h${bw-2*r} q${r},0 ${r},${r} v${h-r} z" fill="${c}"/>`};
+ let g='';for(let v=0;v<=top;v+=step)g+=`<line class="gl" x1="${L}" x2="${W}" y1="${sy(v)}" y2="${sy(v)}"/><text class="ax" x="${L-6}" y="${sy(v)+4}" text-anchor="end">${esc(fmt(v))}</text>`;
+ g+=md.map((x,i)=>{const cx=L+i*cw+cw/2,tw=ser.length*(bw+2)-2,x0=cx-tw/2;return `<g data-tip="${esc(tip(x))}"><rect x="${L+i*cw}" y="0" width="${cw}" height="${H-B}" fill="transparent"/>${ser.map((s,k)=>bar(x0+k*(bw+2),x[s[0]],s[1])).join('')}</g><text class="ax" x="${cx}" y="${H-6}" text-anchor="middle">${esc(x.lab)}</text>`}).join('');
+ R.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="width:${W}px;max-width:100%" role="img" aria-label="${esc(label)}">${g}<line class="base" x1="${L}" x2="${W}" y1="${H-B}" y2="${H-B}"/></svg>`;ftip(R)}
+$('fyear').onchange=finanzen;
+let frs;addEventListener('resize',()=>{clearTimeout(frs);frs=setTimeout(()=>{if($('v-finanzen').offsetParent)finanzen()},200)});
+document.querySelectorAll('[data-fv]').forEach(b=>b.onclick=()=>{FV=b.dataset.fv;document.querySelectorAll('[data-fv]').forEach(x=>x.classList.toggle('on',x===b));finanzen()});
+$('fform').onsubmit=e=>{e.preventDefault();add('purchases',{id:'p'+Date.now(),artikel:$('ff_a').value.trim(),kategorie:$('ff_k').value,shop:$('ff_s').value.trim(),menge:1,preis:+$('ff_p').value||0,status:'Geliefert',datum:$('ff_d').value||today(),manuell:true},'Ausgabe erfasst');e.target.reset();$('ff_d').value=today()};
 function renderCards(R,l,empty){
  R.innerHTML=l.length?l.map(p=>{const pos=p.positionen||[];const tot=pos.reduce((a,x)=>a+(+x.gramm||0)*(+x.anzahl||1),0);const done=pos.reduce((a,x)=>a+(+x.gramm||0)*Math.min(+x.anzahl||1,+x.gedruckt||0),0);
   return `<div class="pcard"><div class="phead"><div><h4>${esc(p.name)}${R.id==='plist'&&p.typ==='Kundenauftrag'?' <a class="tag" href="#auftraege" style="text-decoration:none;background:var(--baby);color:#071425" title="Wird über Aufträge verrechnet">Auftrag</a>':''}</h4><div class="meta">${esc(p.typ||'Projekt')}${p.kunde?' · Kunde '+esc(p.kunde):''}${p.rechnung_nr?' · Rechnung '+esc(p.rechnung_nr)+(p.rechnung_status?' ('+esc(p.rechnung_status)+')':''):''} · ${pos.length} Teile · ${Math.round(tot)} g gesamt · ${tot?Math.round(done/tot*100):0} % gedruckt</div></div><select data-pst="${esc(p.id)}" aria-label="Status">${PRS.map(s=>`<option${s===p.status?' selected':''}>${s}</option>`).join('')}</select></div>
-  <div class="meter"><i style="width:${tot?Math.round(done/tot*100):0}%"></i></div>
+  <div class="meter"><i style="width:${tot?Math.round(done/tot*100):0}%"></i></div>${finLine(p)}
   <div class="ptab">${pos.map((x,i)=>`<div class="prow"><span class="chip" style="width:16px;height:16px;background:${esc(hex(x.farbe))}"></span><span><b>${esc(x.teil)}</b> <span class="meta">${esc(x.material)} ${esc(x.farbe)} · ${esc(x.gramm)} g × ${esc(x.anzahl||1)}</span></span><span class="meta">${+x.gedruckt||0}/${x.anzahl||1}</span><button class="btn alt sm" data-pp="${esc(p.id)}" data-i="${i}" ${(+x.gedruckt||0)>=(+x.anzahl||1)?'disabled':''}>+1 gedruckt</button>${(+x.gedruckt||0)>0?`<button class="btn alt sm" data-pm="${esc(p.id)}" data-i="${i}" aria-label="Rückgängig">−1</button>`:''}<button class="btn alt sm" data-pd="${esc(p.id)}" data-i="${i}" aria-label="Teil entfernen">✕</button></div>`).join('')||'<div class="meta">Noch keine Teile.</div>'}</div>
   <details><summary>Bearbeiten</summary><form class="edit" data-pef="${esc(p.id)}">
    <div class="r"><label>Name<input name="name" value="${esc(p.name)}"></label><label>Typ<select name="typ">${['Konstruktion','Eigenes','Kundenauftrag','Geschenk'].map(s=>`<option${s===p.typ?' selected':''}>${s}</option>`).join('')}</select></label><label>Kunde (für Rechnung)<input name="kunde" value="${esc(p.kunde||'')}"></label><label>Frist<input name="frist" type="date" value="${esc(p.frist||'')}"></label></div>
-   ${pos.map((x,i)=>`<div class="r"><label>Teil<input name="t${i}" value="${esc(x.teil)}"></label><label>Material<input name="m${i}" value="${esc(x.material)}"></label><label>Farbe<input name="f${i}" value="${esc(x.farbe)}"></label><label>Marke<input name="h${i}" value="${esc(x.hersteller||'')}" placeholder="beliebig"></label><label>Gramm/Stk<input name="g${i}" type="number" min="0" step="0.1" value="${esc(x.gramm)}"></label><label>Anzahl<input name="a${i}" type="number" min="1" value="${esc(x.anzahl||1)}"></label><label>Gedruckt<input name="d${i}" type="number" min="0" value="${esc(+x.gedruckt||0)}"></label></div>`).join('')}
+   ${p.typ==='Kundenauftrag'||p.kunde?`<div class="r"><label>Preistyp<select name="preistyp">${PTYP.map(s=>`<option${s===(p.preistyp||'Freunde')?' selected':''}>${s}</option>`).join('')}</select></label><label>Fixer Verkaufspreis CHF<input name="verkaufspreis" type="number" min="0" step="0.05" value="${esc(p.verkaufspreis??'')}" placeholder="leer = kalkuliert"></label></div>`:''}
+   ${pos.map((x,i)=>`<div class="r"><label>Teil<input name="t${i}" value="${esc(x.teil)}"></label><label>Material<input name="m${i}" value="${esc(x.material)}"></label><label>Farbe<input name="f${i}" value="${esc(x.farbe)}"></label><label>Marke<input name="h${i}" value="${esc(x.hersteller||'')}" placeholder="beliebig"></label><label>Gramm/Stk<input name="g${i}" type="number" min="0" step="0.1" value="${esc(x.gramm)}"></label><label>Anzahl<input name="a${i}" type="number" min="1" value="${esc(x.anzahl||1)}"></label><label>Gedruckt<input name="d${i}" type="number" min="0" value="${esc(+x.gedruckt||0)}"></label><label>Druckzeit min/Stk<input name="z${i}" type="number" min="0" value="${esc(x.minuten??'')}" placeholder="geschätzt"></label></div>`).join('')}
    <label>Notiz<textarea name="notiz" rows="2">${esc(p.notiz||'')}</textarea></label>
    <div><button class="btn sm" type="submit">Speichern</button></div></form></details>
   <details><summary>Teile hinzufügen</summary><textarea data-pt="${esc(p.id)}" rows="3" placeholder="Teil; Material; Farbe; Gramm; Anzahl&#10;z. B. Halter; PETG; Schwarz; 45; 4"></textarea><button class="btn alt sm" data-padd="${esc(p.id)}">Übernehmen</button> <button class="btn alt sm" data-pdel="${esc(p.id)}">Löschen</button></details>
   <div style="margin-top:6px">${p.typ==='Kundenauftrag'?`<button class="btn alt sm" data-pmv="${esc(p.id)}" data-to="p">→ Zu Projekten verschieben</button>`:`<button class="btn alt sm" data-pmv="${esc(p.id)}" data-to="a">→ Zu Aufträgen verschieben</button>`}</div></div>`}).join(''):empty;
  const P=id=>S.proj.find(x=>x.id===id);
  R.querySelectorAll('[data-pst]').forEach(s=>s.onchange=()=>save('projects',s.dataset.pst,{status:s.value},'Status gespeichert'));
- R.querySelectorAll('[data-pp]').forEach(b=>b.onclick=async()=>{const p=P(b.dataset.pp);const pos=structuredClone(p.positionen);const x=pos[+b.dataset.i];let f=bestSpool(x.material,x.farbe,+x.gramm);if(f&&x.hersteller&&!String(f.hersteller||'').toLowerCase().includes(String(x.hersteller).split(/\s+/)[0].toLowerCase()))f=null;x.gedruckt=(+x.gedruckt||0)+1;
-  if(f)x.abbuchungen=[...(x.abbuchungen||[]),{f:f.id,g:+x.gramm,rest:f.rest??null,status:f.status||null}];
+ R.querySelectorAll('[data-pp]').forEach(b=>b.onclick=async()=>{const p=P(b.dataset.pp);const pos=structuredClone(p.positionen);const x=pos[+b.dataset.i];let f=bestSpool(x.material,x.farbe,+x.gramm);if(f&&x.hersteller&&!String(f.hersteller||'').toLowerCase().includes(String(x.hersteller).split(/\s+/)[0].toLowerCase()))f=null;x.gedruckt=(+x.gedruckt||0)+1;x.druck_daten=[...(x.druck_daten||[]),today()];
+  if(f)x.abbuchungen=[...(x.abbuchungen||[]),{f:f.id,g:+x.gramm,rest:f.rest??null,status:f.status||null,d:today()}];
   await save('projects',p.id,{positionen:pos,status:p.status==='geplant'?'aktiv':p.status},'Gedruckt gezählt');if(f)await deduct(f,+x.gramm,p.name+': '+x.teil);else toast('Keine passende Spule zum Abbuchen gefunden')});
- R.querySelectorAll('[data-pm]').forEach(b=>b.onclick=async()=>{const p=P(b.dataset.pm);const pos=structuredClone(p.positionen);const x=pos[+b.dataset.i];x.gedruckt=Math.max(0,(+x.gedruckt||0)-1);const a=(x.abbuchungen||[]).pop();
+ R.querySelectorAll('[data-pm]').forEach(b=>b.onclick=async()=>{const p=P(b.dataset.pm);const pos=structuredClone(p.positionen);const x=pos[+b.dataset.i];x.gedruckt=Math.max(0,(+x.gedruckt||0)-1);if(x.druck_daten)x.druck_daten.pop();const a=(x.abbuchungen||[]).pop();
   await save('projects',p.id,{positionen:pos},'Rückgängig gemacht');if(a){const f=S.fil.find(y=>y.id===a.f);if(f)await save('filaments',f.id,{rest:a.rest==null?null:(+f.rest||0)+a.g,status:a.status||f.status},'Bestand zurückgebucht')}});
  R.querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>{const p=P(b.dataset.pd);const pos=structuredClone(p.positionen);pos.splice(+b.dataset.i,1);save('projects',p.id,{positionen:pos},'Teil entfernt')});
  R.querySelectorAll('[data-padd]').forEach(b=>b.onclick=()=>{const p=P(b.dataset.padd);const t=R.querySelector(`[data-pt="${CSS.escape(p.id)}"]`).value;const n=parseLines(t);if(!n.length)return toast('Format: Teil; Material; Farbe; Gramm; Anzahl');save('projects',p.id,{positionen:[...(p.positionen||[]),...n]},n.length+' Teile hinzugefügt')});
  R.querySelectorAll('[data-pef]').forEach(fm=>fm.onsubmit=e=>{e.preventDefault();const p=P(fm.dataset.pef);const v=n=>fm.elements[n]?.value?.trim()??'';
-  const pos=structuredClone(p.positionen||[]).map((x,i)=>({...x,teil:v('t'+i)||x.teil,material:v('m'+i),farbe:v('f'+i),hersteller:v('h'+i)||undefined,gramm:+v('g'+i)||0,anzahl:Math.max(1,+v('a'+i)||1),gedruckt:Math.max(0,+v('d'+i)||0)}));
-  pos.forEach(x=>{if(!x.hersteller)delete x.hersteller});save('projects',p.id,{name:v('name')||p.name,typ:v('typ'),kunde:v('kunde')||null,frist:v('frist')||null,notiz:v('notiz')||null,positionen:pos},'Projekt gespeichert')});
+  const pos=structuredClone(p.positionen||[]).map((x,i)=>({...x,teil:v('t'+i)||x.teil,material:v('m'+i),farbe:v('f'+i),hersteller:v('h'+i)||undefined,gramm:+v('g'+i)||0,anzahl:Math.max(1,+v('a'+i)||1),gedruckt:Math.max(0,+v('d'+i)||0),minuten:+v('z'+i)||undefined}));
+  pos.forEach(x=>{if(!x.hersteller)delete x.hersteller;if(!x.minuten)delete x.minuten});const ex=fm.elements.preistyp?{preistyp:v('preistyp'),verkaufspreis:v('verkaufspreis')===''?null:+v('verkaufspreis')}:{};save('projects',p.id,{name:v('name')||p.name,typ:v('typ'),kunde:v('kunde')||null,frist:v('frist')||null,notiz:v('notiz')||null,positionen:pos,...ex},'Projekt gespeichert')});
  R.querySelectorAll('[data-pdel]').forEach(b=>b.onclick=()=>{if(confirm('Wirklich löschen? (Lieber auf «fertig» setzen – dann wird verrechnet und archiviert.)'))save('projects',b.dataset.pdel,{geloescht:true},'Gelöscht')});
  R.querySelectorAll('[data-pmv]').forEach(b=>b.onclick=()=>{const p=P(b.dataset.pmv);
   if(b.dataset.to==='p'){if(confirm('«'+p.name+'» zu den Projekten verschieben? Es wird dann als eigenes Projekt geführt (ohne Kunde, keine Rechnung).'))save('projects',p.id,{typ:'Eigenes',kunde:null},'Zu Projekten verschoben')}
