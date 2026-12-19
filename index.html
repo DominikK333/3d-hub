@@ -1262,13 +1262,14 @@ async function excelSync(silent){
   const st=await desk.fs.stat(x).catch(()=>null);
   await desk.fs.mkdir(out,{recursive:true}).catch(()=>{});
   await desk.fs.writeFile(join(out,'db_export.json'),JSON.stringify(snapshot()),'utf8');
-  const cmd=`${py} "${join(sys,'hub_sync.py')}" --json "${join(b,DATAFILE)}" --xlsx "${x}" --xlsx-mtime ${st?Math.round(st.mtimeMs):Date.now()} --stand "${join(sys,'excel_stand.json')}" --db "${join(out,'db_export.json')}" --out "${out}"`;
+  const cmd=`${py} "${join(sys,'hub_sync.py')}" --json "${join(b,DATAFILE)}" --xlsx "${x}" --xlsx-mtime ${st?Math.round(st.mtimeMs):Date.now()} --stand "${join(sys,'excel_stand.json')}" --db "${join(out,'db_export.json')}" --listen "${join(b,'00_HUB','Listen')}" --listen-stand "${join(sys,'listen_stand.json')}" --out "${out}"`;
   const r=await desk.childProcess.exec(cmd,{cwd:b,timeout:180000});
   if(r.code!==0)throw new Error((r.stderr||r.stdout||'').slice(-200));
   const writes=JSON.parse(await desk.fs.readFile(join(out,'db_writes.json'),'utf8'));
   for(const w of writes)await db.doc(w.path).set(w.data).catch(()=>{});
   try{await desk.fs.copyFile(join(out,'Materialbestand.xlsx'),x)}catch(e){toast('Excel ist offen – Abgleich beim nächsten Mal');return}
   await desk.fs.copyFile(join(out,'excel_stand.json'),join(sys,'excel_stand.json'));
+  {const ld=join(b,'00_HUB','Listen');await desk.fs.mkdir(ld,{recursive:true}).catch(()=>{});let lok=true;for(const f of ['Projekte.xlsx','Wartung.xlsx','Station.xlsx']){try{await desk.fs.copyFile(join(out,'Listen',f),join(ld,f))}catch(e){lok=false}}if(lok)await desk.fs.copyFile(join(out,'listen_stand.json'),join(sys,'listen_stand.json')).catch(()=>{});else toast('Eine Liste in 00_HUB\\Listen ist offen – Abgleich beim nächsten Mal')}
   await desk.fs.copyFile(join(out,'hub-daten.json'),join(b,DATAFILE));
   const rep=(await desk.fs.readFile(join(out,'bericht.txt'),'utf8')).trim().split('\n').pop();
   if(!silent||writes.length)toast('Excel abgeglichen: '+rep);
@@ -1334,6 +1335,11 @@ async function afterAccess(){
   try{const r=await desk.childProcess.exec('powershell -NoProfile -ExecutionPolicy Bypass -File "'+join(base(),'Ordner_aufraeumen.ps1')+'"',{cwd:base(),timeout:1800000});o.textContent=(r.stdout+'\n'+r.stderr).trim().split('\n').slice(-40).join('\n');toast('Aufräumen fertig');rescan()}catch(e){o.textContent='Fehler: '+e.message}};
  if(loaded>=Object.keys(C).length+1&&!deskSynced)deskSync();
  rescan();autoDesk();
+ // Excel-Listen beobachten: wird eine Datei gespeichert, holt der Hub die Änderungen automatisch (jede Minute geprüft)
+ {const fl=()=>[join(base(),'01_Material','Materialbestand.xlsx'),...['Projekte','Wartung','Station'].map(n=>join(base(),'00_HUB','Listen',n+'.xlsx'))];let last=null;
+  const sig=async()=>{let t='';for(const f of fl()){const st=await desk.fs.stat(f).catch(()=>null);t+=(st?Math.round(st.mtimeMs):0)+'|'}return t};
+  setTimeout(async()=>{last=await sig()},20000);
+  setInterval(async()=>{try{const t=await sig();if(last!==null&&t!==last){await excelSync(true);toast('Excel-Änderung übernommen')}last=await sig()}catch(e){}},60000)}
 }
 async function startOnline(){
  MODE='db';$('modepill').textContent='Online · Claude-Datenbank';
