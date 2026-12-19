@@ -563,7 +563,7 @@ function startView(init){
  if(isStart){startFacts();}
  const fromStart=prev==='v-start'&&!isStart,toStart=isStart&&prev&&prev!=='v-start';
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
- const fly=(a,b,done)=>{if(!img||reduce||!a.width||!b.width){done();return}const f=document.createElement('img');f.src=img;f.className='flyimg';Object.assign(f.style,{left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px',borderRadius:'16px'});document.body.appendChild(f);
+ const fly=(a,b,done)=>{if(!img||reduce||!a.width||!b.width){done();return}const f=document.createElement('img');f.src=img;f.className='flyimg';Object.assign(f.style,{left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px',borderRadius:'16px',transformOrigin:'0 0'});document.body.appendChild(f);
   const dx=b.left-a.left,dy=b.top-a.top,sx=b.width/a.width,sy=b.height/a.height;
   f.animate([{transform:'none',borderRadius:'16px',opacity:1},{transform:`translate(${dx}px,${dy}px) scale(${sx},${sy})`,borderRadius:(isStart?16:12/sx)+'px',opacity:1}],{duration:560,easing:'cubic-bezier(.65,0,.25,1)',fill:'forwards'}).onfinish=()=>{f.remove();done()}};
  if(init){mini.hidden=isStart||!img;return}
