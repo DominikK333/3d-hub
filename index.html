@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>3D-Druck Hub</title>
+<title>Kurz Konstruktion · 3D-Druck Hub</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 1024 1024%27%3E%3Crect width=%271024%27 height=%271024%27 rx=%27200%27 fill=%27%23102d54%27/%3E%3Cpolygon points=%27484,216 510,526 225,669%27 fill=%27%238fc4f0%27/%3E%3Cpolygon points=%27540,216 799,669 566,527%27 fill=%27%23fff%27/%3E%3Cpolygon points=%27538,576 772,718 254,718%27 fill=%27%235d9fd4%27/%3E%3C/svg%3E">
 <meta name="claude:search" content="Zentrale Übersicht für einen 3D-Drucker: Filamentbestand mit Restmengen, Zubehör-Checkliste, Materialeinkäufe, Kundenaufträge und Druckdateien, die sich im Slicer öffnen lassen. Man bucht Verbrauch, hakt Ausstattung ab, plant Einkäufe und fragt einen Assistenten. Dunkel wie Bambu Studio im Dark Mode, aber mit Babyblau als Akzent: graue Panels, schmale Linien, Mono-Zahlen und farbige Spulen-Chips.">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -143,7 +144,7 @@ header h1::before{content:"";width:22px;height:22px;border-radius:6px;background
 </style>
 <header>
  <div class="wrap">
-  <div class="top"><div><div class="kicker">Bambi · P2S</div><h1>3D-Druck Hub</h1></div><div class="sub" id="sync">Bambi · Bambu Lab P2S + AMS 2 Pro · lädt …</div></div>
+  <div class="top"><a href="#start" class="brand" title="Startseite"><svg class="kmark" viewBox="120 120 790 700" aria-hidden="true"><polygon points="474,132 509,547 129,737" fill="#8fc4f0"/><polygon points="549,132 894,738 584,548" fill="#2a5f9e"/><polygon points="547,612 858,802 167,802" fill="#57606a"/></svg><span class="bword"><b class="br1">KURZ</b><small class="br2">KONSTRUKTION</small></span><span class="bapp">3D-Druck Hub</span></a><button type="button" id="mini" class="mini" hidden title="Zur Startseite"><img alt="Druckerstation"></button><div class="sub" id="sync">Bambi · Bambu Lab P2S + AMS 2 Pro · lädt …</div></div>
   <div class="modebar">
    <span class="pill" id="modepill">…</span>
    <button class="btn" id="b-connect" hidden>Ordner verbinden</button>
@@ -222,6 +223,24 @@ pre.ans{font:12px/1.5 var(--mono)}
 .edit{display:grid;gap:8px;margin-top:8px}.edit .r{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px}.edit input,.edit select,.edit textarea{width:100%;min-width:0}.edit label{font-size:12px;color:var(--mut)}
 .drop{border:1.5px dashed var(--baby);border-radius:8px;padding:14px 16px;margin:0 0 18px;background:var(--panel);cursor:pointer;transition:background .15s}.drop.over{background:var(--panel2)}.drop b{color:var(--baby)}.droprow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.droprow input[type=text],.droprow input:not([type]){flex:1 1 180px;min-width:0}.droprow label{display:flex;gap:6px;align-items:center}
 .autorow{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}.autorow:first-of-type{margin-top:6px}.autorow>div{min-width:0}.autorow .btn{flex:none}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}.kmark{width:38px;height:34px;flex:none}.bword{display:flex;flex-direction:column;line-height:1}.bword b{font:800 21px/1 var(--disp);letter-spacing:.04em}.bword small{font:600 9.5px/1 var(--mono);letter-spacing:.32em;color:var(--baby);margin-top:4px}.bapp{font:500 12px var(--mono);color:var(--mut);border-left:1px solid var(--line);padding-left:10px;margin-left:2px}
+body.is-start header .hero,body.is-start header .kpis,body.is-start header #sync{display:none}
+.shero{position:relative;padding:22px 0 30px;display:grid;gap:18px;justify-items:center;text-align:center}
+.shero::before{content:"";position:absolute;inset:-20px -40px auto;height:70%;background:radial-gradient(60% 60% at 50% 30%,rgba(143,196,240,.16),transparent 70%);pointer-events:none;z-index:-1}
+.sbrand{display:flex;align-items:center;gap:18px;animation:sfade .7s ease both}.kmark.big{width:74px;height:66px}.sw1{font:800 clamp(38px,6vw,60px)/.95 var(--disp);letter-spacing:.05em;text-align:left}.sw2{font:600 clamp(11px,1.4vw,14px)/1 var(--mono);letter-spacing:.3em;color:var(--baby);margin-top:8px;text-align:left}
+.sfig{margin:0;width:min(100%,940px,80vh);border-radius:16px;overflow:hidden;background:#0f1013;box-shadow:0 30px 80px -20px rgba(0,0,0,.7),0 0 0 1px var(--line);position:relative;animation:sfade .8s .1s ease both}
+.sfig img{display:block;width:100%;aspect-ratio:1100/688;object-fit:cover}
+.sfig figcaption{position:absolute;left:14px;bottom:12px;font:600 12px var(--mono);letter-spacing:.06em;background:rgba(15,16,19,.72);backdrop-filter:blur(6px);padding:6px 10px;border-radius:999px;display:flex;align-items:center;gap:8px}.sfig .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(76,208,138,.2)}
+.sfacts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;width:min(100%,940px)}
+.sfact{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 12px;text-align:left;text-decoration:none;color:var(--ink);transition:border-color .2s,transform .2s;animation:sfade .6s ease both}.sfact:hover{border-color:var(--baby);transform:translateY(-2px)}
+.sfact span{display:block;font:600 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}.sfact b{display:block;font:700 26px/1.15 var(--disp);margin-top:6px}.sfact small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}.sfact.hot b{color:var(--warn)}
+.sfact .amsd{display:flex;gap:6px;margin-top:10px}.sfact .amsd i{width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,.18)}
+.sgo{display:flex;gap:6px 18px;flex-wrap:wrap;justify-content:center;font-size:14px}.sgo a{color:var(--baby);text-decoration:none}.sgo a:first-child{font-weight:600}.sname{background:none;border:0;color:var(--mut);font-size:12px;text-decoration:underline;padding:0}
+@keyframes sfade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.top>.brand{margin-right:auto}.mini{order:0;margin:0 auto 0 0;width:96px;padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#0f1013;box-shadow:0 6px 18px rgba(0,0,0,.45);transition:transform .2s,border-color .2s}.mini:hover{transform:translateY(-2px);border-color:var(--baby)}.top:has(.mini:not([hidden]))>.brand{margin-right:0}.mini img{display:block;width:100%;aspect-ratio:1100/688;object-fit:cover}
+.flyimg{position:fixed;z-index:60;object-fit:cover;pointer-events:none;box-shadow:0 20px 50px rgba(0,0,0,.6);will-change:transform}
+@media(max-width:760px){.sfacts{grid-template-columns:repeat(2,minmax(0,1fr))}.sfacts .sfact:last-child{grid-column:1/-1}.mini{width:64px}.bapp{display:none}.sbrand{gap:12px}.kmark.big{width:54px;height:48px}}
+@media(prefers-reduced-motion:reduce){.sbrand,.sfig,.sfact{animation:none}}
 .note{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--baby);padding:10px 14px;border-radius:6px;margin-bottom:14px;font-size:13.5px}
 @media(max-width:600px){.slots{gap:4px}.slot{font-size:10px;padding:6px 2px;overflow-wrap:anywhere}nav{position:fixed;top:auto;bottom:0;left:0;right:0;border-bottom:0;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}nav a{padding:12px 12px 10px;border-bottom:0;border-top:2px solid transparent}nav a.on{border-top-color:var(--baby)}main{padding-bottom:90px}.toast{bottom:70px}}
 .pcard{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px}
@@ -244,10 +263,18 @@ form.add textarea{grid-column:1/-1}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 
 <nav><div class="wrap" id="nav">
- <a href="#dashboard">Dashboard</a><a href="#uebersicht">Übersicht</a><a href="#projekte">Projekte</a><a href="#filament">Filament</a><a href="#dateien">Dateien &amp; Slicer</a><a href="#ausstattung">Werkstatt</a><a href="#station">Station</a><a href="#einkaeufe">Einkäufe</a><a href="#auftraege">Aufträge</a><a href="#finanzen">Finanzen</a><a href="#assistent">Assistent</a>
+ <a href="#start">Start</a><a href="#dashboard">Dashboard</a><a href="#uebersicht">Übersicht</a><a href="#projekte">Projekte</a><a href="#filament">Filament</a><a href="#dateien">Dateien &amp; Slicer</a><a href="#ausstattung">Werkstatt</a><a href="#station">Station</a><a href="#einkaeufe">Einkäufe</a><a href="#auftraege">Aufträge</a><a href="#finanzen">Finanzen</a><a href="#assistent">Assistent</a>
 </div></nav>
 
 <main class="wrap">
+ <section class="view" id="v-start">
+  <div class="shero">
+   <div class="sbrand"><svg class="kmark big" viewBox="120 120 790 700" aria-hidden="true"><polygon points="474,132 509,547 129,737" fill="#8fc4f0"/><polygon points="549,132 894,738 584,548" fill="#2a5f9e"/><polygon points="547,612 858,802 167,802" fill="#57606a"/></svg><div><div class="sw1 br1">KURZ</div><div class="sw2"><span class="br2">KONSTRUKTION</span> · 3D-DRUCK</div></div></div>
+   <figure class="sfig"><img id="s_img" alt="Druckerstation – Ist-Zustand"><figcaption><span class="dot"></span>Bambi · Bambu Lab P2S + AMS 2 Pro</figcaption></figure>
+   <div class="sfacts" id="s_facts"></div>
+   <div class="sgo"><a href="#dashboard">Dashboard →</a><a href="#projekte">Projekte</a><a href="#auftraege">Aufträge</a><a href="#filament">Filament</a><a href="#station">Station</a><button type="button" class="sname" id="s_name" title="Firmennamen ändern">Name ändern</button></div>
+  </div>
+ </section>
  <section class="view" id="v-dashboard">
   <div class="dgrid">
    <div class="dcard dwide"><div class="dh"><h3>Als Nächstes drucken</h3><a href="#projekte">Alle Projekte →</a></div><div id="d_next"></div></div>
@@ -509,11 +536,52 @@ async function add(coll,doc,msg){
  toast(msg);
 }
 
+/* ---------- Startseite & Marke ---------- */
+function brandGet(){try{const b=JSON.parse(localStorage.getItem('hub-brand')||'null');if(b&&b.a)return b}catch(e){}return{a:'KURZ',b:'KONSTRUKTION'}}
+function brandApply(){const b=brandGet();document.querySelectorAll('.br1').forEach(e=>e.textContent=b.a);document.querySelectorAll('.br2').forEach(e=>e.textContent=b.b);document.title=(b.a+' '+b.b).replace(/\b(\p{L})(\p{L}*)/gu,(m,x,y)=>x+y.toLowerCase())+' · 3D-Druck Hub'}
+function startImg(){return (typeof ST_IMG!=='undefined'&&(ST_IMG.now||ST_IMG.ist))||''}
+function startFacts(){
+ if(!$('s_facts'))return;const p=S.printer||{};const hints=p.hints||[];const wd=live(S.wart||[]).filter(m=>mdue(m)<=0).length;
+ const avail=(S.fil||[]).filter(f=>f.status!=='Leer'&&!f.geloescht);const kg=avail.reduce((a,f)=>a+(+f.rest||0),0)/1000;const low=(S.fil||[]).filter(f=>!f.geloescht&&f.status!=='Leer'&&isLow(f)).length;
+ const pr=live(S.proj||[]).filter(x=>!x.archiviert&&x.status!=='fertig'&&x.status!=='Fertig');const ka=pr.filter(x=>x.typ==='Kundenauftrag'||x.kunde).length;const aktiv=pr.filter(x=>x.status==='aktiv').length;
+ const io=live(S.inv||[]).filter(i=>invSt(i)!=='bezahlt');const chf=io.reduce((a,i)=>a+(+i.betrag||0),0);const od=io.some(i=>invSt(i)==='überfällig');
+ const ok=!hints.length&&!wd;const dots=(p.ams||[]).filter(a=>a.slot!=='Ext').map(a=>`<i title="${esc(a.slot+' '+(a.empty?'leer':(a.material||'')+' '+(a.color||'')))}" style="background:${a.empty?'transparent':esc(hex(a.color))}"></i>`).join('');
+ const F=[['ausstattung','Drucker',ok?'Bereit':(wd?'Wartung':'Hinweis'),ok?'Bambi · P2S':(wd?wd+' Wartung fällig':hints[0]||''),!ok],
+  ['station','AMS 2 Pro','',`<span class="amsd">${dots||'–'}</span>`,false],
+  ['filament','Filament',kg.toFixed(1)+' kg',low?low+' fast leer':'alles genug',low>0],
+  ['auftraege','Aufträge',String(pr.length),ka+' Kunde · '+aktiv+' in Arbeit',false],
+  ['finanzen','Offene Rechnungen','CHF '+chf.toFixed(2),io.length?io.length+' offen'+(od?' · überfällig!':''):'alles bezahlt',od]];
+ $('s_facts').innerHTML=F.map(([h,l,v,sub,hot],i)=>`<a class="sfact${hot?' hot':''}" href="#${h}" style="animation-delay:${.15+i*.06}s"><span>${esc(l)}</span>${v?`<b>${esc(v)}</b>`:''}${h==='station'?sub:`<small>${esc(sub)}</small>`}</a>`).join('');
+}
+function startView(init){
+ const v=(document.querySelector('section.view.on')?.id||'').slice(2);const img=startImg();
+ const sImg=$('s_img'),mini=$('mini');if(!sImg)return;
+ if(img&&sImg.getAttribute('src')!==img){sImg.src=img;mini.querySelector('img').src=img}
+ if(!img){sImg.closest('figure').hidden=true}else sImg.closest('figure').hidden=false;
+ const prev=window.__vprev||'';window.__vprev='v-'+v;
+ const isStart=v==='start';document.body.classList.toggle('is-start',isStart);
+ if(isStart){startFacts();}
+ const fromStart=prev==='v-start'&&!isStart,toStart=isStart&&prev&&prev!=='v-start';
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const fly=(a,b,done)=>{if(!img||reduce||!a.width||!b.width){done();return}const f=document.createElement('img');f.src=img;f.className='flyimg';Object.assign(f.style,{left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px',borderRadius:'16px'});document.body.appendChild(f);
+  const dx=b.left-a.left,dy=b.top-a.top,sx=b.width/a.width,sy=b.height/a.height;
+  f.animate([{transform:'none',borderRadius:'16px',opacity:1},{transform:`translate(${dx}px,${dy}px) scale(${sx},${sy})`,borderRadius:(isStart?16:12/sx)+'px',opacity:1}],{duration:560,easing:'cubic-bezier(.65,0,.25,1)',fill:'forwards'}).onfinish=()=>{f.remove();done()}};
+ if(init){mini.hidden=isStart||!img;return}
+ if(fromStart){const a=window.__srect;mini.hidden=false;mini.style.visibility='hidden';const b=mini.getBoundingClientRect();if(a)fly(a,b,()=>{mini.style.visibility=''});else mini.style.visibility=''}
+ else if(toStart){const a=mini.getBoundingClientRect();mini.hidden=true;scrollTo({top:0});requestAnimationFrame(()=>{const b=sImg.getBoundingClientRect();sImg.style.visibility='hidden';fly(a,b,()=>{sImg.style.visibility=''})})}
+ else mini.hidden=isStart||!img;
+}
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&document.body.classList.contains('is-start')){const r=$('s_img')?.getBoundingClientRect();window.__srect=r&&r.width?{left:r.left,top:r.top,width:r.width,height:r.height}:null}},true);
+$('mini').onclick=()=>{location.hash='#start'};
+$('s_name').onclick=()=>{const b=brandGet();const a=prompt('Firmenname – erste Zeile (gross)',b.a);if(a===null)return;const c=prompt('Zweite Zeile',b.b);if(c===null)return;localStorage.setItem('hub-brand',JSON.stringify({a:a.trim().toUpperCase()||'KURZ',b:c.trim().toUpperCase()}));brandApply()};
+brandApply();
+
 /* ---------- Ansichten ---------- */
-function route(){const h=(location.hash||'#dashboard').slice(1);const ok=['dashboard','uebersicht','projekte','filament','dateien','ausstattung','einkaeufe','auftraege','finanzen','assistent','station'];let v=ok.includes(h)?h:'dashboard';if(/^f\//.test(h)){v='filament';setTimeout(()=>focusSpool(h.slice(2)),300)}
+function route(){const h=(location.hash||'#start').slice(1);const ok=['start','dashboard','uebersicht','projekte','filament','dateien','ausstattung','einkaeufe','auftraege','finanzen','assistent','station'];let v=ok.includes(h)?h:(h?'dashboard':'start');if(/^f\//.test(h)){v='filament';setTimeout(()=>focusSpool(h.slice(2)),300)}
  document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));if(v==='finanzen'&&typeof finanzen==='function')setTimeout(()=>{try{finanzen()}catch(e){}},0);if(v==='station'&&typeof station==='function')setTimeout(()=>{try{station()}catch(e){console.error(e)}},0);if(v==='dashboard'&&typeof dashboard==='function')setTimeout(()=>{try{dashboard()}catch(e){}},0)}
-addEventListener('hashchange',route);route();
+addEventListener('hashchange',()=>{route();startView(false)});route();
+window.__vprev=document.querySelector('section.view.on')?.id;setTimeout(()=>{try{startView(true);if(document.body.classList.contains('is-start'))startFacts()}catch(e){console.error(e)}},0);
 
 function head(){
  const p=S.printer||{};
@@ -647,7 +715,7 @@ async function openFile(f,si){
 }
 $('dq').oninput=drawFiles;$('dk').onchange=drawFiles;$('b-rescan').onclick=rescan;
 
-function all(){try{station()}catch(e){console.error(e)}invoices();finanzen();try{dashboard()}catch(e){console.error(e)}head();overview();filament();equipment();purchases();jobs();projects();maintenance();if(ready){scheduleRecon();if(!S.wart.length)seedMaint()}}
+function all(){try{startFacts();startView(true)}catch(e){console.error(e)}try{station()}catch(e){console.error(e)}invoices();finanzen();try{dashboard()}catch(e){console.error(e)}head();overview();filament();equipment();purchases();jobs();projects();maintenance();if(ready){scheduleRecon();if(!S.wart.length)seedMaint()}}
 function focusSpool(id){$('fq').value='';$('fs').value='';filament();const r=$('sp-'+id);if(!r)return toast('Spule '+id+' nicht gefunden');r.scrollIntoView({block:'center'});r.style.borderColor='var(--baby)';$('g-'+id)?.focus()}
 
 
@@ -1120,7 +1188,7 @@ async function deskSync(){ // Datei-Änderungen (z. B. offline gemacht) in die O
  setTimeout(async()=>{await deskWriteFile();excelSync(true)},1500);
 }
 function onData(){if(loaded>=Object.keys(C).length+1)ready=true;all();if(desk?.fs&&loaded>=Object.keys(C).length+1){if(!deskSynced)deskSync();else{clearTimeout(dwt);dwt=setTimeout(deskWriteFile,2000)}}}
-function drawIcon(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#1b1c20';g.beginPath();g.roundRect(0,0,256,256,56);g.fill();g.fillStyle='#8fd3ff';g.beginPath();g.arc(128,128,82,0,7);g.fill();g.fillStyle='#1b1c20';g.beginPath();g.arc(128,128,60,0,7);g.fill();g.fillStyle='#8fd3ff';g.beginPath();g.arc(128,128,22,0,7);g.fill();return c.toDataURL('image/png')}
+function drawIcon(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#102d54';g.beginPath();g.roundRect(0,0,256,256,50);g.fill();const P=(pts,col)=>{g.fillStyle=col;g.beginPath();pts.forEach(([x,y],k)=>k?g.lineTo(x/4,y/4):g.moveTo(x/4,y/4));g.closePath();g.fill()};P([[484,216],[510,526],[225,669]],'#8fc4f0');P([[540,216],[799,669],[566,527]],'#ffffff');P([[538,576],[772,718],[254,718]],'#5d9fd4');return c.toDataURL('image/png')}
 async function setupDesktop(){
  desk=await claude.use('desktop').catch(()=>null);
  if(!desk)return;
@@ -1200,7 +1268,7 @@ async function autoClaudeInit(){
 }
 async function graphImgs(){if(ST_IMG.ist||!GRAPH_PATH||window.__gi)return;window.__gi=1;const base=GRAPH_PATH.replace(/hub-daten\.json$/,'System/bilder/');let n=0;
  for(const k of Object.keys(ST_IMG)){try{const r=await gfetch(base+k+'.webp:/content');if(r.ok){ST_IMG[k]=URL.createObjectURL(await r.blob());n++}}catch(e){}}
- if(!n)return;['st_img_ist','st_img_opt','st_img_now'].forEach(i=>{const e=$(i);if(e){e.removeAttribute('src');e.hidden=false}});$('st_now')?.classList.remove('noimg');if($('st_bilder'))delete $('st_bilder').dataset.done;try{station()}catch(e){}}
+ if(!n)return;['st_img_ist','st_img_opt','st_img_now'].forEach(i=>{const e=$(i);if(e){e.removeAttribute('src');e.hidden=false}});$('st_now')?.classList.remove('noimg');if($('st_bilder'))delete $('st_bilder').dataset.done;try{station()}catch(e){}try{startView(true)}catch(e){}}
 async function autoGraph(){try{const r=await gfetch(GRAPH_PATH.replace(/hub-daten\.json$/,'System/automatik_log.txt')+':/content');if(!r.ok)return;const l=(await r.text()).trim().split(/\r?\n/);const last=l[l.length-1]||'';$('autostat').textContent=(last?`zuletzt: ${last.slice(0,16).replace('T',' ')}`:'')+' · sofort starten: Windows-App oder 00_HUB\\Automatik starten\\Windows-Automatik jetzt.bat'}catch(e){}}
 
 async function afterAccess(){
