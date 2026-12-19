@@ -1082,7 +1082,7 @@ async function graphLoad(){
  if(!meta.ok)throw new Error('HTTP '+meta.status);
  const m=await meta.json();etag=m.eTag;const r=await gfetch(GRAPH_PATH+':/content');const d=await r.json();
  const n=mergeInto(S,d);ls.set('hub3d-data',JSON.stringify(snapshot()));ready=true;all();
- $('modepill').textContent='Web-App · OneDrive verbunden · '+new Date().toTimeString().slice(0,5);if(!window.__ag){window.__ag=1;autoGraph()}return n;
+ $('modepill').textContent='Web-App · OneDrive verbunden · '+new Date().toTimeString().slice(0,5);if(!window.__ag){window.__ag=1;autoGraph()}graphImgs();return n;
 }
 async function graphSave(){
  if(!GRAPH_PATH)return;if(gbusy){clearTimeout(wt);wt=setTimeout(graphSave,1500);return}gbusy=true;
@@ -1198,6 +1198,9 @@ async function autoClaudeInit(){
  $('as_hint').textContent=mcpN?'':'Hier öffnet «Jetzt starten» einen Claude-Chat mit dem Startbefehl (direktes Starten geht im Online-Hub / in der Windows-App).';
  if(mcpN){autoClaudeStatus();setInterval(autoClaudeStatus,300000)}
 }
+async function graphImgs(){if(ST_IMG.ist||!GRAPH_PATH||window.__gi)return;window.__gi=1;const base=GRAPH_PATH.replace(/hub-daten\.json$/,'System/bilder/');let n=0;
+ for(const k of Object.keys(ST_IMG)){try{const r=await gfetch(base+k+'.webp:/content');if(r.ok){ST_IMG[k]=URL.createObjectURL(await r.blob());n++}}catch(e){}}
+ if(!n)return;['st_img_ist','st_img_opt','st_img_now'].forEach(i=>{const e=$(i);if(e){e.removeAttribute('src');e.hidden=false}});$('st_now')?.classList.remove('noimg');if($('st_bilder'))delete $('st_bilder').dataset.done;try{station()}catch(e){}}
 async function autoGraph(){try{const r=await gfetch(GRAPH_PATH.replace(/hub-daten\.json$/,'System/automatik_log.txt')+':/content');if(!r.ok)return;const l=(await r.text()).trim().split(/\r?\n/);const last=l[l.length-1]||'';$('autostat').textContent=(last?`zuletzt: ${last.slice(0,16).replace('T',' ')}`:'')+' · sofort starten: Windows-App oder 00_HUB\\Automatik starten\\Windows-Automatik jetzt.bat'}catch(e){}}
 
 async function afterAccess(){
