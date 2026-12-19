@@ -18,6 +18,65 @@ button{cursor:pointer}
 .wrap{max-width:1180px;margin:0 auto;padding:0 16px}
 .scroll{overflow-x:auto}
 [hidden]{display:none!important}
+
+/* ---------- Druckerstation ---------- */
+.sthero{background:linear-gradient(135deg,rgba(143,211,255,.10),rgba(143,211,255,0) 60%),var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.sthead{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.sttitle{font-size:clamp(22px,3.2vw,28px);font-weight:700;margin:4px 0 4px}
+.string{width:96px;height:96px;flex:none}
+.string svg{width:100%;height:100%}
+.stkpis{grid-template-columns:repeat(5,minmax(0,1fr))}@media(max-width:760px){.stkpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stcmp{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#111;aspect-ratio:16/10;margin-bottom:14px;user-select:none;touch-action:pan-y}
+.stcmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.stcmp_a{position:absolute;inset:0;width:50%;overflow:hidden;border-right:2px solid var(--baby)}
+.stcmp_a img{width:auto;height:100%;max-width:none}
+.stcmp_h{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--baby);color:#0b1d2c;font:700 12px var(--mono);border-radius:20px;padding:7px 10px;pointer-events:none;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+.stcmp input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.stlbl{position:absolute;top:12px;font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;background:rgba(20,21,25,.78);border:1px solid var(--line);padding:5px 9px;border-radius:6px;pointer-events:none}
+.stlbl.l{left:12px}.stlbl.r{right:12px;color:var(--baby)}
+.stseg{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px;overflow-x:auto}
+.stseg button{background:none;border:0;border-bottom:2px solid transparent;color:var(--mut);padding:10px 14px;font-weight:500;flex:none}
+.stseg button.on{color:var(--baby);border-bottom-color:var(--baby)}
+/* Timeline */
+.sttl{position:relative;display:grid;gap:12px;padding-left:28px}
+.sttl::before{content:"";position:absolute;left:11px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.stph{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.stph::before{content:attr(data-n);position:absolute;left:-29px;top:12px;width:24px;height:24px;border-radius:50%;background:var(--panel2);border:2px solid var(--line);font:700 11px/20px var(--mono);text-align:center;color:var(--mut)}
+.stph.done::before{content:"✓";background:var(--ok);border-color:var(--ok);color:#0b1d2c}
+.stph.now{border-color:rgba(143,211,255,.55);box-shadow:0 0 0 1px rgba(143,211,255,.18)}
+.stph.now::before{background:var(--baby);border-color:var(--baby);color:#0b1d2c}
+.stph h3{font-size:15px;font-weight:600;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.stph h3 .d{font:500 12px var(--mono);color:var(--mut);margin-left:auto}
+.stph .who{font:600 10px var(--mono);text-transform:uppercase;letter-spacing:.08em;padding:2px 6px;border-radius:4px;background:var(--baby2);color:var(--baby)}
+.stbar{height:4px;background:var(--line2);border-radius:2px;margin:8px 0 6px;overflow:hidden}.stbar i{display:block;height:100%;background:var(--baby);border-radius:2px;transition:width .3s}
+.stph.done .stbar i{background:var(--ok)}
+.sttask{display:flex;gap:10px;align-items:flex-start;padding:5px 0;font-size:14px;cursor:pointer}
+.sttask input{margin-top:3px;accent-color:var(--baby);width:16px;height:16px;flex:none}
+.sttask.ok span{color:var(--mut);text-decoration:line-through}
+.sttask small{color:var(--mut);font-family:var(--mono);font-size:11.5px;margin-left:6px}
+/* Optimierungen */
+.stgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.stopt{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:6px;align-content:start}
+.stopt .t{display:flex;gap:8px;align-items:center}
+.stopt .n{font:700 12px var(--mono);color:#0b1d2c;background:var(--baby);border-radius:5px;padding:2px 6px}
+.stopt h4{margin:0;font-size:14.5px;font-weight:600}
+.stopt p{margin:0;font-size:13.5px;color:#c9cad2}
+.stopt .area{font:600 10.5px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
+.ststat{justify-self:start;font:600 11px var(--mono);border-radius:5px;padding:4px 8px;border:1px solid var(--line);background:var(--panel2);color:var(--mut)}
+.ststat.s1{color:var(--warn);border-color:rgba(245,185,66,.45);background:rgba(245,185,66,.08)}
+.ststat.s2{color:var(--ok);border-color:rgba(76,208,138,.45);background:rgba(76,208,138,.08)}
+/* Tabellen + Bilder */
+.sttab td.num,.sttab th.num{text-align:right;font-family:var(--mono)}
+.stsum{display:flex;gap:16px;flex-wrap:wrap;font:600 13px var(--mono);color:var(--baby);margin:10px 0 0}
+.stgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.stgal figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:zoom-in}
+.stgal img{width:100%;display:block;aspect-ratio:16/10;object-fit:cover}
+.stgal figcaption{padding:8px 12px;font-size:13px;color:var(--mut)}
+.stlight{position:fixed;inset:0;background:rgba(10,11,14,.92);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px}
+.stlight img{max-width:100%;max-height:85vh;border-radius:8px}
+#v-station input[type=checkbox]{min-height:0!important;height:16px!important;width:16px!important;padding:0!important;margin:2px 0 0!important;flex:none;accent-color:var(--baby)}
+.sttask{padding:3px 0!important;line-height:1.4}
+
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -65,6 +124,7 @@ header h1::before{content:"";width:22px;height:22px;border-radius:6px;background
 .ditem{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}.ditem:first-child{border-top:0}.ditem .dot{width:12px;height:12px;border-radius:50%;border:1px solid var(--line)}.ditem h4{margin:0;font:500 13px Inter,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ditem .meta{font-size:12px}
 .dbar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:4px}.dbar i{display:block;height:100%;background:var(--baby);border-radius:3px}.dbar.late i{background:var(--hot)}
 .dempty{color:var(--mut);font-size:13px;padding:6px 0}
+.prow select.fqs{font-size:11px;line-height:1.3;height:auto;min-height:0;width:auto;padding:1px 4px;margin-left:2px;background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:4px}
 .fkpis{grid-template-columns:repeat(5,minmax(0,1fr))}@media(max-width:760px){.fkpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .fkpis .kpi b{font-size:20px}
 .fkpis4{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:760px){.fkpis4{grid-template-columns:repeat(2,minmax(0,1fr))}}.fkpis4 .kpi b{font-size:20px}.kpi small{display:block;color:var(--mut);font-size:11px;margin-top:2px}
@@ -183,7 +243,7 @@ form.add textarea{grid-column:1/-1}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 
 <nav><div class="wrap" id="nav">
- <a href="#dashboard">Dashboard</a><a href="#uebersicht">Übersicht</a><a href="#projekte">Projekte</a><a href="#filament">Filament</a><a href="#dateien">Dateien &amp; Slicer</a><a href="#ausstattung">Werkstatt</a><a href="#einkaeufe">Einkäufe</a><a href="#auftraege">Aufträge</a><a href="#finanzen">Finanzen</a><a href="#assistent">Assistent</a>
+ <a href="#dashboard">Dashboard</a><a href="#uebersicht">Übersicht</a><a href="#projekte">Projekte</a><a href="#filament">Filament</a><a href="#dateien">Dateien &amp; Slicer</a><a href="#ausstattung">Werkstatt</a><a href="#station">Station</a><a href="#einkaeufe">Einkäufe</a><a href="#auftraege">Aufträge</a><a href="#finanzen">Finanzen</a><a href="#assistent">Assistent</a>
 </div></nav>
 
 <main class="wrap">
@@ -202,7 +262,7 @@ form.add textarea{grid-column:1/-1}
  <section class="view" id="v-uebersicht">
   <div class="drop" id="drop" tabindex="0" role="button" aria-label="Dateien ablegen">
    <b>⇪ Dateien hier ablegen</b> <span class="meta">Listen (Excel, PDF, Foto), Modelle (STL, STEP, 3MF), Rechnungen – alles landet in 00_EINGANG und wird automatisch zugeordnet: Projekt anlegen, Bedarf, Warenkorb, Ablage.</span>
-   <div class="droprow" onclick="event.stopPropagation()"><input id="dr_proj" list="dr_projl" placeholder="Projekt (optional, sonst erkennt Claude es)" aria-label="Projekt"><datalist id="dr_projl"></datalist><label class="meta"><input type="checkbox" id="dr_ged"> schon gedruckt (3MF abbuchen)</label><button class="btn alt" type="button" id="dr_pick">Dateien wählen</button><input type="file" id="dr_file" multiple hidden></div>
+   <div class="droprow" onclick="event.stopPropagation()"><input id="dr_proj" list="dr_projl" placeholder="Projekt (optional, sonst erkennt Claude es)" aria-label="Projekt"><datalist id="dr_projl"></datalist><label class="meta"><input type="checkbox" id="dr_ged"> schon gedruckt (3MF abbuchen)</label><button class="btn alt" type="button" id="dr_pick">Dateien wählen</button><button class="btn" type="button" id="dr_check" title="Alles, was im Ordner 00_EINGANG liegt, von Claude zuordnen lassen">Eingang prüfen</button><input type="file" id="dr_file" multiple hidden></div>
    <div id="dr_out" class="meta" aria-live="polite"></div>
   </div>
   <div class="note" id="autobox"><b>Automatik</b> · <span id="autostat">läuft täglich 20:30 auf dem Laptop (Archiv, Eingang, Rechnungen)</span>
@@ -278,6 +338,36 @@ form.add textarea{grid-column:1/-1}
   <div id="elist"></div>
  </section>
 
+<!--STATION-SECTION-->
+ <section class="view" id="v-station">
+  <div class="sthero">
+   <div class="sthead">
+    <div><span class="kicker">Druckerstation · P2S + AMS 2 Pro</span><h2 class="sttitle">Arbeitsplatz-Umbau</h2>
+    <p class="meta">Ist-Zustand, alle Optimierungen und der Umsetzungsplan. Häkchen werden gespeichert. Masse sind aus Fotos geschätzt, bis du nachgemessen hast.</p></div>
+    <div class="string" id="st_ring"></div>
+   </div>
+   <div class="kpis stkpis" id="st_kpis"></div>
+  </div>
+
+  <div class="stcmp" id="st_cmp">
+   <img id="st_img_opt" alt="Arbeitsplatz optimiert">
+   <div class="stcmp_a" id="st_cmp_a"><img id="st_img_ist" alt="Arbeitsplatz heute"></div>
+   <div class="stcmp_h" id="st_cmp_h"><span>◀ ▶</span></div>
+   <span class="stlbl l">Heute</span><span class="stlbl r">Optimiert</span>
+   <input type="range" min="0" max="100" value="50" id="st_cmp_r" aria-label="Vorher/Nachher verschieben">
+  </div>
+
+  <div class="stseg" role="tablist" id="st_seg">
+   <button data-s="plan" class="on">Umsetzungsplan</button><button data-s="opt">Optimierungen</button><button data-s="druck">Druckteile</button><button data-s="kauf">Einkauf</button><button data-s="bilder">Bilder</button>
+  </div>
+  <div id="st_plan" class="stpane"></div>
+  <div id="st_opt" class="stpane" hidden></div>
+  <div id="st_druck" class="stpane" hidden></div>
+  <div id="st_kauf" class="stpane" hidden></div>
+  <div id="st_bilder" class="stpane" hidden></div>
+  <div class="stlight" id="st_light" hidden><img id="st_light_img" alt=""><button class="btn alt sm" id="st_light_x">Schliessen</button></div>
+ </section>
+<!--/STATION-SECTION-->
  <section class="view" id="v-einkaeufe">
   <div class="bar"><h2>Einkäufe</h2></div>
   <form class="add" id="pform">
@@ -368,8 +458,8 @@ form.add textarea{grid-column:1/-1}
 {
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const S={fil:[],eq:[],pur:[],jobs:[],req:[],proj:[],wart:[],inv:[],printer:null};
-const C={filaments:'fil',equipment:'eq',purchases:'pur',jobs:'jobs',requests:'req',projects:'proj',maintenance:'wart',invoices:'inv'};
+const S={fil:[],eq:[],pur:[],jobs:[],req:[],proj:[],wart:[],inv:[],st:[],printer:null};
+const C={filaments:'fil',equipment:'eq',purchases:'pur',jobs:'jobs',requests:'req',projects:'proj',maintenance:'wart',invoices:'inv',station:'st'};
 let ready=false;const READY=()=>ready;
 const BASE_DEFAULT='C:\\Users\\d-kur\\OneDrive\\Dokumente\\Privat\\Dokumente\\Hobby\\3d druck';
 const DATAFILE='00_HUB\\hub-daten.json';
@@ -390,7 +480,7 @@ const base=()=>ls.get('hub3d-base')||BASE_DEFAULT;
 const join=(...p)=>p.join('\\');
 
 /* ---------- Daten: Snapshot, Merge, Speichern ---------- */
-function snapshot(){return{version:1,gespeichert:new Date().toISOString(),filaments:S.fil,equipment:S.eq,purchases:S.pur,jobs:S.jobs,requests:S.req,projects:S.proj,maintenance:S.wart,invoices:S.inv,printer:S.printer}}
+function snapshot(){return{version:1,gespeichert:new Date().toISOString(),filaments:S.fil,equipment:S.eq,purchases:S.pur,jobs:S.jobs,requests:S.req,projects:S.proj,maintenance:S.wart,invoices:S.inv,station:S.st,printer:S.printer}}
 function mergeInto(target,src){ // neuere Einträge (geaendert) gewinnen
  if(!src)return 0;let n=0;
  for(const[c,k]of Object.entries(C)){for(const r of src[c]||[]){if(!r||!r.id)continue;const i=target[k].findIndex(x=>x.id===r.id);
@@ -411,9 +501,9 @@ async function add(coll,doc,msg){
 }
 
 /* ---------- Ansichten ---------- */
-function route(){const h=(location.hash||'#dashboard').slice(1);const ok=['dashboard','uebersicht','projekte','filament','dateien','ausstattung','einkaeufe','auftraege','finanzen','assistent'];let v=ok.includes(h)?h:'dashboard';if(/^f\//.test(h)){v='filament';setTimeout(()=>focusSpool(h.slice(2)),300)}
+function route(){const h=(location.hash||'#dashboard').slice(1);const ok=['dashboard','uebersicht','projekte','filament','dateien','ausstattung','einkaeufe','auftraege','finanzen','assistent','station'];let v=ok.includes(h)?h:'dashboard';if(/^f\//.test(h)){v='filament';setTimeout(()=>focusSpool(h.slice(2)),300)}
  document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
- document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));if(v==='finanzen'&&typeof finanzen==='function')setTimeout(()=>{try{finanzen()}catch(e){}},0);if(v==='dashboard'&&typeof dashboard==='function')setTimeout(()=>{try{dashboard()}catch(e){}},0)}
+ document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));if(v==='finanzen'&&typeof finanzen==='function')setTimeout(()=>{try{finanzen()}catch(e){}},0);if(v==='station'&&typeof station==='function')setTimeout(()=>{try{station()}catch(e){console.error(e)}},0);if(v==='dashboard'&&typeof dashboard==='function')setTimeout(()=>{try{dashboard()}catch(e){}},0)}
 addEventListener('hashchange',route);route();
 
 function head(){
@@ -547,7 +637,7 @@ async function openFile(f,si){
 }
 $('dq').oninput=drawFiles;$('dk').onchange=drawFiles;$('b-rescan').onclick=rescan;
 
-function all(){invoices();finanzen();try{dashboard()}catch(e){console.error(e)}head();overview();filament();equipment();purchases();jobs();projects();maintenance();if(ready){scheduleRecon();if(!S.wart.length)seedMaint()}}
+function all(){try{station()}catch(e){console.error(e)}invoices();finanzen();try{dashboard()}catch(e){console.error(e)}head();overview();filament();equipment();purchases();jobs();projects();maintenance();if(ready){scheduleRecon();if(!S.wart.length)seedMaint()}}
 function focusSpool(id){$('fq').value='';$('fs').value='';filament();const r=$('sp-'+id);if(!r)return toast('Spule '+id+' nicht gefunden');r.scrollIntoView({block:'center'});r.style.borderColor='var(--baby)';$('g-'+id)?.focus()}
 
 
@@ -575,19 +665,20 @@ async function deduct(f,g,why){if(f.rest==null&&f.status!=='Neu / verschlossen')
 const PRS=['geplant','aktiv','pausiert','fertig'];
 const keyOf=(m,c)=>nm(m)+'|'+(anyCol(c)?'*':String(c).trim().toLowerCase());
 const SHOPS=['3DJake','3D-Printerstore','Galaxus','Bambu Lab Store'];
-const CART={'3DJake':'https://www.3djake.ch/de-CH/warenkorb','3D-Printerstore':'https://www.3d-printerstore.ch/checkout/cart/','Galaxus':'https://www.galaxus.ch/de/cart','Bambu Lab Store':'https://ch.store.bambulab.com/cart'};
+const CART={'3DJake':'https://www.3djake.ch/de-CH/warenkorb','3D-Printerstore':'https://www.3d-printerstore.ch/Warenkorb','Galaxus':'https://www.galaxus.ch/de/cart','Bambu Lab Store':'https://ch.store.bambulab.com/cart'};
 const shopFor=()=>SHOPS[0];
 const INC=['Im Warenkorb','Bestellt','Unterwegs'];
 const baseCol=c=>String(c||'').replace(/\(.*?\)/g,'').replace(/#[0-9a-f]{3,8}/ig,'').trim()||String(c||'');
+const FQ={auto:'Automatisch (Lager prüfen)',lager:'Vom Lager nehmen',neu:'Neu bestellen'};const fq=x=>x.filament||(x.ab_lager?'lager':'auto');
 function demand(){
  const need={};
- for(const p of live(S.proj))if(p.status==='geplant'||p.status==='aktiv')for(const x of p.positionen||[]){if(x.ab_lager)continue;const rem=(+x.gramm||0)*Math.max(0,(+x.anzahl||1)-(+x.gedruckt||0));if(rem<=0)continue;const hs=String(x.hersteller||'').trim();const k=keyOf(x.material,x.farbe)+(hs?'|'+hs.toLowerCase():'');(need[k]??={key:k,material:x.material,farbe:anyCol(x.farbe)?'beliebig':x.farbe,g:0,projekte:new Set(),...(hs?{hersteller:hs,strict:{brand:hs.split(/\s+/)[0].toLowerCase(),plus:/\+/.test(x.material||'')}}:{})});need[k].g+=rem;need[k].projekte.add(p.name)}
+ for(const p of live(S.proj))if(p.status==='geplant'||p.status==='aktiv')for(const x of p.positionen||[]){const q=fq(x);if(q==='lager')continue;const rem=(+x.gramm||0)*Math.max(0,(+x.anzahl||1)-(+x.gedruckt||0));if(rem<=0)continue;const hs=String(x.hersteller||'').trim();const k=keyOf(x.material,x.farbe)+(hs?'|'+hs.toLowerCase():'')+(q==='neu'?'|neu':'');(need[k]??={key:k,material:x.material,farbe:anyCol(x.farbe)?'beliebig':x.farbe,g:0,projekte:new Set(),...(q==='neu'?{neu:true}:{}),...(hs?{hersteller:hs,strict:{brand:hs.split(/\s+/)[0].toLowerCase(),plus:/\+/.test(x.material||'')}}:{})});need[k].g+=rem;need[k].projekte.add(p.name)}
  // Nachbestellung: Spule wurde benutzt (oder «immer nachbestellen») und Material+Farbe ist fast aufgebraucht
  const grp={};for(const f of S.fil){if(f.nachbestellen===false)continue;const col=baseCol(f.farbe);const k=keyOf(f.material,col);(grp[k]??={key:k,material:f.material,farbe:col,list:[]}).list.push(f)}
  for(const g of Object.values(grp)){const used=g.list.some(f=>f.genutzt||f.nachbestellen===true);if(!used)continue;const rest=g.list.filter(f=>f.status!=='Leer').reduce((a,f)=>a+restOf(f),0);if(rest>=250)continue;
   const src=g.list.find(f=>f.genutzt)||g.list[0];(need[g.key]??={key:g.key,material:g.material,farbe:g.farbe,g:0,projekte:new Set()});Object.assign(need[g.key],{nach:true,hersteller:src.hersteller||''});need[g.key].projekte.add('Nachbestellung')}
  return Object.values(need).map(n=>{
-  const stock=spoolsFor(n.material,n.farbe==='beliebig'?'':n.farbe).filter(f=>!n.strict||(String(f.hersteller||'').toLowerCase().includes(n.strict.brand)&&(!n.strict.plus||/\+/.test((f.material||'')+(f.hersteller||''))))).reduce((a,f)=>a+restOf(f),0);
+  const stock=n.neu?0:spoolsFor(n.material,n.farbe==='beliebig'?'':n.farbe).filter(f=>!n.strict||(String(f.hersteller||'').toLowerCase().includes(n.strict.brand)&&(!n.strict.plus||/\+/.test((f.material||'')+(f.hersteller||''))))).reduce((a,f)=>a+restOf(f),0);
   const inc=live(S.pur).filter(p=>p.auto&&p.key===n.key&&INC.includes(p.status)).reduce((a,p)=>a+(+p.menge||0)*1000,0);
   let miss=Math.max(0,Math.round(n.g*1.1-stock-inc)); // 10 % Reserve für Fehldrucke/Stützen
   if(n.nach&&stock+inc-n.g*1.1<250)miss=Math.max(miss,1000-Math.max(0,Math.round(stock+inc-n.g*1.1)));
@@ -643,9 +734,11 @@ async function toEingang(fl){
 }
 {const d=$('drop');d.onclick=()=>$('dr_file').click();d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('dr_file').click()}};$('dr_pick').onclick=()=>$('dr_file').click();$('dr_file').onchange=e=>toEingang(e.target.files);
  ['dragenter','dragover'].forEach(v=>d.addEventListener(v,e=>{e.preventDefault();d.classList.add('over')}));['dragleave','drop'].forEach(v=>d.addEventListener(v,e=>{e.preventDefault();d.classList.remove('over')}));d.addEventListener('drop',e=>toEingang(e.dataTransfer.files));}
+function eingangBtn(){const b=$('dr_check');if(!b)return;const pend=live(S.req||[]).some(r=>r.typ==='eingang'&&r.status==='offen');b.disabled=pend;b.textContent=pend?'Liegt bei Claude':'Eingang prüfen'}
+$('dr_check').onclick=async()=>{await add('requests',{id:'r'+Date.now(),typ:'eingang',titel:'Eingang prüfen',beschreibung:'Ganzen Ordner 00_EINGANG durchsehen: neue Ordner/Dateien zuordnen, Projekte anlegen, Dateien ablegen',status:'offen',at:today()+' '+new Date().toTimeString().slice(0,5)},'Eingang vorgemerkt – Claude prüft ihn beim Abend-Check (19:47), sofort: im Chat «Hub-Aufgaben erledigen»');eingangBtn()};
 
 function projects(){
- const d=demand();
+ eingangBtn();const d=demand();
  $('bedarf').innerHTML=d.length?`<div class="scroll"><table class="stack"><thead><tr><th>Material · Farbe</th><th>Benötigt</th><th>Am Lager</th><th>Bestellt</th><th>Fehlt</th><th>Projekte</th></tr></thead><tbody>${d.map(x=>`<tr><td><span class="chip" style="display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:6px;background:${esc(hex(x.farbe))}"></span><b>${esc(x.material)}</b> ${esc(x.farbe)}</td><td>${x.g?x.g+' g':'–'}</td><td>${x.stock} g</td><td>${x.inc?x.inc+' g':'–'}</td><td>${x.miss?`<span class="tag low">${x.miss} g · ${x.spulen} Spule${x.spulen>1?'n':''}</span>`:'<span class="tag">gedeckt</span>'}</td><td class="meta">${esc(x.projekte.join(', '))}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Kein Bedarf – lege ein Projekt mit Teilen an.</div>';
  const ord=live(S.pur).filter(p=>p.auto&&(p.status==='Geplant'||p.status==='Im Warenkorb'));const shops={};ord.forEach(p=>(shops[p.status==='Geplant'?'wartet':p.shop||'Andere']??=[]).push(p));
  const lines=l=>l.map(p=>esc(p.menge+' × '+p.artikel.replace('Filament ',''))+(p.preis?` · CHF ${esc(Number(p.preis).toFixed(2))}`:'')+(p.url?` · <a href="${esc(p.url)}" target="_blank" rel="noopener">Produkt</a>`:'')).join('<br>');
@@ -830,11 +923,11 @@ function renderCards(R,l,empty){
  R.innerHTML=l.length?l.map(p=>{const pos=p.positionen||[];const tot=pos.reduce((a,x)=>a+(+x.gramm||0)*(+x.anzahl||1),0);const done=pos.reduce((a,x)=>a+(+x.gramm||0)*Math.min(+x.anzahl||1,+x.gedruckt||0),0);
   return `<div class="pcard"><div class="phead"><div><h4>${esc(p.name)}${R.id==='plist'&&p.typ==='Kundenauftrag'?' <a class="tag" href="#auftraege" style="text-decoration:none;background:var(--baby);color:#071425" title="Wird über Aufträge verrechnet">Auftrag</a>':''}</h4><div class="meta">${esc(p.typ||'Projekt')}${p.kunde?' · Kunde '+esc(p.kunde):''}${p.rechnung_nr?' · Rechnung '+esc(p.rechnung_nr)+(p.rechnung_status?' ('+esc(p.rechnung_status)+')':''):''} · ${pos.length} Teile · ${Math.round(tot)} g gesamt · ${tot?Math.round(done/tot*100):0} % gedruckt</div></div><select data-pst="${esc(p.id)}" aria-label="Status">${PRS.map(s=>`<option${s===p.status?' selected':''}>${s}</option>`).join('')}</select></div>
   <div class="meter"><i style="width:${tot?Math.round(done/tot*100):0}%"></i></div>${finLine(p)}
-  <div class="ptab">${pos.map((x,i)=>`<div class="prow"><span class="chip" style="width:16px;height:16px;background:${esc(hex(x.farbe))}"></span><span><b>${esc(x.teil)}</b> <span class="meta">${esc(x.material)} ${esc(x.farbe)} · ${esc(x.gramm)} g × ${esc(x.anzahl||1)}</span></span><span class="meta">${+x.gedruckt||0}/${x.anzahl||1}</span><button class="btn alt sm" data-pp="${esc(p.id)}" data-i="${i}" ${(+x.gedruckt||0)>=(+x.anzahl||1)?'disabled':''}>+1 gedruckt</button>${(+x.gedruckt||0)>0?`<button class="btn alt sm" data-pm="${esc(p.id)}" data-i="${i}" aria-label="Rückgängig">−1</button>`:''}<button class="btn alt sm" data-pd="${esc(p.id)}" data-i="${i}" aria-label="Teil entfernen">✕</button></div>`).join('')||'<div class="meta">Noch keine Teile.</div>'}</div>
+  <div class="ptab">${pos.map((x,i)=>`<div class="prow"><span class="chip" style="width:16px;height:16px;background:${esc(hex(x.farbe))}"></span><span><b>${esc(x.teil)}</b> <span class="meta">${esc(x.material)} ${esc(x.farbe)} · ${esc(x.gramm)} g × ${esc(x.anzahl||1)} · Filament <select class="fqs" data-pfq="${esc(p.id)}" data-i="${i}" aria-label="Filament-Quelle">${Object.entries(FQ).map(([k,l])=>`<option value="${k}"${k===fq(x)?' selected':''}>${k==='auto'?'automatisch':k==='lager'?'vom Lager':'neu bestellen'}</option>`).join('')}</select></span></span><span class="meta">${+x.gedruckt||0}/${x.anzahl||1}</span><button class="btn alt sm" data-pp="${esc(p.id)}" data-i="${i}" ${(+x.gedruckt||0)>=(+x.anzahl||1)?'disabled':''}>+1 gedruckt</button>${(+x.gedruckt||0)>0?`<button class="btn alt sm" data-pm="${esc(p.id)}" data-i="${i}" aria-label="Rückgängig">−1</button>`:''}<button class="btn alt sm" data-pd="${esc(p.id)}" data-i="${i}" aria-label="Teil entfernen">✕</button></div>`).join('')||'<div class="meta">Noch keine Teile.</div>'}</div>
   <details><summary>Bearbeiten</summary><form class="edit" data-pef="${esc(p.id)}">
    <div class="r"><label>Name<input name="name" value="${esc(p.name)}"></label><label>Typ<select name="typ">${['Konstruktion','Eigenes','Kundenauftrag','Geschenk'].map(s=>`<option${s===p.typ?' selected':''}>${s}</option>`).join('')}</select></label><label>Kunde (für Rechnung)<input name="kunde" value="${esc(p.kunde||'')}"></label><label>Frist<input name="frist" type="date" value="${esc(p.frist||'')}"></label></div>
    ${p.typ==='Kundenauftrag'||p.kunde?`<div class="r"><label>Preistyp<select name="preistyp">${PTYP.map(s=>`<option${s===(p.preistyp||'Freunde')?' selected':''}>${s}</option>`).join('')}</select></label><label>Fixer Verkaufspreis CHF<input name="verkaufspreis" type="number" min="0" step="0.05" value="${esc(p.verkaufspreis??'')}" placeholder="leer = kalkuliert"></label></div>`:''}
-   ${pos.map((x,i)=>`<div class="r"><label>Teil<input name="t${i}" value="${esc(x.teil)}"></label><label>Material<input name="m${i}" value="${esc(x.material)}"></label><label>Farbe<input name="f${i}" value="${esc(x.farbe)}"></label><label>Marke<input name="h${i}" value="${esc(x.hersteller||'')}" placeholder="beliebig"></label><label>Gramm/Stk<input name="g${i}" type="number" min="0" step="0.1" value="${esc(x.gramm)}"></label><label>Anzahl<input name="a${i}" type="number" min="1" value="${esc(x.anzahl||1)}"></label><label>Gedruckt<input name="d${i}" type="number" min="0" value="${esc(+x.gedruckt||0)}"></label><label>Druckzeit min/Stk<input name="z${i}" type="number" min="0" value="${esc(x.minuten??'')}" placeholder="geschätzt"></label></div>`).join('')}
+   ${pos.map((x,i)=>`<div class="r"><label>Teil<input name="t${i}" value="${esc(x.teil)}"></label><label>Material<input name="m${i}" value="${esc(x.material)}"></label><label>Farbe<input name="f${i}" value="${esc(x.farbe)}"></label><label>Marke<input name="h${i}" value="${esc(x.hersteller||'')}" placeholder="beliebig"></label><label>Gramm/Stk<input name="g${i}" type="number" min="0" step="0.1" value="${esc(x.gramm)}"></label><label>Anzahl<input name="a${i}" type="number" min="1" value="${esc(x.anzahl||1)}"></label><label>Gedruckt<input name="d${i}" type="number" min="0" value="${esc(+x.gedruckt||0)}"></label><label>Druckzeit min/Stk<input name="z${i}" type="number" min="0" value="${esc(x.minuten??'')}" placeholder="geschätzt"></label><label>Filament<select name="q${i}">${Object.entries(FQ).map(([k,l])=>`<option value="${k}"${k===fq(x)?' selected':''}>${l}</option>`).join('')}</select></label></div>`).join('')}
    <label>Notiz<textarea name="notiz" rows="2">${esc(p.notiz||'')}</textarea></label>
    <div><button class="btn sm" type="submit">Speichern</button></div></form></details>
   <details><summary>Teile hinzufügen</summary><textarea data-pt="${esc(p.id)}" rows="3" placeholder="Teil; Material; Farbe; Gramm; Anzahl&#10;z. B. Halter; PETG; Schwarz; 45; 4"></textarea><button class="btn alt sm" data-padd="${esc(p.id)}">Übernehmen</button> <button class="btn alt sm" data-pdel="${esc(p.id)}">Löschen</button></details>
@@ -842,13 +935,14 @@ function renderCards(R,l,empty){
  const P=id=>S.proj.find(x=>x.id===id);
  R.querySelectorAll('[data-pst]').forEach(s=>s.onchange=()=>save('projects',s.dataset.pst,{status:s.value},'Status gespeichert'));
  R.querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>plusOne(b.dataset.pp,b.dataset.i));
+ R.querySelectorAll('[data-pfq]').forEach(sel=>sel.onchange=()=>{const p=P(sel.dataset.pfq);const pos=structuredClone(p.positionen);const x=pos[+sel.dataset.i];delete x.ab_lager;if(sel.value==='auto')delete x.filament;else x.filament=sel.value;save('projects',p.id,{positionen:pos},sel.value==='lager'?'Filament kommt vom Lager – nichts wird bestellt':sel.value==='neu'?'Neue Rolle wird bestellt':'Automatisch: bestellt nur, wenn das Lager nicht reicht')});
  R.querySelectorAll('[data-pm]').forEach(b=>b.onclick=async()=>{const p=P(b.dataset.pm);const pos=structuredClone(p.positionen);const x=pos[+b.dataset.i];x.gedruckt=Math.max(0,(+x.gedruckt||0)-1);if(x.druck_daten)x.druck_daten.pop();const a=(x.abbuchungen||[]).pop();
   await save('projects',p.id,{positionen:pos},'Rückgängig gemacht');if(a){const f=S.fil.find(y=>y.id===a.f);if(f)await save('filaments',f.id,{rest:a.rest==null?null:(+f.rest||0)+a.g,status:a.status||f.status},'Bestand zurückgebucht')}});
  R.querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>{const p=P(b.dataset.pd);const pos=structuredClone(p.positionen);pos.splice(+b.dataset.i,1);save('projects',p.id,{positionen:pos},'Teil entfernt')});
  R.querySelectorAll('[data-padd]').forEach(b=>b.onclick=()=>{const p=P(b.dataset.padd);const t=R.querySelector(`[data-pt="${CSS.escape(p.id)}"]`).value;const n=parseLines(t);if(!n.length)return toast('Format: Teil; Material; Farbe; Gramm; Anzahl');save('projects',p.id,{positionen:[...(p.positionen||[]),...n]},n.length+' Teile hinzugefügt')});
  R.querySelectorAll('[data-pef]').forEach(fm=>fm.onsubmit=e=>{e.preventDefault();const p=P(fm.dataset.pef);const v=n=>fm.elements[n]?.value?.trim()??'';
-  const pos=structuredClone(p.positionen||[]).map((x,i)=>({...x,teil:v('t'+i)||x.teil,material:v('m'+i),farbe:v('f'+i),hersteller:v('h'+i)||undefined,gramm:+v('g'+i)||0,anzahl:Math.max(1,+v('a'+i)||1),gedruckt:Math.max(0,+v('d'+i)||0),minuten:+v('z'+i)||undefined}));
-  pos.forEach(x=>{if(!x.hersteller)delete x.hersteller;if(!x.minuten)delete x.minuten});const ex=fm.elements.preistyp?{preistyp:v('preistyp'),verkaufspreis:v('verkaufspreis')===''?null:+v('verkaufspreis')}:{};save('projects',p.id,{name:v('name')||p.name,typ:v('typ'),kunde:v('kunde')||null,frist:v('frist')||null,notiz:v('notiz')||null,positionen:pos,...ex},'Projekt gespeichert')});
+  const pos=structuredClone(p.positionen||[]).map((x,i)=>({...x,teil:v('t'+i)||x.teil,material:v('m'+i),farbe:v('f'+i),hersteller:v('h'+i)||undefined,gramm:+v('g'+i)||0,anzahl:Math.max(1,+v('a'+i)||1),gedruckt:Math.max(0,+v('d'+i)||0),minuten:+v('z'+i)||undefined,filament:fm.elements['q'+i]?v('q'+i):fq(x)}));
+  pos.forEach(x=>{if(!x.hersteller)delete x.hersteller;if(!x.minuten)delete x.minuten;delete x.ab_lager;if(x.filament==='auto')delete x.filament});const ex=fm.elements.preistyp?{preistyp:v('preistyp'),verkaufspreis:v('verkaufspreis')===''?null:+v('verkaufspreis')}:{};save('projects',p.id,{name:v('name')||p.name,typ:v('typ'),kunde:v('kunde')||null,frist:v('frist')||null,notiz:v('notiz')||null,positionen:pos,...ex},'Projekt gespeichert')});
  R.querySelectorAll('[data-pdel]').forEach(b=>b.onclick=()=>{if(confirm('Wirklich löschen? (Lieber auf «fertig» setzen – dann wird verrechnet und archiviert.)'))save('projects',b.dataset.pdel,{geloescht:true},'Gelöscht')});
  R.querySelectorAll('[data-pmv]').forEach(b=>b.onclick=()=>{const p=P(b.dataset.pmv);
   if(b.dataset.to==='p'){if(confirm('«'+p.name+'» zu den Projekten verschieben? Es wird dann als eigenes Projekt geführt (ohne Kunde, keine Rechnung).'))save('projects',p.id,{typ:'Eigenes',kunde:null},'Zu Projekten verschoben')}
@@ -1092,6 +1186,87 @@ async function startOnline(){
  db.doc('printer/status').onSnapshot(s=>{S.printer=s.exists?s.data():null;mark('printer');onData()});
  drawFiles();
 }
+
+/* ---------- Druckerstation (Tab «Station») ---------- */
+const ST_IMG={"ist":"","opt":"","inn":"","tuer":"","arb":"","sch":""}; // Fotos nur in der App/Online-Hub (zu gross für die Web-App)
+const ST_PARTS=[{"id": "p_S1_Entgrater_Cutter_2x5x6", "name": "S1_Entgrater_Cutter_2x5x6", "h": 2.57, "g": 102, "est": true}, {"id": "p_S1_Feilen_3x5x6", "name": "S1_Feilen_3x5x6", "h": 3.67, "g": 153, "est": false}, {"id": "p_S1_Gasbrenner_4x4x9", "name": "S1_Gasbrenner_4x4x9", "h": 4.09, "g": 173, "est": false}, {"id": "p_S1_Hotends_Duesen_4x2x6", "name": "S1_Hotends_Duesen_4x2x6", "h": 2.19, "g": 87, "est": true}, {"id": "p_S1_Magnete_Kleinteile_3x4x4", "name": "S1_Magnete_Kleinteile_3x4x4", "h": 2.89, "g": 115, "est": true}, {"id": "p_S1_Messschieber_4x4x4", "name": "S1_Messschieber_4x4x4", "h": 3.41, "g": 136, "est": true}, {"id": "p_S1_Schaber_Spachtel_4x4x4", "name": "S1_Schaber_Spachtel_4x4x4", "h": 3.33, "g": 129, "est": false}, {"id": "p_S1_Zangen_2x5x6", "name": "S1_Zangen_2x5x6", "h": 2.44, "g": 97, "est": false}, {"id": "p_S2_Ersatzteile_3x3x5", "name": "S2_Ersatzteile_3x3x5", "h": 2.29, "g": 91, "est": true}, {"id": "p_S2_Klebeband_Klein_3x2x5", "name": "S2_Klebeband_Klein_3x2x5", "h": 1.61, "g": 64, "est": true}, {"id": "p_S2_PTFE_Filamentringe_3x3x6", "name": "S2_PTFE_Filamentringe_3x3x6", "h": 2.22, "g": 88, "est": true}, {"id": "p_S2_Tuecher_3x2x4", "name": "S2_Tuecher_3x2x4", "h": 1.55, "g": 58, "est": false}, {"id": "p_Schublade1_Werkzeug_Baseplate_11_4x5", "name": "Schublade1_Werkzeug_Baseplate_11_4x5", "h": 0.87, "g": 28, "est": false}, {"id": "p_Schublade1_Werkzeug_Baseplate_12_4x5", "name": "Schublade1_Werkzeug_Baseplate_12_4x5", "h": 0.9, "g": 28, "est": true}, {"id": "p_Schublade1_Werkzeug_Baseplate_21_4x5", "name": "Schublade1_Werkzeug_Baseplate_21_4x5", "h": 0.9, "g": 28, "est": true}, {"id": "p_Schublade1_Werkzeug_Baseplate_22_4x5", "name": "Schublade1_Werkzeug_Baseplate_22_4x5", "h": 0.9, "g": 28, "est": true}, {"id": "p_Schublade1_Werkzeug_Baseplate_31_3x5", "name": "Schublade1_Werkzeug_Baseplate_31_3x5", "h": 0.69, "g": 21, "est": false}, {"id": "p_Schublade1_Werkzeug_Baseplate_32_3x5", "name": "Schublade1_Werkzeug_Baseplate_32_3x5", "h": 0.67, "g": 21, "est": true}, {"id": "p_Schublade2_rechts_Baseplate_11_3x5", "name": "Schublade2_rechts_Baseplate_11_3x5", "h": 0.67, "g": 21, "est": true}, {"id": "p_Schublade2_rechts_Baseplate_12_3x5", "name": "Schublade2_rechts_Baseplate_12_3x5", "h": 0.67, "g": 21, "est": true}];
+const ST_PHASES=[
+ {id:'ph1',t:'Messen & Freigabe',d:'19.–20.12.',who:'Dominik',tasks:[
+  ['t11','Schublade 1 innen messen (B × T × H)'],['t12','Schublade 2 innen messen + Laptop-Grösse'],['t13','Türfach innen + Tür messen (B × H, Scharnierseite)'],['t14','Nachttisch + Karton-Höhe messen'],['t15','Masse im Chat an Claude geben'],['t16','Klären: Darf in die Wand gebohrt werden? (sonst Klebe-/Klemmlösung)'],['t17','Farben festlegen: Boxen Blau (f02) + Light Blue matt (f10), Grundplatten Anthrazit matt (f12)']]},
+ {id:'ph2',t:'Dateien anpassen',d:'20.12.',who:'Claude',tasks:[
+  ['t21','Grundplatten auf echte Schubladenmasse rechnen'],['t22','Türregal (2×) konstruieren'],['t23','Plattenhalter 3-fach konstruieren'],['t24','Lochwand-Halter (Messschieber, Schale, Haken) konstruieren'],['t25','Inventor-Modell + Renderings nachführen'],['t26','Druckprofil festlegen: 2 Wände / 10 % spart ca. ⅓ Zeit + PLA']]},
+ {id:'ph3',t:'Drucken',d:'21.–29.12.',who:'Drucker',tasks:[
+  ['t31','6 Grundplatten Schublade 1','~5 h'],['t32','Feilen, Zangen, Entgrater','~9 h'],['t33','Gasbrenner, Hotends/Düsen','~6 h'],['t34','Schaber, Magnete, Messschieber','~10 h'],['t35','Magnete optional: alle Löcher = 532 Stück, du hast 50 → weglassen oder nur Ecken'],['t36','Türregal 2× drucken'],['t37','Plattenhalter 3-fach drucken'],['t38','Lochwand-Halter (Messschieber, Schale, Haken) drucken']]},
+ {id:'ph4',t:'Einkaufen',d:'21.12.–4.1.',who:'Dominik',tasks:[
+  ['t41','Rauchmelder'],['t42','Flache Trockenboxen 4× + Hygrometer'],['t43','Lochwand, Wandbord + Konsolen, Rundstab Ø 28'],['t44','LED-Leisten (Bord + Türfach)'],['t45','Sperrholz-Aufsatz (oder fertiges Element) + Schneidmatte'],['t46','Sortimentsbox für Kleinteile'],['t47','Dübel + Schrauben (Lochwand, Bord, Plattenhalter, Rauchmelder)']]},
+ {id:'ph5',t:'Kommode einräumen',d:'27.–30.12.',who:'Dominik',tasks:[
+  ['t51','Schublade 1: Grundplatten + Boxen rein, Werkzeug einsortieren'],['t52','Drucken + einräumen: Streifen Schublade 2 (Laptop-Platz frei lassen)','~8 h'],['t53','Türfach: Kartons hochkant sortieren, Etiketten nach vorne'],['t54','Türregal montieren, Sprays + Vakuumbeutel rein'],['t55','Steckdosenleiste seitlich an die Kommode'],['t56','Trockenboxen befüllen: angebrochene Spulen + Silica + Hygrometer'],['t57','LED-Streifen im Türfach montieren']]},
+ {id:'ph6',t:'Wand & Arbeitsfläche',d:'5.–10.1.',who:'Dominik',tasks:[
+  ['t61','Kartons + Decke weg, Aufsatz auf den Nachttisch'],['t62','Lochwand montieren + bestücken'],['t63','Wandbord mit Spulenstange + LED montieren, leere Spulen aufhängen'],['t64','Plattenhalter neben dem AMS, Platten rein'],['t65','Rauchmelder über dem Drucker montieren'],['t66','Schneidmatte, Sortimentsbox, Wabenkorb + Sprühflasche auf die Fläche, Holzkiste in die Aufsatz-Schublade']]},
+ {id:'ph7',t:'Feinschliff',d:'ab 10.1.',who:'beide',tasks:[
+  ['t71','Etiketten für Boxen + Trockenboxen (QR aus dem Hub)'],['t72','Figuren aufs Bord, Spulenturm + offenen Karton entsorgen'],['t73','Fotos machen → Claude vergleicht mit dem Modell'],['t74','Werkstatt-Liste im Hub nachführen']]}];
+const ST_OPT=[
+ ['o1','Arbeitsfläche','Holzaufsatz statt Kartons','470 × 370 × 510 mm auf dem Nachttisch, gleiche Höhe wie heute. 2 Fächer für Trockenboxen, Schublade für die Holzkiste mit Messmitteln.'],
+ ['o2','Arbeitsfläche','Schneidmatte = Nacharbeitsplatz','Entgraten, Kleben, Zusammenbauen direkt neben dem Drucker.'],
+ ['o3','Wand','Lochwand für Werkzeug','Schaber, Seitenschneider, Feile, Entgrater, Messschieber und Ablageschale griffbereit.'],
+ ['o4','Wand','Wandbord mit Spulenstange + LED','Leere Bambu-Spulen für Refills auf der Stange statt im Spulenturm, Figuren oben, Licht auf die Fläche.'],
+ ['o5','Wand','Plattenhalter 3-fach','Neben dem AMS. Keine Platte mehr oben auf dem Drucker, AMS-Deckel frei.'],
+ ['o6','Arbeitsfläche','Sortimentsbox statt offenem Karton','Kleinteile sortiert und sichtbar.'],
+ ['o7','Sicherheit','Rauchmelder über dem Drucker','Der P2S läuft oft unbeaufsichtigt.'],
+ ['o8','Strom','Steckdosenleiste seitlich an der Kommode','Mit Schalter vorne, alles mit einem Griff aus, Kabel vom Boden weg.'],
+ ['o9','Kommode','Schublade 1: Gridfinity Werkzeug & Wartung','8 Boxen im 42-mm-Raster, stapelbar, Magnete 6×2.'],
+ ['o10','Kommode','Schublade 2: Laptop + Streifen','Links bleibt der Laptop-Platz, rechts 4 Boxen für PTFE, Klebeband, Ersatzteile, Tücher.'],
+ ['o11','Kommode','Türfach Filament','Kartons hochkant mit Etikett nach vorne, flache Trockenboxen mit Hygrometer, Türregal für Sprays, LED.']];
+const ST_BUY=[
+ ['b1','Rauchmelder','Galaxus',1],['b2','Flache Trockenbox ca. 230 × 230 × 85 mm','Galaxus',4],['b3','Hygrometer klein','3DJake',4],
+ ['b4','Lochwand ca. 450 × 500 mm + Haken','Andere',1],['b5','Wandbord 700 × 250 mm + Konsolen','Andere',1],['b6','Rundstab Ø 28 mm, 700 mm (Spulenstange)','Andere',1],
+ ['b7','LED-Leiste USB/Bewegungsmelder','Galaxus',2],['b8','Sperrholz-Aufsatz 470 × 370 × 510 mm','Andere',1],['b9','Schneidmatte ca. 450 × 300 mm','Galaxus',1],['b10','Sortimentsbox Kleinteile','Galaxus',1],['b11','Dübel + Schrauben-Set','Andere',1]];
+const ST_LBL=['offen','in Arbeit','erledigt'];
+let stSeg='plan';
+const stRec=id=>(S.st||[]).find(x=>x.id===id)||{};
+async function stSet(id,patch){const cur=stRec(id);const doc={...cur,...patch,id};if(MODE!=='db'){S.st=S.st||[];}await put('station',doc);if(MODE!=='db')station()}
+function stRing(p){const r=40,c=2*Math.PI*r;return `<svg viewBox="0 0 100 100" role="img" aria-label="${p}% erledigt"><circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--line)" stroke-width="9"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="${p>=100?'var(--ok)':'var(--baby)'}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c*p/100} ${c}" transform="rotate(-90 50 50)"/><text x="50" y="49" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="20" fill="var(--ink)">${p}%</text><text x="50" y="66" text-anchor="middle" font-family="Inter" font-size="9" fill="var(--mut)">erledigt</text></svg>`}
+function station(){
+ if(!$('v-station'))return;
+ const allT=ST_PHASES.flatMap(p=>p.tasks.map(t=>t[0]));const doneT=allT.filter(id=>stRec(id).done).length;
+ const pct=Math.round(100*doneT/allT.length);$('st_ring').innerHTML=stRing(pct);
+ const hTot=ST_PARTS.reduce((a,p)=>a+p.h,0),gTot=ST_PARTS.reduce((a,p)=>a+p.g,0);
+ const hDone=ST_PARTS.filter(p=>stRec(p.id).done).reduce((a,p)=>a+p.h,0);
+ const optDone=ST_OPT.filter(o=>stRec(o[0]).status===2).length;const buyDone=ST_BUY.filter(b=>stRec(b[0]).done).length;
+ $('st_kpis').innerHTML=[['Aufgaben',doneT+' / '+allT.length],['Optimierungen fertig',optDone+' / '+ST_OPT.length],['Druckzeit offen',Math.round(hTot-hDone)+' h'],['PLA gesamt',(gTot/1000).toFixed(1)+' kg'],['Einkauf erledigt',buyDone+' / '+ST_BUY.length]].map(k=>`<div class="kpi"><span>${k[0]}</span><b>${k[1]}</b></div>`).join('');
+ if(!$('st_img_ist').src){$('st_img_ist').src=ST_IMG.ist;$('st_img_opt').src=ST_IMG.opt}
+ // Plan
+ let nowSet=false;
+ $('st_plan').innerHTML='<div class="sttl">'+ST_PHASES.map((p,i)=>{const n=p.tasks.filter(t=>stRec(t[0]).done).length,done=n===p.tasks.length;let cls=done?'done':'';if(!done&&!nowSet){cls='now';nowSet=true}
+  return `<div class="stph ${cls}" data-n="${i+1}"><h3>${esc(p.t)} <span class="who">${esc(p.who)}</span><span class="d">${esc(p.d)} · ${n}/${p.tasks.length}</span></h3><div class="stbar"><i style="width:${100*n/p.tasks.length}%"></i></div>`+
+  p.tasks.map(t=>{const ok=!!stRec(t[0]).done;return `<label class="sttask ${ok?'ok':''}"><input type="checkbox" data-t="${t[0]}" ${ok?'checked':''}><span>${esc(t[1])}${t[2]?`<small>${esc(t[2])}</small>`:''}</span></label>`}).join('')+'</div>'}).join('')+'</div>';
+ // Optimierungen
+ $('st_opt').innerHTML='<div class="stgrid">'+ST_OPT.map((o,i)=>{const s=stRec(o[0]).status||0;return `<div class="stopt"><div class="t"><span class="n">${String(i+1).padStart(2,'0')}</span><span class="area">${esc(o[1])}</span></div><h4>${esc(o[2])}</h4><p>${esc(o[3])}</p><button class="ststat s${s}" data-o="${o[0]}" title="Status wechseln">${ST_LBL[s]}</button></div>`}).join('')+'</div>';
+ // Druckteile
+ const canOpen=!!(desk&&typeof slicers!=='undefined'&&slicers.length);
+ $('st_druck').innerHTML=`<p class="meta">Gesliced mit Bambu Studio, P2S 0.4 mm, 0.20 mm Standard, PLA Basic (3 Wände, 15 % Infill). Werte mit ~ sind hochgerechnet. Mit 2 Wänden und 10 % Infill sparst du ca. ein Drittel. PLA reicht: z. B. Blau (f02) + Light Blue matt (f10) für die Boxen, Anthrazit matt (f12) für die Grundplatten. Türregal, Plattenhalter und Lochwand-Halter kommen nach Phase 2 dazu. Dateien: 07_Drucker\\Arbeitsplatz\\Gridfinity</p>
+ <div class="scroll"><table class="stack sttab"><thead><tr><th>✓</th><th>Teil</th><th class="num">Zeit</th><th class="num">PLA</th>${canOpen?'<th></th>':''}</tr></thead><tbody>`+
+ ST_PARTS.map(p=>{const ok=!!stRec(p.id).done;const nm=p.name.replace(/^Schublade(\d)_[A-Za-z]+_Baseplate_\d+_(\d)x(\d)$/,'Grundplatte S$1 · $2×$3').replace(/^S(\d)_(.+)_(\d)x(\d)x(\d+)$/,(m,a,b,c,d,e)=>'S'+a+' · '+b.replace(/_/g,' ').replace('Duesen','Düsen').replace('Tuecher','Tücher')+' · '+c+'×'+d+'×'+e).replace(/_/g,' ');const hh=Math.floor(p.h),mm=Math.round((p.h-hh)*60);return `<tr><td><input type="checkbox" data-p="${p.id}" ${ok?'checked':''} aria-label="gedruckt"></td><td${ok?' style="color:var(--mut);text-decoration:line-through"':''}>${esc(nm)}</td><td class="num">${p.est?'~':''}${hh}h ${String(mm).padStart(2,'0')}</td><td class="num">${p.est?'~':''}${p.g} g</td>${canOpen?`<td><button class="btn alt sm" data-open="${esc(p.name)}">Bambu Studio</button></td>`:''}</tr>`}).join('')+
+ `</tbody></table></div><div class="stsum"><span>Σ ${hTot.toFixed(1)} h</span><span>Σ ${(gTot/1000).toFixed(2)} kg PLA</span><span>gedruckt: ${hDone.toFixed(1)} h</span></div>`;
+ // Einkauf
+ $('st_kauf').innerHTML=`<p class="meta">Abhaken, wenn besorgt. «→ Einkäufe» legt den Artikel als «Geplant» in deine Einkaufsliste. Achtung: Der Abend-Check legt Geplantes in den Warenkorb, das Bestellen machst du selbst.</p><div class="list">`+
+ ST_BUY.map(b=>{const ok=!!stRec(b[0]).done;const inP=(S.pur||[]).some(x=>x.id==='st-'+b[0]);return `<div class="row" style="grid-template-columns:24px minmax(0,1fr) auto"><input type="checkbox" data-b="${b[0]}" ${ok?'checked':''} aria-label="besorgt" style="accent-color:var(--baby);width:16px;height:16px"><div><h4${ok?' style="color:var(--mut);text-decoration:line-through"':''}>${esc(b[1])}</h4><div class="meta">${b[3]}× · ${esc(b[2])}</div></div>${inP?'<span class="meta">in Einkäufe</span>':`<button class="btn alt sm" data-buy="${b[0]}">→ Einkäufe</button>`}</div>`}).join('')+'</div>';
+ // Bilder
+ const G=[['inn','Kommode offen: Schubladen und Türfach'],['sch','Gridfinity-Einsätze von oben'],['tuer','Türfach mit Kartons, Trockenboxen, Türregal'],['arb','Arbeitsfläche, Lochwand, Wandbord, Plattenhalter'],['ist','Heute'],['opt','Optimiert']];
+ if(!$('st_bilder').dataset.done){$('st_bilder').innerHTML='<div class="stgal">'+G.map(g=>`<figure data-img="${g[0]}"><img src="${ST_IMG[g[0]]}" alt="${esc(g[1])}" loading="lazy"><figcaption>${esc(g[1])}</figcaption></figure>`).join('')+'</div>';$('st_bilder').dataset.done=1}
+}
+(function stInit(){
+ const r=$('st_cmp_r');if(!r)return;
+ const upd=()=>{const v=r.value;$('st_cmp_a').style.width=v+'%';$('st_cmp_h').style.left=v+'%';const w=$('st_cmp').clientWidth;$('st_img_ist').style.width=w+'px'};
+ r.oninput=upd;addEventListener('resize',upd);setTimeout(upd,50);
+ $('st_seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;stSeg=b.dataset.s;document.querySelectorAll('#st_seg button').forEach(x=>x.classList.toggle('on',x===b));['plan','opt','druck','kauf','bilder'].forEach(k=>$('st_'+k).hidden=k!==stSeg)};
+ $('v-station').addEventListener('change',e=>{const t=e.target;if(t.dataset.t)stSet(t.dataset.t,{done:t.checked});if(t.dataset.p)stSet(t.dataset.p,{done:t.checked});if(t.dataset.b)stSet(t.dataset.b,{done:t.checked})});
+ $('v-station').addEventListener('click',e=>{const o=e.target.closest('[data-o]');if(o){const s=((stRec(o.dataset.o).status||0)+1)%3;stSet(o.dataset.o,{status:s})}
+  const b=e.target.closest('[data-buy]');if(b){const x=ST_BUY.find(y=>y[0]===b.dataset.buy);add('purchases',{id:'st-'+x[0],artikel:x[1],shop:x[2]==='Andere'?'':x[2],menge:x[3],preis:null,status:'Geplant',datum:today(),quelle:'Station'},'In Einkäufe übernommen (Geplant)')}
+  const op=e.target.closest('[data-open]');if(op){const s=slicers.find(x=>x[0]==='Bambu Studio')||slicers[0];const f=join(base(),'07_Drucker','Arbeitsplatz','Gridfinity',op.dataset.open+'.stl');const c=desk.childProcess.spawn(s[1],[f]);c.on&&c.on('error',er=>toast(er.message))}
+  const fg=e.target.closest('figure[data-img]');if(fg){$('st_light_img').src=ST_IMG[fg.dataset.img];$('st_light').hidden=false}
+  if(e.target.id==='st_light_x'||e.target.id==='st_light')$('st_light').hidden=true});
+})();
 
 all();
 if(window.claude&&typeof window.claude.use==='function')startOnline();else if(location.protocol==='https:')startGraph();else startLocal();
