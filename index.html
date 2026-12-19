@@ -26,7 +26,7 @@ button{cursor:pointer}
 .string{width:96px;height:96px;flex:none}
 .string svg{width:100%;height:100%}
 .stkpis{grid-template-columns:repeat(5,minmax(0,1fr))}@media(max-width:760px){.stkpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.stcmp{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#111;aspect-ratio:16/10;margin-bottom:14px;user-select:none;touch-action:pan-y}
+.stnow{position:relative;margin:0 0 16px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#111}.stnow img{display:block;width:100%;height:auto}.stnow figcaption{position:absolute;left:0;right:0;bottom:0;padding:22px 12px 10px;background:linear-gradient(transparent,rgba(0,0,0,.78));display:flex;gap:10px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}.stnow.noimg figcaption{position:static;background:none;padding:10px 12px}.stnow_t{font-weight:600;font-size:15px;color:#fff}.stams{display:flex;gap:6px;flex-wrap:wrap}.stams span{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:999px;background:rgba(20,21,24,.82);border:1px solid var(--line);font-size:12px;color:#e8e8ea}.stams i{width:12px;height:12px;border-radius:50%;border:1px solid rgba(255,255,255,.35);display:inline-block}.stcmp_t{margin:4px 0 8px;font-size:15px}.stcmp{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#111;aspect-ratio:16/10;margin-bottom:14px;user-select:none;touch-action:pan-y}
 .stcmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .stcmp_a{position:absolute;inset:0;width:50%;overflow:hidden;border-right:2px solid var(--baby)}
 .stcmp_a img{width:auto;height:100%;max-width:none}
@@ -349,6 +349,11 @@ form.add textarea{grid-column:1/-1}
    <div class="kpis stkpis" id="st_kpis"></div>
   </div>
 
+  <figure class="stnow" id="st_now">
+   <img id="st_img_now" alt="Arbeitsplatz heute (Ist-Zustand)">
+   <figcaption><span class="stnow_t">Ist-Zustand</span><div class="stams" id="st_ams"></div></figcaption>
+  </figure>
+  <h3 class="stcmp_t">Vorher / Nachher <span class="meta">– Regler ziehen</span></h3>
   <div class="stcmp" id="st_cmp">
    <img id="st_img_opt" alt="Arbeitsplatz optimiert">
    <div class="stcmp_a" id="st_cmp_a"><img id="st_img_ist" alt="Arbeitsplatz heute"></div>
@@ -1236,6 +1241,8 @@ function station(){
  const optDone=ST_OPT.filter(o=>stRec(o[0]).status===2).length;const buyDone=ST_BUY.filter(b=>stRec(b[0]).done).length;
  $('st_kpis').innerHTML=[['Aufgaben',doneT+' / '+allT.length],['Optimierungen fertig',optDone+' / '+ST_OPT.length],['Druckzeit offen',Math.round(hTot-hDone)+' h'],['PLA gesamt',(gTot/1000).toFixed(1)+' kg'],['Einkauf erledigt',buyDone+' / '+ST_BUY.length]].map(k=>`<div class="kpi"><span>${k[0]}</span><b>${k[1]}</b></div>`).join('');
  if(!$('st_img_ist').src){$('st_img_ist').src=ST_IMG.ist;$('st_img_opt').src=ST_IMG.opt}
+ {const nowImg=ST_IMG.now||ST_IMG.ist;if(nowImg){if(!$('st_img_now').src)$('st_img_now').src=nowImg}else{$('st_img_now').hidden=true;$('st_now').classList.add('noimg')}
+  const pr=S.printer||{};$('st_ams').innerHTML=(pr.ams||[]).filter(a=>a.slot!=='Ext'||a.color).map(a=>`<span title="${esc(a.material||'')}"><i style="background:${a.empty?'transparent':esc(hex(a.color))}"></i>${esc(a.slot)} ${esc(a.empty?'leer':(a.color||'?'))}</span>`).join('')+(pr.updated?`<span style="opacity:.75">Stand ${esc(pr.updated)}</span>`:'')}
  // Plan
  let nowSet=false;
  $('st_plan').innerHTML='<div class="sttl">'+ST_PHASES.map((p,i)=>{const n=p.tasks.filter(t=>stRec(t[0]).done).length,done=n===p.tasks.length;let cls=done?'done':'';if(!done&&!nowSet){cls='now';nowSet=true}
