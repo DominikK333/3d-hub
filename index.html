@@ -221,6 +221,7 @@ pre.ans{font:12px/1.5 var(--mono)}
 .toast.on{opacity:1}
 .edit{display:grid;gap:8px;margin-top:8px}.edit .r{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px}.edit input,.edit select,.edit textarea{width:100%;min-width:0}.edit label{font-size:12px;color:var(--mut)}
 .drop{border:1.5px dashed var(--baby);border-radius:8px;padding:14px 16px;margin:0 0 18px;background:var(--panel);cursor:pointer;transition:background .15s}.drop.over{background:var(--panel2)}.drop b{color:var(--baby)}.droprow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.droprow input[type=text],.droprow input:not([type]){flex:1 1 180px;min-width:0}.droprow label{display:flex;gap:6px;align-items:center}
+.autorow{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}.autorow:first-of-type{margin-top:6px}.autorow>div{min-width:0}.autorow .btn{flex:none}
 .note{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--baby);padding:10px 14px;border-radius:6px;margin-bottom:14px;font-size:13.5px}
 @media(max-width:600px){.slots{gap:4px}.slot{font-size:10px;padding:6px 2px;overflow-wrap:anywhere}nav{position:fixed;top:auto;bottom:0;left:0;right:0;border-bottom:0;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}nav a{padding:12px 12px 10px;border-bottom:0;border-top:2px solid transparent}nav a.on{border-top-color:var(--baby)}main{padding-bottom:90px}.toast{bottom:70px}}
 .pcard{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px}
@@ -265,8 +266,11 @@ form.add textarea{grid-column:1/-1}
    <div class="droprow" onclick="event.stopPropagation()"><input id="dr_proj" list="dr_projl" placeholder="Projekt (optional, sonst erkennt Claude es)" aria-label="Projekt"><datalist id="dr_projl"></datalist><label class="meta"><input type="checkbox" id="dr_ged"> schon gedruckt (3MF abbuchen)</label><button class="btn alt" type="button" id="dr_pick">Dateien wählen</button><button class="btn" type="button" id="dr_check" title="Alles, was im Ordner 00_EINGANG liegt, von Claude zuordnen lassen">Eingang prüfen</button><input type="file" id="dr_file" multiple hidden></div>
    <div id="dr_out" class="meta" aria-live="polite"></div>
   </div>
-  <div class="note" id="autobox"><b>Automatik</b> · <span id="autostat">läuft täglich 20:30 auf dem Laptop (Archiv, Eingang, Rechnungen)</span>
-   <div class="droprow"><button class="btn alt sm" id="b-auto-setup" hidden>Automatik einrichten</button><button class="btn sm" id="b-auto-run" hidden>Jetzt ausführen</button></div>
+  <div class="note" id="autobox"><b>Automatiken</b> <span class="meta">· jede auch von Hand auslösbar</span>
+   <div class="autorow"><div><b>Cloud-Check</b> <span class="meta">täglich 19:17 · ohne Laptop: Abgleich, Zahlungen, Eingang (PDF/Excel/Bilder), Rechnungsaufträge, Archiv, Bestell-Mails, Push</span><div class="meta" id="as_cloud"></div></div><button class="btn sm" data-fire="cloud">Jetzt starten</button></div>
+   <div class="autorow"><div><b>Windows-Automatik</b> <span class="meta">täglich 19:30 + 20:30 · Laptop: Rechnungen im Excel-Rechnungstool, Journal, Verschieben/Archiv</span><div class="meta" id="autostat"></div></div><span class="droprow" style="margin:0"><button class="btn alt sm" id="b-auto-setup" hidden>Einrichten</button><button class="btn sm" id="b-auto-run" hidden>Jetzt starten</button></span></div>
+   <div class="autorow"><div><b>Laptop-Check</b> <span class="meta">täglich 19:47 · Warenkorb füllen, 3MF/STL/CAD aus dem Eingang, Drucke buchen, Ausfall-Ersatz für den Cloud-Check</span><div class="meta" id="as_laptop"></div></div><button class="btn sm" data-fire="laptop">Jetzt starten</button></div>
+   <div class="meta" id="as_hint"></div>
    <pre class="ans" id="autoout" hidden></pre></div>
   <div class="two">
    <div>
@@ -1165,10 +1169,36 @@ async function autoDesk(){
  $('b-auto-run').onclick=async()=>{const o=$('autoout');o.hidden=false;o.textContent='Läuft … (Archiv, Eingang, Rechnungen – kann 1–2 Minuten dauern)';$('b-auto-run').disabled=true;
   try{await desk.childProcess.exec('powershell -NoProfile -ExecutionPolicy Bypass -File "'+join(sys,'hub_automatik.ps1')+'"',{cwd:base(),timeout:1800000})}catch(e){o.textContent='Fehler: '+e.message}
   const l=await autoLogTail(40);const k=l.map(x=>x.includes('--- Start')).lastIndexOf(true);o.textContent=(k>=0?l.slice(k):l).join('\n')||o.textContent;$('b-auto-run').disabled=false;toast('Automatik ausgeführt');await show();rescan()};
- if(!(await next())&&await desk.fs.exists(join(sys,'hub_automatik_einrichten.ps1')).catch(()=>false)){if(await setup(true))toast('Automatik eingerichtet – läuft jetzt täglich 20:30')}
+ if(!(await next())&&await desk.fs.exists(join(sys,'hub_automatik_einrichten.ps1')).catch(()=>false)){if(await setup(true))toast('Automatik eingerichtet – läuft jetzt täglich 19:30 und 20:30')}
  await show();
 }
-async function autoGraph(){try{const r=await gfetch(GRAPH_PATH.replace(/hub-daten\.json$/,'System/automatik_log.txt')+':/content');if(!r.ok)return;const l=(await r.text()).trim().split(/\r?\n/);const last=l[l.length-1]||'';$('autostat').textContent='läuft täglich 20:30 auf dem Laptop'+(last?` · zuletzt: ${last.slice(0,16).replace('T',' ')}`:'')+' · sofort: Windows-App oder Automatik_jetzt_ausfuehren.bat im Ordner'}catch(e){}}
+const TRIG={cloud:'trig_01C9du8KuX8Ks332W7Gt4UmB',laptop:'trig_015nkrNKFB6SHrQxbYWb3p8J'},CCR='Claude Code Remote';
+const TRIG_Q={cloud:'Starte bitte jetzt die geplante Aufgabe «3D-Druck Hub – Cloud-Check».',laptop:'Starte bitte jetzt die geplante Aufgabe «3D-Druck Hub – täglicher Check» (Laptop-Check).'};
+let mcpN=null;
+const fmtT=t=>{try{return new Date(t).toLocaleString('de-CH',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}catch(e){return''}};
+const RUNST={ROUTINE_RUN_STATUS_SUCCEEDED:'fertig',ROUTINE_RUN_STATUS_PENDING:'läuft',ROUTINE_RUN_STATUS_RUNNING:'läuft',ROUTINE_RUN_STATUS_FAILED:'fehlgeschlagen'};
+async function autoClaudeStatus(){
+ if(!mcpN)return;
+ try{const r=await mcpN.callTool(CCR,'list_triggers',{limit:50});let p=r.payload;if(typeof p==='string')p=JSON.parse(p);const list=(p&&p.data)||[];
+  for(const k in TRIG){const t=list.find(x=>x.id===TRIG[k]);const el=$('as_'+k);if(!t){el.textContent='Aufgabe nicht gefunden';continue}
+   const lr=t.last_run;el.textContent=(t.enabled?'aktiv':'pausiert')+(t.next_run_at?' · nächster Lauf '+fmtT(t.next_run_at):'')+(lr?' · zuletzt '+fmtT(lr.fired_at)+' ('+(RUNST[lr.status]||String(lr.status||'').replace('ROUTINE_RUN_STATUS_','').toLowerCase())+')':'')}
+ }catch(e){}
+}
+async function autoFire(k,b){
+ if(!mcpN){location.href='https://claude.ai/new?q='+encodeURIComponent(TRIG_Q[k]);return}
+ b.disabled=true;const old=b.textContent;b.textContent='Wird gestartet …';
+ try{await mcpN.callTool(CCR,'fire_trigger',{trigger_id:TRIG[k]});toast((k==='cloud'?'Cloud-Check':'Laptop-Check')+' gestartet – Ergebnis kommt als Push aufs Handy');setTimeout(autoClaudeStatus,4000)}
+ catch(e){toast('Start fehlgeschlagen: '+(e&&(e.message||e.code)||e))}
+ b.textContent=old;b.disabled=false;
+}
+async function autoClaudeInit(){
+ document.querySelectorAll('[data-fire]').forEach(b=>b.onclick=()=>autoFire(b.dataset.fire,b));
+ try{mcpN=(typeof claude!=='undefined'&&claude.use)?await claude.use('mcp'):null}catch(e){mcpN=null}
+ if(mcpN){try{const t=await mcpN.listTools(CCR);const names=(t&&(t.tools||t)||[]).map(x=>x.name||x);if(names.length&&!names.includes('fire_trigger'))mcpN=null}catch(e){}}
+ $('as_hint').textContent=mcpN?'':'Hier öffnet «Jetzt starten» einen Claude-Chat mit dem Startbefehl (direktes Starten geht im Online-Hub / in der Windows-App).';
+ if(mcpN){autoClaudeStatus();setInterval(autoClaudeStatus,300000)}
+}
+async function autoGraph(){try{const r=await gfetch(GRAPH_PATH.replace(/hub-daten\.json$/,'System/automatik_log.txt')+':/content');if(!r.ok)return;const l=(await r.text()).trim().split(/\r?\n/);const last=l[l.length-1]||'';$('autostat').textContent=(last?`zuletzt: ${last.slice(0,16).replace('T',' ')}`:'')+' · sofort starten: Windows-App oder 00_HUB\\Automatik starten\\Windows-Automatik jetzt.bat'}catch(e){}}
 
 async function afterAccess(){
  $('modepill').textContent='Windows-App · Ordner wird gelesen …';
@@ -1302,6 +1332,7 @@ function station(){
 
 all();
 if(window.claude&&typeof window.claude.use==='function')startOnline();else if(location.protocol==='https:')startGraph();else startLocal();
+autoClaudeInit();
 }
 </script>
 </body>
