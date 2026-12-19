@@ -628,6 +628,9 @@ $('stadd').onsubmit=async e=>{e.preventDefault();const t=$('sa_typ').value,tit=$
  if(t==='task'){doc.phase=+$('sa_ph').value||0;doc.text=txt}else if(t==='opt'){doc.bereich=txt||'Eigene';doc.text=''}else{doc.shop=txt||'Andere';doc.menge=+$('sa_qty').value||1}
  await add('station',doc,'Zur Station hinzugefügt');e.target.reset();$('sa_qty').value=1;$('sa_typ').onchange();try{station()}catch(_){}afterAdd()};
 $('sa_typ').onchange=()=>{const t=$('sa_typ').value;$('sa_ph').hidden=t!=='task';$('sa_qty').hidden=t!=='buy';$('sa_txt').placeholder=t==='task'?'Beschreibung (optional)':t==='opt'?'Bereich, z. B. Wand':'Shop, z. B. Galaxus'};$('sa_typ').onchange();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fdel],[data-edel],[data-wdel],[data-sdel]');if(!b)return;e.preventDefault();e.stopPropagation();
+ const [c,id,what]=b.dataset.fdel?['filaments',b.dataset.fdel,'diese Spule']:b.dataset.edel?['equipment',b.dataset.edel,'diesen Ausstattungs-Eintrag']:b.dataset.wdel?['maintenance',b.dataset.wdel,'diese Wartung']:['station',b.dataset.sdel,'diesen Stations-Eintrag'];
+ if(!confirm('Wirklich '+what+' löschen? (Wird auch aus den Excel-Listen entfernt.)'))return;save(c,id,{geloescht:true},'Gelöscht');afterAdd()},true);
 let xwt=null;function afterAdd(){addLists();if(typeof desk!=='undefined'&&desk?.fs&&typeof excelSync==='function'){clearTimeout(xwt);xwt=setTimeout(()=>excelSync(true),8000)}}
 /* ---------- Ansichten ---------- */
 function route(){const h=(location.hash||'#start').slice(1);const ok=['start','dashboard','uebersicht','projekte','filament','dateien','ausstattung','einkaeufe','auftraege','finanzen','assistent','station'];let v=ok.includes(h)?h:(h?'dashboard':'start');if(/^f\//.test(h)){v='filament';setTimeout(()=>focusSpool(h.slice(2)),300)}
@@ -644,13 +647,13 @@ function head(){
  const al=$('alert');const msgs=p.hints||[];al.classList.toggle('okay',!msgs.length);
  al.innerHTML='<b>'+(msgs.length?'Drucker-Hinweise':'Drucker: alles ok')+'</b>'+msgs.map(m=>'<span>• '+esc(m)+'</span>').join('')+(p.nozzle?'<span style="opacity:.9">Düse: '+esc(p.nozzle)+'</span>':'');
  $('sync').textContent='Bambi · Bambu Lab P2S + AMS 2 Pro'+(p.updated?' · Druckerstand '+p.updated:'');
- const avail=S.fil.filter(f=>f.status!=='Leer');const kg=avail.reduce((a,f)=>a+(+f.rest||0),0)/1000;
- const low=S.fil.filter(isLow).length,need=live(S.pur).filter(p=>p.auto&&(p.status==='Geplant'||p.status==='Im Warenkorb')).reduce((a,p)=>a+(+p.menge||0),0),wd=live(S.wart).filter(m=>mdue(m)<=0).length,io=live(S.inv).filter(i=>invSt(i)!=='bezahlt');
+ const avail=live(S.fil).filter(f=>f.status!=='Leer');const kg=avail.reduce((a,f)=>a+(+f.rest||0),0)/1000;
+ const low=live(S.fil).filter(isLow).length,need=live(S.pur).filter(p=>p.auto&&(p.status==='Geplant'||p.status==='Im Warenkorb')).reduce((a,p)=>a+(+p.menge||0),0),wd=live(S.wart).filter(m=>mdue(m)<=0).length,io=live(S.inv).filter(i=>invSt(i)!=='bezahlt');
  $('kpis').innerHTML=[['Spulen',avail.length],['Filament (kg)',kg.toFixed(1)],['Fast leer',low,low>0],['Zu bestellen (Spulen)',need,need>0],['Wartung fällig',wd,wd>0],['Rechnungen offen',io.length,io.some(i=>invSt(i)==='überfällig')]].map(([l,v,h])=>`<div class="kpi${h?' hot':''}"><span>${l}</span><b>${esc(v)}</b></div>`).join('');
 }
 function shopList(){
- const a=S.fil.filter(isLow).filter(f=>f.status!=='Leer').map(f=>({t:`${f.material} ${f.farbe}`,why:`${f.hersteller||''} · ${f.rest??'?'} g übrig`,lvl:'low'}));
- const b=S.eq.filter(e=>e.vorhanden==='Nein'||(e.vorhanden==='Prüfen'&&e.prio==='Hoch')).map(e=>({t:e.artikel,why:(e.vorhanden==='Nein'?'fehlt':'prüfen')+(e.prio?' · Priorität '+e.prio:''),lvl:e.prio==='Hoch'?'hi':'mid'}));
+ const a=live(S.fil).filter(isLow).filter(f=>f.status!=='Leer').map(f=>({t:`${f.material} ${f.farbe}`,why:`${f.hersteller||''} · ${f.rest??'?'} g übrig`,lvl:'low'}));
+ const b=live(S.eq).filter(e=>e.vorhanden==='Nein'||(e.vorhanden==='Prüfen'&&e.prio==='Hoch')).map(e=>({t:e.artikel,why:(e.vorhanden==='Nein'?'fehlt':'prüfen')+(e.prio?' · Priorität '+e.prio:''),lvl:e.prio==='Hoch'?'hi':'mid'}));
  const c=live(S.pur).filter(p=>p.auto&&(p.status==='Geplant'||p.status==='Im Warenkorb')).map(p=>({t:p.menge+' × '+p.artikel,why:(p.status==='Im Warenkorb'?'Im Warenkorb bei '+p.shop+' – nur noch bestellen':'kommt in den Warenkorb')+' · '+(p.projekte||[]).join(', '),lvl:'need'}));
  return [...c,...b,...a];
 }
@@ -668,10 +671,10 @@ $('reqbtns').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const r=REQ[
 
 function filament(){
  const q=$('fq').value.toLowerCase(),s=$('fs').value;
- const l=S.fil.filter(f=>(!s||f.status===s)&&(!q||[f.material,f.farbe,f.hersteller,f.lagerort].join(' ').toLowerCase().includes(q))).sort((a,b)=>(a.material||'').localeCompare(b.material||'')||(a.farbe||'').localeCompare(b.farbe||''));
+ const l=live(S.fil).filter(f=>(!s||f.status===s)&&(!q||[f.material,f.farbe,f.hersteller,f.lagerort].join(' ').toLowerCase().includes(q))).sort((a,b)=>(a.material||'').localeCompare(b.material||'')||(a.farbe||'').localeCompare(b.farbe||''));
  $('flist').innerHTML=l.length?l.map(f=>{const pct=f.rest!=null&&f.netto?Math.max(0,Math.min(100,Math.round(f.rest/f.netto*100))):null;const low=isLow(f);
   return `<div class="row" id="sp-${esc(f.id)}"><div class="chip" style="background:${esc(hex(f.farbe))}"></div><div><h4>${esc(f.material)} · ${esc(f.farbe)} <span class="meta">${esc(f.id)}</span></h4><div class="meta">${esc(f.hersteller||'')}${f.lagerort?' · '+esc(f.lagerort):''} · <span class="tag${low?' low':''}">${esc(f.status||'')}</span> ${pct==null?'Rest unbekannt':esc(f.rest)+' g ('+pct+' %)'} · <button class="tag" data-nb="${esc(f.id)}" title="Nachbestellen umschalten" style="cursor:pointer">${f.nachbestellen===false?'nie nachbestellen':f.nachbestellen===true?'immer nachbestellen':'nachbestellen bei Verbrauch'}</button></div>${pct==null?'':`<div class="meter"><i class="${low?'low':''}" style="width:${pct}%"></i></div>`}${f.notiz?`<div class="meta">${esc(f.notiz)}</div>`:''}</div>
-  <div class="acts"><input type="number" min="0" placeholder="g" aria-label="Gramm" id="g-${esc(f.id)}"><button class="btn alt" data-use="${esc(f.id)}">Verbrauch</button><button class="btn alt" data-set="${esc(f.id)}">Rest =</button></div></div>`}).join(''):'<div class="empty">Keine Spulen gefunden.</div>';
+  <div class="acts"><input type="number" min="0" placeholder="g" aria-label="Gramm" id="g-${esc(f.id)}"><button class="btn alt" data-use="${esc(f.id)}">Verbrauch</button><button class="btn alt" data-set="${esc(f.id)}">Rest =</button><button class="btn alt sm" data-fdel="${esc(f.id)}" title="Spule löschen" aria-label="Spule löschen">✕</button></div></div>`}).join(''):'<div class="empty">Keine Spulen gefunden.</div>';
  $('flist').querySelectorAll('[data-nb]').forEach(b=>b.onclick=()=>{const f=S.fil.find(x=>x.id===b.dataset.nb);const v=f.nachbestellen===undefined||f.nachbestellen===null?true:f.nachbestellen===true?false:null;save('filaments',f.id,{nachbestellen:v},v===true?'Wird immer nachbestellt':v===false?'Wird nie nachbestellt':'Nachbestellen, sobald benutzt und fast leer')});
  $('flist').querySelectorAll('[data-use],[data-set]').forEach(b=>b.onclick=()=>{const id=b.dataset.use||b.dataset.set;const f=S.fil.find(x=>x.id===id);const raw=$('g-'+id).value;if(raw==='')return toast('Gramm eingeben');const g=+raw;
   const rest=b.dataset.use?Math.max(0,(f.rest??f.netto??1000)-g):g;
@@ -682,8 +685,8 @@ $('fq').oninput=filament;$('fs').onchange=filament;
 
 function equipment(){
  const f=$('eq').value;const groups={};const pr={Hoch:'hi',Mittel:'mid'};
- S.eq.filter(e=>!f||e.vorhanden===f).forEach(e=>(groups[e.kategorie||'Sonstiges']??=[]).push(e));
- $('elist').innerHTML=Object.entries(groups).map(([g,l])=>`<div class="grp">${esc(g)}</div><div class="list">`+l.map(e=>`<div class="row"><div class="chip" style="background:${e.vorhanden==='Ja'?'var(--ok)':e.vorhanden==='Nein'?'var(--hot)':'var(--warn)'}"></div><div><h4>${esc(e.artikel)} ${e.prio?`<span class="tag ${pr[e.prio]||''}">${esc(e.prio)}</span>`:''}</h4><div class="meta">${esc(e.wofuer||'')}${e.notiz?' · '+esc(e.notiz):''}</div></div><div class="acts"><div class="seg" role="group" aria-label="Vorhanden">${['Ja','Prüfen','Nein'].map(v=>`<button data-e="${esc(e.id)}" data-v="${v}" class="${e.vorhanden===v?'on':''}">${v}</button>`).join('')}</div></div></div>`).join('')+'</div>').join('')||'<div class="empty">Keine Einträge.</div>';
+ live(S.eq).filter(e=>!f||e.vorhanden===f).forEach(e=>(groups[e.kategorie||'Sonstiges']??=[]).push(e));
+ $('elist').innerHTML=Object.entries(groups).map(([g,l])=>`<div class="grp">${esc(g)}</div><div class="list">`+l.map(e=>`<div class="row"><div class="chip" style="background:${e.vorhanden==='Ja'?'var(--ok)':e.vorhanden==='Nein'?'var(--hot)':'var(--warn)'}"></div><div><h4>${esc(e.artikel)} ${e.prio?`<span class="tag ${pr[e.prio]||''}">${esc(e.prio)}</span>`:''}</h4><div class="meta">${esc(e.wofuer||'')}${e.notiz?' · '+esc(e.notiz):''}</div></div><div class="acts"><div class="seg" role="group" aria-label="Vorhanden">${['Ja','Prüfen','Nein'].map(v=>`<button data-e="${esc(e.id)}" data-v="${v}" class="${e.vorhanden===v?'on':''}">${v}</button>`).join('')}</div><button class="btn alt sm" data-edel="${esc(e.id)}" title="Löschen" aria-label="Löschen">✕</button></div></div>`).join('')+'</div>').join('')||'<div class="empty">Keine Einträge.</div>';
  $('elist').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>save('equipment',b.dataset.e,{vorhanden:b.dataset.v},'Gespeichert'));
 }
 $('eq').onchange=equipment;
@@ -787,7 +790,7 @@ const nm=m=>String(m||'').toUpperCase().replace(/\bBASIC\b/g,'').replace(/[\s\-_
 const anyCol=c=>!c||/^(egal|beliebig|any|-|\*)$/i.test(String(c).trim());
 const matSpool=(f,mat)=>{const a=nm(f.material),b=nm(mat);return b.endsWith('*')?a.startsWith(b.slice(0,-1)):a===b};
 const colSpool=(f,col)=>{if(anyCol(col))return true;const a=String(f.farbe||'').toLowerCase(),b=String(col).toLowerCase();return a.includes(b)||b.includes(a)&&a.length>2};
-const spoolsFor=(mat,col)=>S.fil.filter(f=>f.status!=='Leer'&&matSpool(f,mat)&&colSpool(f,col));
+const spoolsFor=(mat,col)=>live(S.fil).filter(f=>f.status!=='Leer'&&matSpool(f,mat)&&colSpool(f,col));
 const restOf=f=>f.rest!=null?+f.rest:(f.status==='Neu / verschlossen'?(+f.netto||1000):0);
 function bestSpool(mat,col,g){const l=spoolsFor(mat,col).sort((a,b)=>(a.status==='Neu / verschlossen')-(b.status==='Neu / verschlossen')||restOf(a)-restOf(b));return l.find(f=>restOf(f)>=g)||l[l.length-1]||null}
 async function deduct(f,g,why){if(f.rest==null&&f.status!=='Neu / verschlossen'){await save('filaments',f.id,{genutzt:today()},'Restmenge dieser Spule unbekannt – nicht abgebucht. Rest bitte eintragen.');return}const rest=Math.max(0,Math.round(restOf(f)-g));const status=rest<=0?'Leer':rest<=150?'Fast leer':(f.status==='Neu / verschlossen'?'Angebrochen':f.status);await save('filaments',f.id,{rest,status,genutzt:today(),notiz_verbrauch:(why||'')+' '+today()},`${Math.round(g)} g von ${f.material} ${f.farbe} abgebucht`)}
@@ -805,7 +808,7 @@ function demand(){
  const need={};
  for(const p of live(S.proj))if(p.status==='geplant'||p.status==='aktiv')for(const x of p.positionen||[]){const q=fq(x);if(q==='lager')continue;const rem=(+x.gramm||0)*Math.max(0,(+x.anzahl||1)-(+x.gedruckt||0));if(rem<=0)continue;const hs=String(x.hersteller||'').trim();const k=keyOf(x.material,x.farbe)+(hs?'|'+hs.toLowerCase():'')+(q==='neu'?'|neu':'');(need[k]??={key:k,material:x.material,farbe:anyCol(x.farbe)?'beliebig':x.farbe,g:0,projekte:new Set(),...(q==='neu'?{neu:true}:{}),...(hs?{hersteller:hs,strict:{brand:hs.split(/\s+/)[0].toLowerCase(),plus:/\+/.test(x.material||'')}}:{})});need[k].g+=rem;need[k].projekte.add(p.name)}
  // Nachbestellung: Spule wurde benutzt (oder «immer nachbestellen») und Material+Farbe ist fast aufgebraucht
- const grp={};for(const f of S.fil){if(f.nachbestellen===false)continue;const col=baseCol(f.farbe);const k=keyOf(f.material,col);(grp[k]??={key:k,material:f.material,farbe:col,list:[]}).list.push(f)}
+ const grp={};for(const f of live(S.fil)){if(f.nachbestellen===false)continue;const col=baseCol(f.farbe);const k=keyOf(f.material,col);(grp[k]??={key:k,material:f.material,farbe:col,list:[]}).list.push(f)}
  for(const g of Object.values(grp)){const used=g.list.some(f=>f.genutzt||f.nachbestellen===true);if(!used)continue;const rest=g.list.filter(f=>f.status!=='Leer').reduce((a,f)=>a+restOf(f),0);if(rest>=250)continue;
   const src=g.list.find(f=>f.genutzt)||g.list[0];(need[g.key]??={key:g.key,material:g.material,farbe:g.farbe,g:0,projekte:new Set()});Object.assign(need[g.key],{nach:true,hersteller:src.hersteller||''});need[g.key].projekte.add('Nachbestellung')}
  return Object.values(need).map(n=>{
@@ -918,7 +921,7 @@ function dashboard(){
   +((pr.hints||[]).length?pr.hints.map(h=>`<div class="meta" style="color:var(--hot)">⚠ ${esc(h)}</div>`).join(''):'')
   +wl.map(({m,d})=>`<div class="ditem"><span class="dot" style="background:${d<0?'var(--hot)':d<=7?'var(--warn)':'var(--ok)'}"></span><div><h4>${esc(m.aufgabe)}</h4><div class="meta">${m.letzte?(d<0?'seit '+(-d)+' Tagen fällig':d===0?'heute fällig':'in '+d+' Tagen'):'noch nie erledigt'}</div></div><span></span></div>`).join('');
  // Material
- const low=S.fil.filter(f=>isLow(f)&&f.status!=='Leer');const cart=live(S.pur).filter(p=>p.status==='Im Warenkorb'),way=live(S.pur).filter(p=>p.status==='Bestellt'||p.status==='Unterwegs'),plan=live(S.pur).filter(p=>p.status==='Geplant');
+ const low=live(S.fil).filter(f=>isLow(f)&&f.status!=='Leer');const cart=live(S.pur).filter(p=>p.status==='Im Warenkorb'),way=live(S.pur).filter(p=>p.status==='Bestellt'||p.status==='Unterwegs'),plan=live(S.pur).filter(p=>p.status==='Geplant');
  const mrow=(c,t,m)=>`<div class="ditem"><span class="dot" style="background:${c}"></span><div><h4>${t}</h4><div class="meta">${m}</div></div><span></span></div>`;
  $('d_mat').innerHTML=(low.length?mrow('var(--hot)',`${low.length} Spule${low.length>1?'n':''} fast leer`,esc(low.slice(0,3).map(f=>f.material+' '+f.farbe).join(', '))+(low.length>3?' …':'')):'')
   +(cart.length?mrow('var(--baby)',`${cart.length} im Warenkorb`,esc(cart.map(p=>p.artikel+(p.shop?' ('+p.shop+')':'')).join(', '))+' – nur noch bestellen'):'')
@@ -985,7 +988,7 @@ function finanzen(){
  const out=allOut.filter(p=>inY(p.datum));
  const paid=live(S.inv).filter(i=>i.bezahlt_am&&inY(i.bezahlt_am)),open=live(S.inv).filter(i=>!i.bezahlt_am);
  const A=sum(out,'preis'),E=sum(paid,'betrag'),O=sum(open,'betrag'),G=E-A;
- let unk=0,stockKg=0;const stock={};S.fil.forEach(f=>{if(f.status==='Leer')return;const g=f.rest!=null?+f.rest:(f.status==='Neu / verschlossen'?(+f.netto||1000):null);if(g==null){unk++;return}stockKg+=g/1000;const k='Filament '+(f.material||'?');stock[k]=(stock[k]||0)+g/1000*kgPreis(f.material,f.farbe,f.hersteller)});
+ let unk=0,stockKg=0;const stock={};live(S.fil).forEach(f=>{if(f.status==='Leer')return;const g=f.rest!=null?+f.rest:(f.status==='Neu / verschlossen'?(+f.netto||1000):null);if(g==null){unk++;return}stockKg+=g/1000;const k='Filament '+(f.material||'?');stock[k]=(stock[k]||0)+g/1000*kgPreis(f.material,f.farbe,f.hersteller)});
  ['Drucker & Geräte','Zubehör & Werkzeug','Ersatzteile'].forEach(k=>{const v=sum(allOut.filter(p=>purKat(p)===k),'preis');if(v)stock[k]=v});
  const WERT=Object.values(stock).reduce((a,b)=>a+b,0);
  const ev=printEvents(),evY=ev.filter(e=>inY(e.d));const kg=evY.reduce((a,e)=>a+e.g,0)/1000,hrs=evY.reduce((a,e)=>a+e.h,0),est=evY.some(e=>e.est);
@@ -1008,7 +1011,7 @@ function finanzen(){
  hbars($('fcat'),FKAT.map(k=>[k,kat[k]||0]),r=>`var(--s${FKAT.indexOf(r[0])+1})`,'Noch keine Ausgaben mit Preis.');
  const PK=['Kundenaufträge','LayerForge','Eigene Projekte','Konstruktionen','Geschenke'];const pk={};evY.forEach(e=>{pk[e.kat]=pk[e.kat]||{g:0,h:0,n:0};pk[e.kat].g+=e.g;pk[e.kat].h+=e.h;pk[e.kat].n++});
  hbars($('fprint'),PK.filter(k=>pk[k]).map(k=>[k,pk[k].g,`${pk[k].n} Teile · ${pk[k].h.toFixed(1)} h`]),r=>`var(--s${PK.indexOf(r[0])+1})`,'Noch nichts als gedruckt gezählt («+1 gedruckt» bei Projekten und Aufträgen).',v=>Math.round(v)+' g');
- {const fc={};S.fil.forEach(f=>{if(f.status==='Leer')return;const g=f.rest!=null?+f.rest:(f.status==='Neu / verschlossen'?(+f.netto||1000):null);if(g==null||!g)return;const c=hex(f.farbe);const nmF=String(f.farbe||'?').replace(/\s*\(.*$/,'');fc[c]=fc[c]||{g:0,v:0,n:0,c,names:{},mat:{}};const x=fc[c];x.g+=g;x.v+=g/1000*kgPreis(f.material,f.farbe,f.hersteller);x.n++;x.names[nmF]=(x.names[nmF]||0)+g;x.mat[f.material||'?']=(x.mat[f.material||'?']||0)+g});
+ {const fc={};live(S.fil).forEach(f=>{if(f.status==='Leer')return;const g=f.rest!=null?+f.rest:(f.status==='Neu / verschlossen'?(+f.netto||1000):null);if(g==null||!g)return;const c=hex(f.farbe);const nmF=String(f.farbe||'?').replace(/\s*\(.*$/,'');fc[c]=fc[c]||{g:0,v:0,n:0,c,names:{},mat:{}};const x=fc[c];x.g+=g;x.v+=g/1000*kgPreis(f.material,f.farbe,f.hersteller);x.n++;x.names[nmF]=(x.names[nmF]||0)+g;x.mat[f.material||'?']=(x.mat[f.material||'?']||0)+g});
   let rows=Object.values(fc).sort((a,b)=>b.g-a.g);const rest=rows.slice(20);rows=rows.slice(0,20);
   const top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]).map(e=>e[0]);
   const R2=rows.map(x=>[top(x.names)[0],x.g,`${x.n} Spule${x.n>1?'n':''} · ${chf(x.v)} · ${top(x.mat).join(', ')}`,x.c]);if(rest.length)R2.push([`Weitere (${rest.length})`,rest.reduce((a,r)=>a+r.g,0),chf(rest.reduce((a,r)=>a+r.v,0)),'#8a8f98']);
@@ -1111,7 +1114,7 @@ async function read3mf(file){
 }
 $('f-3mf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const box=$('bookbox');
  try{const l=await read3mf(f);if(!l.length){box.hidden=false;box.innerHTML='<div class="note">In dieser 3MF stehen keine Gramm. In Bambu Studio zuerst slicen und dann speichern (oder «Druckplatte exportieren» als .gcode.3mf).</div>';return}
-  box.hidden=false;box.innerHTML=`<div class="grp">Druck buchen: ${esc(f.name)}</div>`+l.map((x,i)=>{const base0=nm(x.material).replace(/(CF|GF|HF)$/,'');let opts=S.fil.filter(s=>s.status!=='Leer'&&nm(s.material).startsWith(base0));if(!opts.length)opts=S.fil.filter(s=>s.status!=='Leer');opts=opts.sort((a,b)=>(!matSpool(a,x.material))-(!matSpool(b,x.material))||cdist(hex(a.farbe),x.hexc)-cdist(hex(b.farbe),x.hexc));
+  box.hidden=false;box.innerHTML=`<div class="grp">Druck buchen: ${esc(f.name)}</div>`+l.map((x,i)=>{const base0=nm(x.material).replace(/(CF|GF|HF)$/,'');let opts=live(S.fil).filter(s=>s.status!=='Leer'&&nm(s.material).startsWith(base0));if(!opts.length)opts=live(S.fil).filter(s=>s.status!=='Leer');opts=opts.sort((a,b)=>(!matSpool(a,x.material))-(!matSpool(b,x.material))||cdist(hex(a.farbe),x.hexc)-cdist(hex(b.farbe),x.hexc));
    return `<div class="row"><div class="chip" style="background:${esc(x.hexc)}"></div><div><h4>${esc(x.material)} · ${esc(x.farbe)} – ${x.g} g</h4><select data-bk="${i}" aria-label="Spule">${opts.map(s=>`<option value="${esc(s.id)}">${esc(s.material+' '+s.farbe+' · '+(s.hersteller||'')+' · '+(s.rest??'?')+' g')}</option>`).join('')}</select></div><div class="acts"><input type="number" value="${x.g}" data-bg="${i}" aria-label="Gramm"></div></div>`}).join('')+'<div class="quick"><button class="btn" id="b-book">Abbuchen</button><button class="btn alt" id="b-bookp">Als Projekt-Teile übernehmen</button><button class="btn alt" id="b-bookx">Abbrechen</button></div>';
   $('b-bookx').onclick=()=>{box.hidden=true};
   $('b-book').onclick=async()=>{for(let i=0;i<l.length;i++){const s=S.fil.find(x=>x.id===box.querySelector(`[data-bk="${i}"]`).value);const g=+box.querySelector(`[data-bg="${i}"]`).value;if(s&&g>0)await deduct(s,g,f.name)}box.hidden=true;toast('Abgebucht – Bestand, Bedarf und Bestellung sind aktualisiert')};
@@ -1126,7 +1129,7 @@ const mdue=m=>{const left=(+m.intervall||30)-daysSince(m.letzte);return left};
 function maintenance(){
  const l=live(S.wart).sort((a,b)=>mdue(a)-mdue(b));
  const row=m=>{const left=mdue(m);const cls=left<0?'var(--hot)':left<=7?'var(--warn)':'var(--ok)';const t=m.letzte?(left<0?`seit ${-left} Tagen fällig`:left===0?'heute fällig':`in ${left} Tagen`):'noch nie erledigt';
-  return `<div class="row"><div class="chip" style="background:${cls}"></div><div><h4>${esc(m.aufgabe)}</h4><div class="meta">alle ${esc(m.intervall)} Tage · ${t}${m.letzte?' · zuletzt '+esc(m.letzte):''}${m.hinweis?' · '+esc(m.hinweis):''}</div></div><div class="acts"><button class="btn alt" data-mdone="${esc(m.id)}">Erledigt</button></div></div>`};
+  return `<div class="row"><div class="chip" style="background:${cls}"></div><div><h4>${esc(m.aufgabe)}</h4><div class="meta">alle ${esc(m.intervall)} Tage · ${t}${m.letzte?' · zuletzt '+esc(m.letzte):''}${m.hinweis?' · '+esc(m.hinweis):''}</div></div><div class="acts"><button class="btn alt" data-mdone="${esc(m.id)}">Erledigt</button><button class="btn alt sm" data-wdel="${esc(m.id)}" title="Wartung löschen" aria-label="Wartung löschen">✕</button></div></div>`};
  $('wlist').innerHTML=l.map(row).join('')||'<div class="empty">Kein Wartungsplan.</div>';
  const due=l.filter(m=>mdue(m)<=7);
  $('wdue').innerHTML=due.length?due.slice(0,4).map(row).join(''):'<div class="empty">Keine Wartung fällig.</div>';
@@ -1137,7 +1140,7 @@ async function seedMaint(){if(S.wart.length||!READY())return;for(const[id,aufgab
 /* ---------- QR-Etiketten ---------- */
 const APPURL='https://dominikk333.github.io/3d-hub/';
 async function labels(){
- const l=S.fil.filter(f=>f.status!=='Leer').sort((a,b)=>(a.material||'').localeCompare(b.material||''));
+ const l=live(S.fil).filter(f=>f.status!=='Leer').sort((a,b)=>(a.material||'').localeCompare(b.material||''));
  if(!window.qrcode)await new Promise(r=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';s.onload=r;s.onerror=r;document.head.appendChild(s)});
  const qr=t=>{if(!window.qrcode)return '';const q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:3,margin:0})};
  const box=$('labels');box.innerHTML=l.map(f=>`<div class="lab"><div class="qr">${qr(APPURL+'#f/'+f.id)}</div><div><b>${esc(f.material)}</b><br>${esc(f.farbe)}<br><small>${esc(f.hersteller||'')}</small><br><code>${esc(f.id)}</code></div></div>`).join('');
@@ -1152,7 +1155,7 @@ let ctl=null;
 async function ask(q,web){
  if(!sample){$('ans').textContent='Der Assistent läuft nur im Online-Hub bzw. in der Windows-App (angemeldet bei Claude).';return}
  ctl?.abort();ctl=new AbortController();$('ans').textContent='Denkt nach …';$('src').textContent='';
- const ctx=JSON.stringify({drucker:S.printer,filamente:S.fil.map(({material,farbe,hersteller,rest,status,lagerort})=>({material,farbe,hersteller,rest,status,lagerort})),ausstattung:S.eq.map(({artikel,vorhanden,prio})=>({artikel,vorhanden,prio})),einkaeufe:S.pur});
+ const ctx=JSON.stringify({drucker:S.printer,filamente:live(S.fil).map(({material,farbe,hersteller,rest,status,lagerort})=>({material,farbe,hersteller,rest,status,lagerort})),ausstattung:live(S.eq).map(({artikel,vorhanden,prio})=>({artikel,vorhanden,prio})),einkaeufe:S.pur});
  const prompt=`Du bist der Assistent im 3D-Druck-Hub von Dominik (Schweiz, Bambu Lab P2S mit AMS 2 Pro, gehärtete 0.4-Düse, Slicer Bambu Studio/PrusaSlicer, Shops Bambu Lab Store, Galaxus, 3DJake). Antworte auf Deutsch in Schweizer Schreibweise (ss statt ß), knapp und praktisch, ohne Markdown-Überschriften. Aktueller Stand als JSON:\n${ctx}\n\nFrage: ${q}`;
  try{const r=await sample(prompt,{signal:ctl.signal,webSearch:!!web,onText:({text})=>{$('ans').textContent=text}});$('ans').textContent=r.text;
   if(r.sources?.length){const s=$('src');s.textContent='Quellen: ';r.sources.forEach(x=>{if(!/^https?:\/\//.test(x.url))return;const a=document.createElement('a');a.href=x.url;a.textContent=x.title||x.url;a.target='_blank';a.rel='noopener';s.append(a,' · ')})}}
@@ -1436,9 +1439,9 @@ function station(){
  let nowSet=false;
  $('st_plan').innerHTML='<div class="sttl">'+ST_PHASES_.map((p,i)=>{const n=p.tasks.filter(t=>stRec(t[0]).done).length,done=n===p.tasks.length;let cls=done?'done':'';if(!done&&!nowSet){cls='now';nowSet=true}
   return `<div class="stph ${cls}" data-n="${i+1}"><h3>${esc(p.t)} <span class="who">${esc(p.who)}</span><span class="d">${esc(p.d)} · ${n}/${p.tasks.length}</span></h3><div class="stbar"><i style="width:${100*n/p.tasks.length}%"></i></div>`+
-  p.tasks.map(t=>{const ok=!!stRec(t[0]).done;return `<label class="sttask ${ok?'ok':''}"><input type="checkbox" data-t="${t[0]}" ${ok?'checked':''}><span>${esc(t[1])}${t[2]?`<small>${esc(t[2])}</small>`:''}</span></label>`}).join('')+'</div>'}).join('')+'</div>';
+  p.tasks.map(t=>{const ok=!!stRec(t[0]).done;return `<label class="sttask ${ok?'ok':''}"><input type="checkbox" data-t="${t[0]}" ${ok?'checked':''}><span>${esc(t[1])}${t[2]?`<small>${esc(t[2])}</small>`:''}</span>${/^c(task|opt|buy|x)/.test(t[0])?`<button class="btn alt sm" data-sdel="${t[0]}" title="Eigenen Eintrag löschen">✕</button>`:''}</label>`}).join('')+'</div>'}).join('')+'</div>';
  // Optimierungen
- $('st_opt').innerHTML='<div class="stgrid">'+ST_OPT_.map((o,i)=>{const s=stRec(o[0]).status||0;return `<div class="stopt"><div class="t"><span class="n">${String(i+1).padStart(2,'0')}</span><span class="area">${esc(o[1])}</span></div><h4>${esc(o[2])}</h4><p>${esc(o[3])}</p><button class="ststat s${s}" data-o="${o[0]}" title="Status wechseln">${ST_LBL[s]}</button></div>`}).join('')+'</div>';
+ $('st_opt').innerHTML='<div class="stgrid">'+ST_OPT_.map((o,i)=>{const s=stRec(o[0]).status||0;return `<div class="stopt"><div class="t"><span class="n">${String(i+1).padStart(2,'0')}</span><span class="area">${esc(o[1])}</span></div><h4>${esc(o[2])}</h4><p>${esc(o[3])}</p><button class="ststat s${s}" data-o="${o[0]}" title="Status wechseln">${ST_LBL[s]}</button>${/^c(task|opt|buy|x)/.test(o[0])?`<button class="btn alt sm" data-sdel="${o[0]}" title="Eigenen Eintrag löschen">✕</button>`:''}</div>`}).join('')+'</div>';
  // Druckteile
  const canOpen=!!(desk&&typeof slicers!=='undefined'&&slicers.length);
  $('st_druck').innerHTML=`<p class="meta">Gesliced mit Bambu Studio, P2S 0.4 mm, 0.20 mm Standard, PLA Basic (3 Wände, 15 % Infill). Werte mit ~ sind hochgerechnet. Mit 2 Wänden und 10 % Infill sparst du ca. ein Drittel. PLA reicht: z. B. Blau (f02) + Light Blue matt (f10) für die Boxen, Anthrazit matt (f12) für die Grundplatten. Türregal, Plattenhalter und Lochwand-Halter kommen nach Phase 2 dazu. Dateien: 07_Drucker\\Arbeitsplatz\\Gridfinity</p>
@@ -1447,7 +1450,7 @@ function station(){
  `</tbody></table></div><div class="stsum"><span>Σ ${hTot.toFixed(1)} h</span><span>Σ ${(gTot/1000).toFixed(2)} kg PLA</span><span>gedruckt: ${hDone.toFixed(1)} h</span></div>`;
  // Einkauf
  $('st_kauf').innerHTML=`<p class="meta">Abhaken, wenn besorgt. «→ Einkäufe» legt den Artikel als «Geplant» in deine Einkaufsliste. Achtung: Der Abend-Check legt Geplantes in den Warenkorb, das Bestellen machst du selbst.</p><div class="list">`+
- ST_BUY_.map(b=>{const ok=!!stRec(b[0]).done;const inP=(S.pur||[]).some(x=>x.id==='st-'+b[0]);return `<div class="row" style="grid-template-columns:24px minmax(0,1fr) auto"><input type="checkbox" data-b="${b[0]}" ${ok?'checked':''} aria-label="besorgt" style="accent-color:var(--baby);width:16px;height:16px"><div><h4${ok?' style="color:var(--mut);text-decoration:line-through"':''}>${esc(b[1])}</h4><div class="meta">${b[3]}× · ${esc(b[2])}</div></div>${inP?'<span class="meta">in Einkäufe</span>':`<button class="btn alt sm" data-buy="${b[0]}">→ Einkäufe</button>`}</div>`}).join('')+'</div>';
+ ST_BUY_.map(b=>{const ok=!!stRec(b[0]).done;const inP=(S.pur||[]).some(x=>x.id==='st-'+b[0]);return `<div class="row" style="grid-template-columns:24px minmax(0,1fr) auto"><input type="checkbox" data-b="${b[0]}" ${ok?'checked':''} aria-label="besorgt" style="accent-color:var(--baby);width:16px;height:16px"><div><h4${ok?' style="color:var(--mut);text-decoration:line-through"':''}>${esc(b[1])}</h4><div class="meta">${b[3]}× · ${esc(b[2])}</div></div>${inP?'<span class="meta">in Einkäufe</span>':`<button class="btn alt sm" data-buy="${b[0]}">→ Einkäufe</button>`}${/^c(task|opt|buy|x)/.test(b[0])?`<button class="btn alt sm" data-sdel="${b[0]}" title="Eigenen Eintrag löschen">✕</button>`:''}</div>`}).join('')+'</div>';
  // Bilder
  const G=[['inn','Kommode offen: Schubladen und Türfach'],['sch','Gridfinity-Einsätze von oben'],['tuer','Türfach mit Kartons, Trockenboxen, Türregal'],['arb','Arbeitsfläche, Lochwand, Wandbord, Plattenhalter'],['ist','Heute'],['opt','Optimiert']];
  if(!$('st_bilder').dataset.done){$('st_bilder').innerHTML='<div class="stgal">'+G.map(g=>`<figure data-img="${g[0]}"><img src="${ST_IMG[g[0]]}" alt="${esc(g[1])}" loading="lazy"><figcaption>${esc(g[1])}</figcaption></figure>`).join('')+'</div>';$('st_bilder').dataset.done=1}
