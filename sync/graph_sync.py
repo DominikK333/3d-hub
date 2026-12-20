@@ -86,15 +86,44 @@ def log(entry):
     try: put(rel, t)
     except Exception: pass
 
+def mkdir(parent_rel, name):
+    r = S.post(G + q(parent_rel) + ":/children", json={"name": name, "folder": {}, "@microsoft.graph.conflictBehavior": "fail"}, timeout=30)
+    return r.json() if r.status_code in (200, 201) else meta(parent_rel + "/" + name)
+
+def backup():
+    # Tägliche Sicherung (einmal pro Tag): Kopien nach 00_HUB/System/backup/<Datum>, älter als 30 Tage -> _zu_loeschen/Backups_alt (nie löschen)
+    from zoneinfo import ZoneInfo
+    now = datetime.now(ZoneInfo("Europe/Zurich")); day = now.strftime("%Y-%m-%d"); root = "00_HUB/System/backup"
+    if not meta(root) and not mkdir("00_HUB/System", "backup"): return "Sicherungsordner fehlt"
+    if meta(root + "/" + day): return None
+    d = mkdir(root, day)
+    if not d: return "Sicherungsordner fehlt"
+    n = 0
+    for rel in ("00_HUB/hub-daten.json", "01_Material/Materialbestand.xlsx", "00_HUB/Listen/Projekte.xlsx", "00_HUB/Listen/Wartung.xlsx",
+                "00_HUB/Listen/Station.xlsx", "00_HUB/System/journal.json", "00_HUB/System/excel_stand.json", "00_HUB/System/listen_stand.json"):
+        m = meta(rel)
+        if not m: continue
+        r = S.post("https://graph.microsoft.com/v1.0/me/drive/items/%s/copy" % m["id"], json={"parentReference": {"id": d["id"]}, "name": m["name"]}, timeout=30)
+        if r.status_code in (200, 201, 202): n += 1
+    alt = [c for c in children(root) if "folder" in c and len(c.get("name", "")) == 10 and c["name"] < (now.date() - __import__("datetime").timedelta(days=30)).isoformat()]
+    if alt:
+        z = meta("_zu_loeschen/Backups_alt") or (meta("_zu_loeschen") and mkdir("_zu_loeschen", "Backups_alt"))
+        if z:
+            for c in alt:
+                S.patch("https://graph.microsoft.com/v1.0/me/drive/items/" + c["id"], json={"parentReference": {"id": z["id"]}}, timeout=30)
+    return "Sicherung %s: %d Dateien" % (day, n)
+
 def main():
     token()
+    try: BK = backup()
+    except Exception: BK = "Sicherung fehlgeschlagen"
     w = tempfile.mkdtemp(); L = os.path.join(w, "L"); out = os.path.join(w, "out"); os.makedirs(L)
     # Läuft die Windows-App gerade (Herzschlag < 20 Min), gleicht sie selbst ab -> diesen Lauf auslassen
     hb = os.path.join(w, "hb.json")
     if get("00_HUB/System/laptop_status.json", hb):
         try:
             if time.time() * 1000 - json.load(open(hb, encoding="utf-8")).get("laptop", 0) < 20 * 60000:
-                log({"zeit": datetime.now(timezone.utc).isoformat(), "ok": True, "text": "übersprungen – Windows-App aktiv"}); print("OK (Windows-App aktiv, übersprungen)"); return
+                log({"zeit": datetime.now(timezone.utc).isoformat(), "ok": True, "text": "übersprungen – Windows-App aktiv", **({"backup": BK} if BK else {})}); print("OK (Windows-App aktiv, übersprungen)"); return
         except Exception: pass
     files = {"hub": ("00_HUB/hub-daten.json", "hub-daten.json"), "xlsx": ("01_Material/Materialbestand.xlsx", "Materialbestand.xlsx"),
              "stand": ("00_HUB/System/excel_stand.json", "excel_stand.json"), "journal": ("00_HUB/System/journal.json", "journal.json"),
@@ -166,7 +195,7 @@ def main():
             for nm, iid, _ in extra:
                 S.patch("https://graph.microsoft.com/v1.0/me/drive/items/" + iid, json={"parentReference": {"id": dz["id"]}, "name": nm.replace(".json", "_%d.json" % int(time.time()))}, timeout=30)
     fehler = "Listen-Abgleich FEHLER" in bericht
-    log({"zeit": datetime.now(timezone.utc).isoformat(), "ok": not fehler, "hochgeladen": up, "konfliktkopien": len(extra), "text": "Listen-Abgleich mit Fehler" if fehler else "ok"})
+    log({"zeit": datetime.now(timezone.utc).isoformat(), "ok": not fehler, "hochgeladen": up, "konfliktkopien": len(extra), "text": "Listen-Abgleich mit Fehler" if fehler else "ok", **({"backup": BK} if BK else {})})
     print("OK – %d Datei(en) aktualisiert" % up)
 
 if __name__ == "__main__":
