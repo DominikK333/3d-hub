@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>/* App-Installation der Web-App (Edge/Chrome/Handy) */(function(){if(!/\.github\.io$/.test(location.hostname))return;var a=function(r,h,x){var l=document.createElement('link');l.rel=r;l.href=h;if(x)l.sizes=x;document.head.appendChild(l)};a('manifest','manifest.webmanifest');a('apple-touch-icon','icon-192.png');var m=document.createElement('meta');m.name='theme-color';m.content='#102d54';document.head.appendChild(m);window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__pwa=e;var b=document.getElementById('b-pwa');if(b)b.hidden=false});if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})})();</script>
-<script>/* Web-App: neuere Version von OneDrive verwenden */(function(){try{var own='202612202224';if(!/(\.github\.io|^localhost)$/.test(location.hostname))return;var v=localStorage.getItem('hub-od-ver'),h=localStorage.getItem('hub-od-html');if(h&&v&&v>own&&sessionStorage.getItem('hub-od-try')!==v){sessionStorage.setItem('hub-od-try',v);document.write('<plaintext hidden>');setTimeout(function(){document.open();document.write(h);document.close()},0)}}catch(e){}})();</script>
+<script>/* Web-App: neuere Version von OneDrive verwenden */(function(){try{var own='202612202228';if(!/(\.github\.io|^localhost)$/.test(location.hostname))return;var v=localStorage.getItem('hub-od-ver'),h=localStorage.getItem('hub-od-html');if(h&&v&&v>own&&sessionStorage.getItem('hub-od-try')!==v){sessionStorage.setItem('hub-od-try',v);document.write('<plaintext hidden>');setTimeout(function(){document.open();document.write(h);document.close()},0)}}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kurz Konstruktion · Konstruktions-Hub</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 1024 1024%27%3E%3Crect width=%271024%27 height=%271024%27 rx=%27200%27 fill=%27%23102d54%27/%3E%3Cpolygon points=%27484,216 510,526 225,669%27 fill=%27%238fc4f0%27/%3E%3Cpolygon points=%27540,216 799,669 566,527%27 fill=%27%23fff%27/%3E%3Cpolygon points=%27538,576 772,718 254,718%27 fill=%27%235d9fd4%27/%3E%3C/svg%3E">
@@ -651,7 +651,7 @@ const BASE_PARENT='C:\\Users\\d-kur\\OneDrive\\Dokumente\\Privat\\Dokumente\\Hob
 const DATAFILE='00_HUB\\hub-daten.json';
 const MS_CLIENT_ID='4dff5c63-70fe-48f3-a39b-67a345816937'; // Azure App-Registrierung (Web-App-Modus)
 const GRAPH_CAND=['Konstruktions-Hub','3d druck'].flatMap(n=>{const r='/Privat/Dokumente/Hobby/'+n+'/00_HUB/hub-daten.json';return['/me/drive/special/documents:'+r,'/me/drive/root:/Dokumente'+r,'/me/drive/root:/Documents'+r]});
-const APP_VER='202612202224';
+const APP_VER='202612202228';
 let GRAPH_PATH=null;
 const AREAS=[['06_Slices','Slices'],['04_Konstruktionen','Konstruktionen'],['02_Kundenauftraege','Kundenaufträge'],['05_Modelle','Modelle'],['08_Testdrucke_Kalibrierung','Testdrucke'],['slices','slices (alt)'],['DESIGNS','DESIGNS (alt)'],['Bestellungen','Bestellungen (alt)']];
 const EXT=/\.(3mf|stl|step|stp|obj|gcode)$/i;
@@ -699,7 +699,7 @@ function startFacts(){
  const io=live(S.inv||[]).filter(i=>invSt(i)!=='bezahlt');const chf=io.reduce((a,i)=>a+(+i.betrag||0),0);const od=io.some(i=>invSt(i)==='überfällig');
  const ok=!hints.length&&!wd;const dots=(p.ams||[]).filter(a=>a.slot!=='Ext').map(a=>`<i title="${esc(a.slot+' '+(a.empty?'leer':(a.material||'')+' '+(a.color||'')))}" style="background:${a.empty?'transparent':esc(hex(a.color))}"></i>`).join('');
  const F=[['ausstattung','Drucker',ok?'Bereit':(wd?'Wartung':'Hinweis'),ok?'Bambi · P2S':(wd?wd+' Wartung fällig':hints[0]||''),!ok],
-  ['station','AMS 2 Pro','',`<span class="amsd">${dots||'–'}</span>`,false],
+  ['station','AMS 2 Pro','',`<span class="amsd">${dots||'–'}</span><small data-humedit title="Feuchte ändern" style="cursor:pointer;text-decoration:underline dotted">💧 ${p.humidity!=null&&p.humidity!==''?esc(p.humidity)+' % Feuchte':'Feuchte eintragen'} ✎</small>`,+p.humidity>=40],
   ['filament','Filament',kg.toFixed(1)+' kg',low?low+' fast leer':'alles genug',low>0],
   ['auftraege','Aufträge',String(pr.length),ka+' Kunde · '+aktiv+' in Arbeit',false],
   ['finanzen','Offene Rechnungen','CHF '+chf.toFixed(2),io.length?io.length+' offen'+(od?' · überfällig!':''):'alles bezahlt',od]];
@@ -1298,7 +1298,8 @@ function kundenUI(){let dl=$('kundenliste');if(!dl){dl=document.createElement('d
 function kundenHint(inp,h){const v=inp.value.trim(),L=KUNDEN?.liste||[];const k=L.find(x=>x.name===v),near=!k&&v?L.find(x=>x.name.toLowerCase().replace(/\s+/g,' ')===v.toLowerCase().replace(/\s+/g,' ')):null;
  h.textContent=!v||!L.length?'':k?'✓ steht im Rechnungstool'+(k.adresse?'':' (ohne Adresse)'):near?`⚠ im Rechnungstool so geschrieben: «${near.name}»`:'neu – die Adresse wird beim ersten Mal abgefragt';h.style.color=k?'var(--ok)':near?'var(--warn)':''}
 setTimeout(()=>kundenLoad(true).catch(()=>{}),4000);setInterval(()=>kundenLoad(true).catch(()=>{}),10*60000);
-document.addEventListener('click',ev=>{if(ev.target.closest('[data-humedit]')){ev.preventDefault();humEdit();return}const b=ev.target.closest('[data-rgnow]');if(b){ev.preventDefault();invNow(b.dataset.rgnow,b,b.dataset.art||'rechnung');return}const q=ev.target.closest('[data-rgpdf]');if(q&&desk?.shell){ev.preventDefault();desk.shell.openPath(join(base(),q.dataset.rgpdf)).catch(e=>toast(e.message))}});
+document.addEventListener('click',ev=>{if(ev.target.closest('[data-humedit]')){ev.preventDefault();ev.stopPropagation();humEdit()}},true);
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-rgnow]');if(b){ev.preventDefault();invNow(b.dataset.rgnow,b,b.dataset.art||'rechnung');return}const q=ev.target.closest('[data-rgpdf]');if(q&&desk?.shell){ev.preventDefault();desk.shell.openPath(join(base(),q.dataset.rgpdf)).catch(e=>toast(e.message))}});
 function renderCards(R,l,empty){
  R.innerHTML=l.length?l.map(p=>{const pos=p.positionen||[];const tot=pos.reduce((a,x)=>a+(+x.gramm||0)*(+x.anzahl||1),0);const done=pos.reduce((a,x)=>a+(+x.gramm||0)*Math.min(+x.anzahl||1,+x.gedruckt||0),0);
   return `<div class="pcard"><div class="phead"><div><h4>${esc(p.name)}${R.id==='plist'&&p.typ==='Kundenauftrag'?' <a class="tag" href="#auftraege" style="text-decoration:none;background:var(--baby);color:#071425" title="Wird über Aufträge verrechnet">Auftrag</a>':''}</h4><div class="meta">${esc(p.typ||'Projekt')}${p.kunde?' · Kunde '+esc(p.kunde):''}${p.rechnung_nr?' · Rechnung '+esc(p.rechnung_nr)+(p.rechnung_status?' ('+esc(p.rechnung_status)+')':''):''} · ${pos.length} Teile · ${Math.round(tot)} g gesamt · ${tot?Math.round(done/tot*100):0} % gedruckt</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${p.typ==='Kundenauftrag'||p.kunde?`<select data-ppt="${esc(p.id)}" aria-label="Abrechnung" title="So wird die Rechnung berechnet">${PTYP.map(s=>`<option value="${s}"${s===ptyp(p)?' selected':''}>Abrechnung: ${s}</option>`).join('')}</select>`:''}<select data-pst="${esc(p.id)}" aria-label="Status">${PRS.map(s=>`<option${s===p.status?' selected':''}>${s}</option>`).join('')}</select></div></div>
