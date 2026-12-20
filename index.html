@@ -254,6 +254,11 @@ body.is-start header .hero,body.is-start header .kpis,body.is-start header #sync
 .clmsg{white-space:pre-wrap;padding:9px 12px;border-radius:10px;max-width:85%;font-size:14px;line-height:1.45}.clmsg.user{align-self:flex-end;background:var(--baby2);border:1px solid var(--baby)}.clmsg.assistant{align-self:flex-start;background:var(--card2);border:1px solid var(--line)}
 .clform{margin-top:10px}.clform textarea{width:100%;box-sizing:border-box}
 .btn.rec{background:var(--hot);color:#fff;border-color:var(--hot)}
+.kitabs{margin:4px 0 12px;flex-wrap:wrap}.kitabs button.on{background:var(--baby);color:#071425}
+.kichat{display:grid;grid-template-columns:220px minmax(0,1fr);gap:14px}@media(max-width:760px){.kichat{grid-template-columns:1fr}.kihist{order:2}}
+.kihist{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;max-height:70vh;overflow:auto}
+.khi{display:flex;gap:4px;align-items:flex-start;padding:6px;border-radius:6px;cursor:pointer;font-size:12.5px}.khi:hover{background:var(--card2)}.khi.on{background:var(--baby3)}.khi span{flex:1;min-width:0}.khi small{display:block;color:var(--mut);font-size:11px}.khi button{background:none;border:0;color:var(--mut);cursor:pointer;padding:0 4px;min-height:auto}
+.mscard img{width:72px;height:72px;object-fit:contain;background:#fff;border-radius:6px}
 details.addbox{margin:0 0 12px}details.addbox>summary{display:inline-block;color:var(--baby);font-weight:600;font-size:14px;padding:4px 0}details.addbox[open]>summary{margin-bottom:8px}
 .note{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--baby);padding:10px 14px;border-radius:6px;margin-bottom:14px;font-size:13.5px}
 @media(max-width:600px){.slots{gap:4px}.slot{font-size:10px;padding:6px 2px;overflow-wrap:anywhere}nav{position:fixed;top:auto;bottom:0;left:0;right:0;border-bottom:0;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}nav a{padding:12px 12px 10px;border-bottom:0;border-top:2px solid transparent}nav a.on{border-top-color:var(--baby)}main{padding-bottom:90px}.toast{bottom:70px}}
@@ -277,7 +282,7 @@ form.add textarea{grid-column:1/-1}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 
 <nav><div class="wrap" id="nav">
- <a href="#start">Start</a><a href="#eingabe">Eingabe</a><a href="#dashboard">Dashboard</a><a href="#uebersicht">Übersicht</a><a href="#projekte">Projekte</a><a href="#filament">Filament</a><a href="#dateien">Dateien &amp; Slicer</a><a href="#ausstattung">Werkstatt</a><a href="#station">Station</a><a href="#einkaeufe">Einkäufe</a><a href="#auftraege">Aufträge</a><a href="#finanzen">Finanzen</a><a href="#claude">Claude</a>
+ <a href="#start">Start</a><a href="#eingabe">Eingabe</a><a href="#dashboard">Dashboard</a><a href="#uebersicht">Übersicht</a><a href="#projekte">Projekte</a><a href="#filament">Filament</a><a href="#dateien">Dateien &amp; Slicer</a><a href="#ausstattung">Werkstatt</a><a href="#station">Station</a><a href="#einkaeufe">Einkäufe</a><a href="#auftraege">Aufträge</a><a href="#finanzen">Finanzen</a><a href="#ki">KI</a>
 </div></nav>
 
 <main class="wrap">
@@ -512,7 +517,7 @@ form.add textarea{grid-column:1/-1}
    Der Hub rechnet alles live aus den Daten, die er schon hat – es gibt keine separate Liste.<br>
    <b>Einnahmen</b> = bezahlte Rechnungen (Rechnungsjournal im Excel-Rechnungstool, «Bezahlt am»).<br>
    <b>Offene Rechnungen</b> = Rechnungen ohne Bezahlt-Datum.<br>
-   <b>Ausgaben</b> = Einkäufe mit Preis und Status Bestellt, Unterwegs oder Geliefert (aus Bestellmails, dem Warenkorb und «Ausgabe erfassen»). Kategorie aus dem Artikelnamen oder deiner Auswahl.<br>
+   <b>Ausgaben</b> = KI-Abos (KI → Kosten, jeden Monat ab Startmonat) und Einkäufe mit Preis und Status Bestellt, Unterwegs oder Geliefert (aus Bestellmails, dem Warenkorb und «Ausgabe erfassen»). Kategorie aus dem Artikelnamen oder deiner Auswahl.<br>
    <b>Wert von allem</b> = Filament am Lager (Restgewicht × CHF/kg) + erfasste Einkäufe der Kategorien Drucker &amp; Geräte, Zubehör &amp; Werkzeug, Ersatzteile. Was nie als Einkauf erfasst wurde (z. B. der Drucker), fehlt – unten mit «Ausgabe erfassen» nachtragen.<br>
    <b>CHF/kg Filament</b> = Preis der Spule, falls eingetragen, sonst Sätze aus deinem Rechnungstool (PLA/PETG 25, Silk/Matt 28, ASA 30, TPU 35, sonst 30).<br>
    <b>Filament verbraucht, Teile, Druckstunden</b> = «+1 gedruckt» bei Projekten und Aufträgen (Gramm × Stück) plus erledigte LayerForge-Aufträge. Druckzeit aus «Druckzeit min/Stk», sonst geschätzt mit 15 g pro Stunde (~).<br>
@@ -547,14 +552,33 @@ form.add textarea{grid-column:1/-1}
   <div class="list" id="in_list"></div>
  </section>
 
- <section class="view" id="v-claude">
-  <div class="bar"><h2>Claude</h2><span class="meta">Fragen, Ideen diktieren, Skizzen zeigen – Claude kennt Lager, Projekte und Eingaben und kann daraus Eingaben anlegen.</span><button class="btn alt sm" id="cl_clear" type="button">Neues Gespräch</button></div>
-  <div class="cllog" id="cl_log"></div>
-  <form id="clform" class="clform">
-   <textarea id="cl_q" rows="2" placeholder="Nachricht an Claude …" aria-label="Nachricht an Claude"></textarea>
-   <div class="acts" style="justify-content:flex-start"><button class="btn alt" type="button" id="cl_mic">🎤 Sprechen</button><label class="btn alt" style="cursor:pointer">Bild<input type="file" id="cl_img" accept="image/*" multiple hidden></label><button class="btn acc" type="submit">Senden</button></div>
-  </form>
-  <details class="addbox" style="margin-top:16px"><summary>Schnelle Fragen zum Bestand (alter Assistent)</summary>
+ <section class="view" id="v-ki">
+  <div class="bar"><h2>KI</h2><span class="meta">Claude, ChatGPT und Gemini fragen, Meshy-Modelle erzeugen, Bestand-Assistent und KI-Kosten – alle Verläufe liegen auf OneDrive.</span></div>
+  <div class="seg kitabs" role="tablist" aria-label="KI wählen"><button type="button" data-kt="claude">Claude</button><button type="button" data-kt="chatgpt">ChatGPT</button><button type="button" data-kt="gemini">Gemini</button><button type="button" data-kt="meshy">Meshy</button><button type="button" data-kt="assistent">Assistent</button><button type="button" data-kt="kosten">Kosten</button></div>
+  <div class="kipane" id="kp-chat">
+   <div class="kichat">
+    <aside class="kihist"><button class="btn sm" type="button" id="ki_new">+ Neues Gespräch</button><div class="grp" style="margin-top:10px">Verlauf</div><div id="ki_hlist"></div></aside>
+    <div class="kimain">
+     <div class="meta" id="ki_info" style="margin-bottom:6px"></div>
+     <div class="cllog" id="cl_log"></div>
+     <form id="clform" class="clform">
+      <textarea id="cl_q" rows="2" placeholder="Nachricht …" aria-label="Nachricht"></textarea>
+      <div class="acts" style="justify-content:flex-start"><button class="btn alt" type="button" id="cl_mic">🎤 Sprechen</button><label class="btn alt" style="cursor:pointer">Bild<input type="file" id="cl_img" accept="image/*" multiple hidden></label><button class="btn acc" type="submit">Senden</button><span class="meta" id="cl_imgn"></span></div>
+     </form>
+    </div>
+   </div>
+  </div>
+  <div class="kipane" id="kp-meshy" hidden>
+   <div class="note" id="ms_info"></div>
+   <form class="edit" id="msform">
+    <label>Was soll Meshy modellieren? (Figur, Form, Deko – auf Englisch oder Deutsch)<textarea id="ms_text" rows="3" placeholder="z. B. kleiner Drache sitzend, freundlich, ca. 8 cm hoch, ohne dünne Teile"></textarea></label>
+    <div class="acts" style="justify-content:flex-start;margin:-4px 0 8px"><button class="btn alt sm" type="button" id="ms_mic">🎤 Sprechen</button></div>
+    <div class="r"><label>Titel<input id="ms_tit" placeholder="kurzer Name"></label><label>Skizze / Foto (optional)<input type="file" id="ms_img" accept="image/png,image/jpeg,image/webp"></label><label>Material<input id="ms_mat" value="PLA"></label><label>Farbe<input id="ms_farbe" placeholder="z. B. Grün"></label></div>
+    <button class="btn" type="submit">3D-Modell erstellen</button> <span class="meta">Legt eine Eingabe an und startet Meshy (ca. 20 Credits).</span>
+   </form>
+   <div class="grp">Meshy-Aufträge</div><div class="list" id="ms_list"></div>
+  </div>
+  <div class="kipane" id="kp-assistent" hidden>
 
   <div class="bar"><h2>Assistent</h2></div>
   <p class="meta" id="anote">Fragt Claude mit deinem aktuellen Bestand als Grundlage.</p>
@@ -566,7 +590,15 @@ form.add textarea{grid-column:1/-1}
   </form>
   <div class="ans" id="ans">Noch keine Frage gestellt.</div>
   <div id="src" class="meta"></div>
-  </details>
+  </div>
+  <div class="kipane" id="kp-kosten" hidden>
+   <div class="note"><label class="meta" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="kk_show" style="min-height:auto;width:auto;flex:none"> Token- und Credit-Kosten anzeigen (Schätzung – eigentlich zahlst du die Abos)</label></div>
+   <div id="kk_use"></div>
+   <div class="grp">KI-Abos (zählen in Finanzen als Ausgaben)</div>
+   <div class="list" id="kk_abos"></div>
+   <form class="add" id="aboform"><input id="ab_name" placeholder="Name, z. B. Meshy Pro" aria-label="Abo-Name" required><select id="ab_ki" aria-label="KI"><option>Claude</option><option>ChatGPT</option><option>Gemini</option><option>Meshy</option><option>Andere</option></select><input id="ab_chf" type="number" step="0.05" min="0" placeholder="CHF pro Monat" aria-label="CHF pro Monat" required><label class="meta">seit<input id="ab_seit" type="month" aria-label="seit"></label><label class="meta">bis<input id="ab_bis" type="month" aria-label="bis (leer = läuft)"></label><button class="btn" type="submit">Abo hinzufügen</button></form>
+   <details class="addbox"><summary>Preise für die Schätzung</summary><form class="add" id="kk_pform"></form></details>
+  </div>
  </section>
 </main>
 <div class="toast" id="toast" role="status"></div>
@@ -577,14 +609,13 @@ form.add textarea{grid-column:1/-1}
 {
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const S={fil:[],eq:[],pur:[],jobs:[],req:[],proj:[],wart:[],inv:[],st:[],inp:[],printer:null};
-const C={filaments:'fil',equipment:'eq',purchases:'pur',jobs:'jobs',requests:'req',projects:'proj',maintenance:'wart',invoices:'inv',station:'st',inputs:'inp'};
+const S={fil:[],eq:[],pur:[],jobs:[],req:[],proj:[],wart:[],inv:[],st:[],inp:[],chat:[],kiu:[],abo:[],printer:null};
+const C={filaments:'fil',equipment:'eq',purchases:'pur',jobs:'jobs',requests:'req',projects:'proj',maintenance:'wart',invoices:'inv',station:'st',inputs:'inp',chats:'chat',kiusage:'kiu',abos:'abo'};
 let ready=false;const READY=()=>ready;
-const BASE_DEFAULT='C:\\Users\\d-kur\\OneDrive\\Dokumente\\Privat\\Dokumente\\Hobby\\3d druck';
+const BASE_PARENT='C:\\Users\\d-kur\\OneDrive\\Dokumente\\Privat\\Dokumente\\Hobby\\';const BASE_NAMES=['Konstruktions-Hub','3d druck'];let BASE_DEFAULT=BASE_PARENT+BASE_NAMES[1];
 const DATAFILE='00_HUB\\hub-daten.json';
 const MS_CLIENT_ID='4dff5c63-70fe-48f3-a39b-67a345816937'; // Azure App-Registrierung (Web-App-Modus)
-const GRAPH_REL='/Privat/Dokumente/Hobby/3d druck/00_HUB/hub-daten.json';
-const GRAPH_CAND=['/me/drive/special/documents:'+GRAPH_REL,'/me/drive/root:/Dokumente'+GRAPH_REL,'/me/drive/root:/Documents'+GRAPH_REL];
+const GRAPH_CAND=['Konstruktions-Hub','3d druck'].flatMap(n=>{const r='/Privat/Dokumente/Hobby/'+n+'/00_HUB/hub-daten.json';return['/me/drive/special/documents:'+r,'/me/drive/root:/Dokumente'+r,'/me/drive/root:/Documents'+r]});
 let GRAPH_PATH=null;
 const AREAS=[['06_Slices','Slices'],['04_Konstruktionen','Konstruktionen'],['02_Kundenauftraege','Kundenaufträge'],['05_Modelle','Modelle'],['08_Testdrucke_Kalibrierung','Testdrucke'],['slices','slices (alt)'],['DESIGNS','DESIGNS (alt)'],['Bestellungen','Bestellungen (alt)']];
 const EXT=/\.(3mf|stl|step|stp|obj|gcode)$/i;
@@ -599,7 +630,7 @@ const base=()=>ls.get('hub3d-base')||BASE_DEFAULT;
 const join=(...p)=>p.join('\\');
 
 /* ---------- Daten: Snapshot, Merge, Speichern ---------- */
-function snapshot(){return{version:1,gespeichert:new Date().toISOString(),filaments:S.fil,equipment:S.eq,purchases:S.pur,jobs:S.jobs,requests:S.req,projects:S.proj,maintenance:S.wart,invoices:S.inv,station:S.st,inputs:S.inp,printer:S.printer}}
+function snapshot(){return{version:1,gespeichert:new Date().toISOString(),filaments:S.fil,equipment:S.eq,purchases:S.pur,jobs:S.jobs,requests:S.req,projects:S.proj,maintenance:S.wart,invoices:S.inv,station:S.st,inputs:S.inp,chats:S.chat,kiusage:S.kiu,abos:S.abo,printer:S.printer}}
 function mergeInto(target,src){ // neuere Einträge (geaendert) gewinnen
  if(!src)return 0;let n=0;
  for(const[c,k]of Object.entries(C)){for(const r of src[c]||[]){if(!r||!r.id)continue;const i=target[k].findIndex(x=>x.id===r.id);
@@ -677,7 +708,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-fdel],[dat
  if(!confirm('Wirklich '+what+' löschen? (Wird auch aus den Excel-Listen entfernt.)'))return;save(c,id,{geloescht:true},'Gelöscht');afterAdd()},true);
 let xwt=null;function afterAdd(){addLists();if(typeof desk!=='undefined'&&desk?.fs&&typeof excelSync==='function'){clearTimeout(xwt);xwt=setTimeout(()=>excelSync(true),8000)}}
 /* ---------- Ansichten ---------- */
-function route(){const h=(location.hash||'#start').slice(1);const ok=['start','eingabe','dashboard','uebersicht','projekte','filament','dateien','ausstattung','einkaeufe','auftraege','finanzen','claude','station'];let v=h==='assistent'?'claude':ok.includes(h)?h:(h?'dashboard':'start');if(/^f\//.test(h)){v='filament';setTimeout(()=>focusSpool(h.slice(2)),300)}
+function route(){const h=(location.hash||'#start').slice(1);const ok=['start','eingabe','dashboard','uebersicht','projekte','filament','dateien','ausstattung','einkaeufe','auftraege','finanzen','ki','station'];let v=(h==='assistent'||h==='claude')?'ki':ok.includes(h)?h:(h?'dashboard':'start');if(/^f\//.test(h)){v='filament';setTimeout(()=>focusSpool(h.slice(2)),300)}
  document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));if(v==='finanzen'&&typeof finanzen==='function')setTimeout(()=>{try{finanzen()}catch(e){}},0);if(v==='station'&&typeof station==='function')setTimeout(()=>{try{station()}catch(e){console.error(e)}},0);if(v==='dashboard'&&typeof dashboard==='function')setTimeout(()=>{try{dashboard()}catch(e){}},0)}
 addEventListener('hashchange',()=>{route();startView(false)});route();
@@ -800,7 +831,7 @@ function drawFiles(){
  if(desk?.fs){note.textContent=slicers.length?`Desktop-App mit Ordnerzugriff. Gefundene Slicer: ${slicers.map(s=>s[0]).join(', ')}. Ein Klick öffnet die Datei direkt.`:'Desktop-App mit Ordnerzugriff, aber kein Slicer gefunden. «Öffnen» nutzt das Standardprogramm.'}
  else if(dir&&dir.name!=='00_HUB')note.textContent='Ordner verbunden. Der Browser kann keine Programme starten: «Pfad kopieren», dann in Bambu Studio Strg+O und einfügen. In der Windows-App öffnet ein Klick die Datei direkt im Slicer.';
  else if(MODE==='db')note.textContent='Dateien sieht der Hub, wenn er als Windows-App installiert ist (Knopf oben) oder als Datei aus 00_HUB im Ordner geöffnet und mit «Ordner verbinden» verknüpft wird.';
- else note.textContent='Zum Anzeigen der Dateien oben «Ordner verbinden» drücken und den Ordner «3d druck» wählen (Chrome oder Edge).';
+ else note.textContent='Zum Anzeigen der Dateien oben «Ordner verbinden» drücken und den Ordner «Konstruktions-Hub» (früher «3d druck») wählen (Chrome oder Edge).';
  const q=$('dq').value.toLowerCase(),k=$('dk').value;
  const l=files.filter(f=>(!k||f.area===k)&&(!q||f.rel.toLowerCase().includes(q))).slice(0,300);
  const ic={'3mf':'#8fd3ff',stl:'#7fdcae',step:'#b9a6ff',stp:'#b9a6ff',obj:'#f5c26b',gcode:'#ff9a9a'};
@@ -815,7 +846,7 @@ async function openFile(f,si){
 }
 $('dq').oninput=drawFiles;$('dk').onchange=drawFiles;$('b-rescan').onclick=rescan;
 
-function all(){try{eingabe()}catch(e){console.error(e)}try{startFacts();startView(true);addLists()}catch(e){console.error(e)}try{station()}catch(e){console.error(e)}invoices();finanzen();try{dashboard()}catch(e){console.error(e)}head();overview();filament();equipment();purchases();jobs();projects();maintenance();if(ready){scheduleRecon();if(!S.wart.length)seedMaint()}}
+function all(){try{eingabe()}catch(e){console.error(e)}try{if(typeof kiCur!=='undefined'){if(CHAT_KI.includes(kiCur))clRender();else if(kiCur==='meshy')msRender();else if(kiCur==='kosten')kkRender()}}catch(e){console.error(e)}try{startFacts();startView(true);addLists()}catch(e){console.error(e)}try{station()}catch(e){console.error(e)}invoices();finanzen();try{dashboard()}catch(e){console.error(e)}head();overview();filament();equipment();purchases();jobs();projects();maintenance();if(ready){scheduleRecon();if(!S.wart.length)seedMaint()}}
 function focusSpool(id){$('fq').value='';$('fs').value='';filament();const r=$('sp-'+id);if(!r)return toast('Spule '+id+' nicht gefunden');r.scrollIntoView({block:'center'});r.style.borderColor='var(--baby)';$('g-'+id)?.focus()}
 
 
@@ -900,7 +931,7 @@ async function graphUpload(rel,file){
 async function toEingang(fl){
  fl=[...fl];if(!fl.length)return;const proj=clean($('dr_proj').value);const ged=$('dr_ged').checked;
  const parts=['00_EINGANG',...(ged?['gedruckt']:proj?[proj]:[])];const out=$('dr_out');let ok=0,err='';
- if(MODE!=='graph'&&!desk?.fs&&!(dir&&dir.name!=='00_HUB')){out.textContent=dir?'Bitte den ganzen Ordner «3d druck» verbinden (nicht nur 00_HUB).':MODE==='db'?'Im Online-Hub geht das Ablegen nicht direkt: Datei hier im Chat an Claude senden, oder Web-App bzw. Windows-App nutzen.':'Zuerst oben «Ordner verbinden» (ganzer Ordner «3d druck») oder in der Web-App mit Microsoft anmelden.';return}
+ if(MODE!=='graph'&&!desk?.fs&&!(dir&&dir.name!=='00_HUB')){out.textContent=dir?'Bitte den ganzen Ordner «Konstruktions-Hub» (früher «3d druck») verbinden (nicht nur 00_HUB).':MODE==='db'?'Im Online-Hub geht das Ablegen nicht direkt: Datei hier im Chat an Claude senden, oder Web-App bzw. Windows-App nutzen.':'Zuerst oben «Ordner verbinden» (ganzer Ordner «3d druck») oder in der Web-App mit Microsoft anmelden.';return}
  for(const f of fl){const name=clean(f.name);out.textContent=`Lade ${name} … (${ok+1}/${fl.length})`;
   try{if(MODE==='graph')await graphUpload(parts.join('/')+'/'+name,f);
    else if(desk?.fs){const p=join(base(),...parts);await desk.fs.mkdir(p,{recursive:true}).catch(()=>{});await desk.fs.writeFile(join(p,name),new Uint8Array(await f.arrayBuffer()))}
@@ -987,7 +1018,7 @@ function dashboard(){
 /* ---------- Finanzen ---------- */
 const FS={strom:0.32,kw:0.15,masch:0.2,fehl:0.1,freunde:15,gewerbe:30,marge:0.2,nach:10,einr:15,gph:15,rund:0.05}; // aus Rechnungstool > Einstellungen
 const PTYP=['Freunde','Gewerblich','Gewerblich + Marge','Material (ohne Lohn)','Nur Filament'];const ptyp=p=>p.preistyp||(/nur filament/i.test(p.abrechnung||'')?'Nur Filament':'Freunde');
-const FKAT=['Filament','Zubehör & Werkzeug','Ersatzteile','Drucker & Geräte','Sonstiges'];
+const FKAT=['Filament','Zubehör & Werkzeug','Ersatzteile','Drucker & Geräte','KI & Software','Sonstiges'];
 const chf=v=>'CHF '+(Math.round((+v||0)*100)/100).toLocaleString('de-CH',{minimumFractionDigits:2,maximumFractionDigits:2});
 const chf0=v=>(Math.round(+v||0)).toLocaleString('de-CH');
 function kgPreis(mat,farbe,hersteller){const f=S.fil.find(x=>x.preis&&nm(x.material)===nm(mat)&&(!farbe||String(x.farbe||'').toLowerCase()===String(farbe).toLowerCase()));if(f)return +f.preis/((+f.netto||1000)/1000);
@@ -1002,8 +1033,8 @@ function calcProj(p){const pos=p.positionen||[];let mat=0,fil=0,h=0,est=false,st
  const inv=projInvoice(p);let verkauf=kalk,quelle='kalkuliert';if(inv&&inv.betrag!=null){verkauf=+inv.betrag;quelle='Rechnung '+inv.nr}else if(p.verkaufspreis!=null&&p.verkaufspreis!==''){verkauf=+p.verkaufspreis;quelle='fixer Preis'}
  return{mat,strom,masch,kosten,h,arbeit,kalk,verkauf,quelle,gewinn:verkauf-kosten,est,inv,typ:t}}
 function finLine(p){const c=calcProj(p);if(!c.kosten&&!c.inv)return'';
- if(p.typ!=='Kundenauftrag'&&!p.kunde)return `<div class="fcalc"><span>Kosten <b>${chf(c.kosten)}</b>${c.est?' ~':''}</span><span>Druckzeit <b>${c.est?'~':''}${c.h.toFixed(1)} h</b></span><span>Material ${chf(c.mat)}</span></div>`;
- return `<div class="fcalc"><span>Kosten <b>${chf(c.kosten)}</b>${c.est?' ~':''}</span><span>Verkauf <b>${chf(c.verkauf)}</b> (${esc(c.quelle)})</span><span>Gewinn <b class="${c.gewinn>=0?'pos':'neg'}">${chf(c.gewinn)}</b></span><span>Zeit ${c.est?'~':''}${c.h.toFixed(1)} h Druck · ${c.arbeit.toFixed(1)} h Arbeit</span></div>`}
+ if(p.typ!=='Kundenauftrag'&&!p.kunde)return `<div class="fcalc"><span>Kosten <b>${chf(c.kosten)}</b>${c.est?' ~':''}</span><span>Druckzeit <b>${c.est?'~':''}${c.h.toFixed(1)} h</b></span><span>Material ${chf(c.mat)}</span>${kiShow()&&kiProjCost(p.id)>0?`<span>KI ~${chf2(kiProjCost(p.id))}</span>`:''}</div>`;
+ return `<div class="fcalc"><span>Kosten <b>${chf(c.kosten)}</b>${c.est?' ~':''}</span><span>Verkauf <b>${chf(c.verkauf)}</b> (${esc(c.quelle)})</span><span>Gewinn <b class="${c.gewinn>=0?'pos':'neg'}">${chf(c.gewinn)}</b></span><span>Zeit ${c.est?'~':''}${c.h.toFixed(1)} h Druck · ${c.arbeit.toFixed(1)} h Arbeit</span>${kiShow()&&kiProjCost(p.id)>0?`<span>KI ~${chf2(kiProjCost(p.id))}</span>`:''}</div>`}
 function purKat(p){if(p.kategorie)return p.kategorie;const a=String(p.artikel||'').toLowerCase();if(p.auto||/filament|\bpla\b|petg|\btpu\b|\basa\b|\babs\b|spule/.test(a))return'Filament';if(/hotend|düse|duese|nozzle|ersatz|riemen|lüfter|heizbett|extruder|platte|plate/.test(a))return'Ersatzteile';if(/drucker|p2s|ams|trockner|dryer/.test(a))return'Drucker & Geräte';if(/schraube|mutter|magnet|kleber|werkzeug|zange|entgrat|spachtel|insert|zubehör/.test(a))return'Zubehör & Werkzeug';return'Sonstiges'}
 const BUY=['Bestellt','Unterwegs','Geliefert'];
 let ftipEl;function ftip(R){if(!ftipEl){ftipEl=document.createElement('div');ftipEl.id='ftip';ftipEl.hidden=true;document.body.append(ftipEl)}
@@ -1028,7 +1059,7 @@ function finanzen(){
  const ys=$('fyear'),cur=ys.value||'alle';ys.innerHTML=['alle',...[...yrs].sort().reverse()].map(y=>`<option value="${y}"${y===cur?' selected':''}>${y==='alle'?'Gesamt':y}</option>`).join('');
  const inY=d=>cur==='alle'||String(d||'').startsWith(cur);
  const sum=(l,k)=>l.reduce((a,x)=>a+(+x[k]||0),0);
- const allOut=live(S.pur).filter(p=>BUY.includes(p.status)&&p.preis!=null&&p.preis!=='');
+ const allOut=[...live(S.pur).filter(p=>BUY.includes(p.status)&&p.preis!=null&&p.preis!==''),...aboOut()];
  const out=allOut.filter(p=>inY(p.datum));
  const paid=live(S.inv).filter(i=>i.bezahlt_am&&inY(i.bezahlt_am)),open=live(S.inv).filter(i=>!i.bezahlt_am);
  const A=sum(out,'preis'),E=sum(paid,'betrag'),O=sum(open,'betrag'),G=E-A;
@@ -1073,13 +1104,13 @@ function finanzen(){
  // Tabelle Projekte & Aufträge
  const all=live(S.proj).filter(p=>(p.positionen||[]).length).sort((a,b)=>(b.typ==='Kundenauftrag'||b.kunde?1:0)-(a.typ==='Kundenauftrag'||a.kunde?1:0)||(b.geaendert||0)-(a.geaendert||0));let tk=0,tv=0,th=0,ta=0;
  $('fjobs').innerHTML=all.length?all.map(p=>{const c=calcProj(p),kunde=p.typ==='Kundenauftrag'||!!p.kunde;tk+=c.kosten;th+=c.h;ta+=c.arbeit;if(kunde)tv+=c.verkauf;
-  return`<tr><td><b>${esc(p.name)}</b><div class="meta">${esc(p.status||'')}${p.archiviert?' · archiviert':''}${p.kunde?' · '+esc(p.kunde):''}</div></td><td>${kunde?'<span class="tag" style="background:var(--baby);color:#071425">Auftrag</span>':esc(p.typ||'Projekt')}</td><td>${c.est?'~':''}${c.h.toFixed(1)} h</td><td>${c.arbeit.toFixed(1)} h</td><td>${chf(c.kosten)}<div class="meta">Material ${chf(c.mat)} · Strom/Maschine ${chf(c.strom+c.masch)}</div></td><td>${kunde?chf(c.verkauf)+`<div class="meta">${esc(c.quelle)}</div>`:'–'}</td><td style="color:${!kunde?'var(--mut)':c.gewinn>=0?'var(--ok)':'var(--hot)'}">${kunde?chf(c.gewinn):'–'}</td></tr>`}).join('')
+  return`<tr><td><b>${esc(p.name)}</b><div class="meta">${esc(p.status||'')}${p.archiviert?' · archiviert':''}${p.kunde?' · '+esc(p.kunde):''}${kiShow()&&kiProjCost(p.id)>0?' · KI ~'+chf2(kiProjCost(p.id)):''}</div></td><td>${kunde?'<span class="tag" style="background:var(--baby);color:#071425">Auftrag</span>':esc(p.typ||'Projekt')}</td><td>${c.est?'~':''}${c.h.toFixed(1)} h</td><td>${c.arbeit.toFixed(1)} h</td><td>${chf(c.kosten)}<div class="meta">Material ${chf(c.mat)} · Strom/Maschine ${chf(c.strom+c.masch)}</div></td><td>${kunde?chf(c.verkauf)+`<div class="meta">${esc(c.quelle)}</div>`:'–'}</td><td style="color:${!kunde?'var(--mut)':c.gewinn>=0?'var(--ok)':'var(--hot)'}">${kunde?chf(c.gewinn):'–'}</td></tr>`}).join('')
   +`<tr><td><b>Total</b></td><td></td><td><b>${th.toFixed(1)} h</b></td><td><b>${ta.toFixed(1)} h</b></td><td><b>${chf(tk)}</b></td><td><b>${chf(tv)}</b></td><td><b>${chf(tv-sum(all.filter(p=>p.typ==='Kundenauftrag'||p.kunde).map(p=>calcProj(p)),'kosten'))}</b></td></tr>`:'<tr><td colspan="7" class="meta">Noch keine Projekte mit Teilen.</td></tr>';
  // Ausgabenliste
  {const kf=$('fkfilt'),kv=kf.value||'';kf.innerHTML=['',...FKAT].map(k=>`<option value="${esc(k)}"${k===kv?' selected':''}>${k||'Alle Kategorien'}</option>`).join('');
   const L2=out.filter(p=>!kv||purKat(p)===kv).sort((a,b)=>String(b.datum||'').localeCompare(String(a.datum||'')));
   const tot=L2.reduce((a,p)=>a+(+p.preis||0)*1,0);
-  $('fexp').innerHTML=L2.length?L2.map(p=>`<tr><td>${esc(p.datum||'')}</td><td><b>${esc(p.artikel||'')}</b>${+p.menge>1?` <span class="meta">× ${esc(p.menge)}</span>`:''}${p.bestellnr?`<div class="meta">${esc(p.bestellnr)}</div>`:''}</td><td><select data-fk="${esc(p.id)}" aria-label="Kategorie">${FKAT.map(k=>`<option${k===purKat(p)?' selected':''}>${k}</option>`).join('')}</select></td><td>${esc(p.shop||'')}</td><td style="text-align:right;font-family:var(--mono)">${chf(p.preis)}</td></tr>`).join('')+`<tr><td></td><td><b>Total</b> <span class="meta">${L2.length} Posten</span></td><td></td><td></td><td style="text-align:right;font-family:var(--mono)"><b>${chf(tot)}</b></td></tr>`:'<tr><td colspan="5" class="meta">Keine Ausgaben in diesem Zeitraum.</td></tr>';
+  $('fexp').innerHTML=L2.length?L2.map(p=>`<tr><td>${esc(p.datum||'')}</td><td><b>${esc(p.artikel||'')}</b>${+p.menge>1?` <span class="meta">× ${esc(p.menge)}</span>`:''}${p.bestellnr?`<div class="meta">${esc(p.bestellnr)}</div>`:''}</td><td>${p.virtual?'KI &amp; Software <span class="meta">(Abo)</span>':`<select data-fk="${esc(p.id)}" aria-label="Kategorie">${FKAT.map(k=>`<option${k===purKat(p)?' selected':''}>${k}</option>`).join('')}</select>`}</td><td>${esc(p.shop||'')}</td><td style="text-align:right;font-family:var(--mono)">${chf(p.preis)}</td></tr>`).join('')+`<tr><td></td><td><b>Total</b> <span class="meta">${L2.length} Posten</span></td><td></td><td></td><td style="text-align:right;font-family:var(--mono)"><b>${chf(tot)}</b></td></tr>`:'<tr><td colspan="5" class="meta">Keine Ausgaben in diesem Zeitraum.</td></tr>';
   $('fexp').querySelectorAll('[data-fk]').forEach(sel=>sel.onchange=()=>save('purchases',sel.dataset.fk,{kategorie:sel.value},'Kategorie gespeichert'))}
  if(!$('ff_k').options.length){$('ff_k').innerHTML=FKAT.map(k=>`<option>${k}</option>`).join('');$('ff_d').value=today()}
 }
@@ -1373,6 +1404,7 @@ async function graphImgs(){if(ST_IMG.ist||!GRAPH_PATH||window.__gi)return;window
 async function autoGraph(){try{const r=await gfetch(GRAPH_PATH.replace(/hub-daten\.json$/,'System/automatik_log.txt')+':/content');if(!r.ok)return;const l=(await r.text()).trim().split(/\r?\n/);const last=l[l.length-1]||'';$('autostat').textContent=(last?`zuletzt: ${last.slice(0,16).replace('T',' ')}`:'')+' · sofort starten: Windows-App oder 00_HUB\\Automatik starten\\Windows-Automatik jetzt.bat'}catch(e){}}
 
 async function afterAccess(){
+ if(!ls.get('hub3d-base')){for(const n of BASE_NAMES){try{await desk.fs.readFile(BASE_PARENT+n+'\\00_HUB\\hub-daten.json','utf8');BASE_DEFAULT=BASE_PARENT+n;break}catch(e){}}}
  $('modepill').textContent='Windows-App · Ordner wird gelesen …';
  $('b-studio').hidden=false;$('b-folder').hidden=false;$('b-excel').hidden=false;$('b-excel').onclick=()=>excelSync(false);
  $('b-studio').onclick=()=>{const s=slicers.find(x=>x[0]==='Bambu Studio');if(!s)return toast('Bambu Studio nicht gefunden');const c=desk.childProcess.spawn(s[1],[]);c.on('error',e=>toast(e.message))};
@@ -1548,21 +1580,24 @@ async function loadKeys(){if(!canFiles())return null;try{KEYS=JSON.parse(await f
 async function saveKeys(k){await fsWrite(KEYFILE,JSON.stringify(k,null,1));KEYS=k;keyBox();toast('Schlüssel auf OneDrive gespeichert')}
 const hasKey=n=>!!(KEYS&&KEYS[n]&&String(KEYS[n]).length>10);
 function keyBox(){const b=$('in_keys');if(!b)return;
- if(!canFiles()){b.innerHTML='<b>Schnittstellen</b> <span class="meta">· Meshy, ChatGPT und Claude-API laufen in der Web-App (Browser) und in der Windows-App. Hier im Online-Hub nicht – Claude-Chat geht trotzdem.</span>';return}
+ if(!canFiles()){b.innerHTML='<b>Schnittstellen</b> <span class="meta">· Meshy, ChatGPT, Gemini und Claude-API laufen in der Web-App (Browser) und in der Windows-App. Hier im Online-Hub nicht – Claude-Chat geht trotzdem.</span>';return}
  const st=n=>hasKey(n)?'<span class="tag" style="color:var(--ok)">hinterlegt ✓</span>':'<span class="tag">fehlt</span>';
- b.innerHTML=`<b>Schnittstellen</b> <span class="meta">· Schlüssel liegen in 00_HUB\\System\\schluessel (OneDrive), nie in hub-daten.json oder auf GitHub. Tipp: bei Meshy und OpenAI ein Ausgabenlimit setzen.</span>
+ b.innerHTML=`<b>Schnittstellen</b> <span class="meta">· Schlüssel liegen in 00_HUB\\System\\schluessel (OneDrive), nie in hub-daten.json oder auf GitHub. Tipp: bei Meshy, OpenAI und Google ein Ausgabenlimit setzen.</span>
  <div class="autorow"><div><b>Meshy</b> ${st('meshy')} <span class="meta">Idee/Skizze → 3D-Modell (STL/3MF)</span></div></div>
  <div class="autorow"><div><b>ChatGPT (OpenAI)</b> ${st('openai')} <span class="meta">Konzeptbilder und Ideen ausformulieren</span></div></div>
+ <div class="autorow"><div><b>Gemini (Google)</b> ${st('gemini')} <span class="meta">Chat, Ideen und Spezifikationen</span></div></div>
  <div class="autorow"><div><b>Claude (Anthropic-API)</b> ${st('anthropic')} <span class="meta">nur für den Claude-Tab in der Web-App; Online-Hub und Windows-App brauchen keinen Schlüssel</span></div></div>
  <details class="addbox"><summary>Schlüssel eintragen / ändern</summary><form class="add" id="keyform" autocomplete="off">
   <input type="password" id="k_meshy" placeholder="Meshy API-Key (msy_…)" aria-label="Meshy API-Key">
   <input type="password" id="k_openai" placeholder="OpenAI API-Key (sk-…)" aria-label="OpenAI API-Key">
+  <input type="password" id="k_gem" placeholder="Gemini API-Key (AIza…)" aria-label="Gemini API-Key">
   <input type="password" id="k_anth" placeholder="Anthropic API-Key (sk-ant-…)" aria-label="Anthropic API-Key">
   <input id="k_oimg" placeholder="Bildmodell (gpt-image-1)" aria-label="OpenAI Bildmodell">
   <input id="k_otxt" placeholder="Textmodell (gpt-4.1-mini)" aria-label="OpenAI Textmodell">
+  <input id="k_gmod" placeholder="Gemini-Modell (gemini-2.5-flash)" aria-label="Gemini-Modell">
   <button class="btn" type="submit">Speichern</button><span class="meta">Leere Felder bleiben unverändert.</span></form></details>`;
  $('keyform').onsubmit=async e=>{e.preventDefault();const k={...(KEYS||{})};const v=i=>$(i).value.trim();
-  if(v('k_meshy'))k.meshy=v('k_meshy');if(v('k_openai'))k.openai=v('k_openai');if(v('k_anth'))k.anthropic=v('k_anth');if(v('k_oimg'))k.openai_bild=v('k_oimg');if(v('k_otxt'))k.openai_text=v('k_otxt');
+  if(v('k_meshy'))k.meshy=v('k_meshy');if(v('k_openai'))k.openai=v('k_openai');if(v('k_anth'))k.anthropic=v('k_anth');if(v('k_oimg'))k.openai_bild=v('k_oimg');if(v('k_otxt'))k.openai_text=v('k_otxt');if(v('k_gem'))k.gemini=v('k_gem');if(v('k_gmod'))k.gemini_modell=v('k_gmod');
   try{await saveKeys(k);e.target.reset()}catch(er){toast('Speichern fehlgeschlagen: '+er.message)}};
 }
 /* ---------- Web-Aufrufe (Browser direkt; Windows-App notfalls über curl) ---------- */
@@ -1594,7 +1629,7 @@ async function meshyStart(x,quelle){
 let mpT=null;
 async function meshyPoll(){clearTimeout(mpT);if(!hasKey('meshy'))return;const run=live(S.inp).filter(x=>x.meshy&&['PENDING','IN_PROGRESS'].includes(x.meshy.status));
  for(const x of run){try{const j=await apiCall(`${MESHY}/tasks/${x.meshy.id}`,{headers:mh()});const o=j.output||j;const m={...x.meshy,status:j.status,progress:j.progress||0};
-  if(j.status==='SUCCEEDED'){m.urls=o.model_urls||j.model_urls||{};m.thumb=o.thumbnail_url||j.thumbnail_url||null;m.credits=j.consumed_credits}
+  if(j.status==='SUCCEEDED'){m.urls=o.model_urls||j.model_urls||{};m.thumb=o.thumbnail_url||j.thumbnail_url||null;m.credits=j.consumed_credits;if(!x.meshy.geloggt){m.geloggt=1;kiLog({ki:'meshy',credits:+j.consumed_credits||20,...(j.consumed_credits?{}:{geschaetzt:true}),eingabe_id:x.id,art:x.meshy.typ})}}
   if(j.status==='FAILED'){m.fehler=(j.task_error&&j.task_error.message)||'fehlgeschlagen'}
   await upd(x,{meshy:m},j.status==='SUCCEEDED'?'Meshy-Modell fertig':null)}catch(e){}}
  await meshySave();
@@ -1611,20 +1646,11 @@ async function meshySave(){if(!canFiles())return;
 async function gptBild(x){if(!hasKey('openai'))return toast('OpenAI-Schlüssel fehlt (Eingabe → Schnittstellen)');toast('ChatGPT zeichnet ein Konzeptbild …');
  try{const j=await apiCall('https://api.openai.com/v1/images/generations',{method:'POST',headers:{Authorization:'Bearer '+KEYS.openai,'Content-Type':'application/json'},
   body:JSON.stringify({model:KEYS.openai_bild||'gpt-image-1',size:'1024x1024',prompt:`Produktkonzept für einen 3D-Druck (FDM, einfarbig, gut druckbar, neutraler Hintergrund, eine Ansicht schräg von vorne): ${x.titel}. ${x.text||''}`.slice(0,3800)})});
-  const b64=j.data?.[0]?.b64_json;if(!b64)throw new Error('kein Bild erhalten');const bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));const n=`konzept_${(x.konzept||[]).length+1}.png`;const p=inDir(x)+'/02_Konzept/'+n;await fsWrite(p,new Blob([bin],{type:'image/png'}));
+  kiLog({ki:'chatgpt',modell:KEYS.openai_bild||'gpt-image-1',bilder:1,eingabe_id:x.id,art:'Konzeptbild'});const b64=j.data?.[0]?.b64_json;if(!b64)throw new Error('kein Bild erhalten');const bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));const n=`konzept_${(x.konzept||[]).length+1}.png`;const p=inDir(x)+'/02_Konzept/'+n;await fsWrite(p,new Blob([bin],{type:'image/png'}));
   await upd(x,{konzept:[...(x.konzept||[]),{name:n,pfad:p,von:'ChatGPT'}],stufe:['neu'].includes(x.stufe)?'konzept':x.stufe},'Konzeptbild gespeichert');inShow(x.id)}catch(e){toast('ChatGPT: '+e.message)}}
 async function gptText(x){if(!hasKey('openai'))return toast('OpenAI-Schlüssel fehlt');toast('ChatGPT formuliert aus …');
  try{const j=await apiCall('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+KEYS.openai,'Content-Type':'application/json'},body:JSON.stringify({model:KEYS.openai_text||'gpt-4.1-mini',messages:[{role:'system',content:'Du hilfst bei 3D-Druck-Konstruktionen (Bambu Lab P2S, FDM). Schreibe auf Deutsch (Schweiz, ss statt ß), knapp: Zweck, Hauptmasse in mm (Annahmen markieren), Material, Druckausrichtung, offene Fragen.'},{role:'user',content:`${x.titel}\n${x.text||''}`}]})});
-  const t=j.choices?.[0]?.message?.content;if(!t)throw new Error('keine Antwort');await upd(x,{spec:t,verlauf:[...(x.verlauf||[]),{t:Date.now(),text:'ChatGPT: Spezifikation ausformuliert'}]},'Spezifikation ergänzt');inShow(x.id)}catch(e){toast('ChatGPT: '+e.message)}}
-/* ---------- Claude (Online-Hub/Windows-App über Claude, Web-App über Anthropic-API) ---------- */
-async function claudeAsk(msgs,images,onText){
- if(sample){const r=await sample(msgs,{cache:false,modelTier:'default',...(images?.length?{images}:{}),onText:onText?({text})=>onText(text):undefined});return r.text}
- if(!hasKey('anthropic'))throw new Error('Claude-Schlüssel fehlt: in der Web-App unter Eingabe → Schnittstellen eintragen (oder Online-Hub/Windows-App nutzen)');
- const conv=msgs.map(m=>({role:m.role,content:m.content}));
- if(images?.length){const last=conv[conv.length-1];const parts=[];for(const b of images){const bin=new Uint8Array(await b.arrayBuffer());let s='';for(let i=0;i<bin.length;i+=0x8000)s+=String.fromCharCode.apply(null,bin.subarray(i,i+0x8000));parts.push({type:'image',source:{type:'base64',media_type:b.type||'image/png',data:btoa(s)}})}parts.push({type:'text',text:last.content});last.content=parts}
- const j=await apiCall('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'x-api-key':KEYS.anthropic,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true','content-type':'application/json'},body:JSON.stringify({model:KEYS.claude_modell||'claude-sonnet-5-5',max_tokens:2000,messages:conv})});
- return (j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('\n');
-}
+  kiLog({ki:'chatgpt',modell:KEYS.openai_text||'gpt-4.1-mini',tin:j.usage?.prompt_tokens||0,tout:j.usage?.completion_tokens||0,eingabe_id:x.id,art:'Spezifikation'});const t=j.choices?.[0]?.message?.content;if(!t)throw new Error('keine Antwort');await upd(x,{spec:t,verlauf:[...(x.verlauf||[]),{t:Date.now(),text:'ChatGPT: Spezifikation ausformuliert'}]},'Spezifikation ergänzt');inShow(x.id)}catch(e){toast('ChatGPT: '+e.message)}}
 /* ---------- Spracheingabe ---------- */
 async function micFor(btn,target){
  if(dictNS===undefined)dictNS=window.claude?.use?await claude.use('dictation').catch(()=>null):null;
@@ -1677,6 +1703,7 @@ async function inDetail(id){const x=S.inp.find(y=>y.id===id);const box=$('in_det
    <button class="btn alt" data-ina="claude">Mit Claude ausarbeiten</button>
    <button class="btn alt" data-ina="gpttxt">ChatGPT: ausformulieren</button>
    <button class="btn alt" data-ina="gptimg">ChatGPT: Konzeptbild</button>
+   <button class="btn alt" data-ina="gemtxt">Gemini: ausformulieren</button>
    <button class="btn alt" data-ina="meshytxt">Meshy: Text → 3D</button>
    <button class="btn alt" data-ina="meshyimg">Meshy: Bild/Skizze → 3D</button>
    <button class="btn alt" data-ina="bau">Claude konstruiert (technisches Teil)</button>
@@ -1688,7 +1715,7 @@ async function inDetail(id){const x=S.inp.find(y=>y.id===id);const box=$('in_det
   <div class="grp">Konzept</div><div class="inimgs" id="in_kimgs"></div>
   <div class="grp">Modell</div><ul class="inlist">${models||'<li class="meta">noch kein Modell</li>'}</ul><div class="view3d" id="in_3d" hidden><canvas id="in_3dc"></canvas><span class="meta">Ziehen = drehen · Mausrad = zoomen</span></div>
   <div class="grp">Verlauf</div><ul class="inlist small">${(x.verlauf||[]).slice(-12).reverse().map(v=>`<li><span class="meta">${new Date(v.t).toLocaleString('de-CH',{dateStyle:'short',timeStyle:'short'})}</span> ${esc(v.text)}</li>`).join('')||'<li class="meta">–</li>'}</ul>
-  <p class="meta">Ordner: ${esc(inDir(x).replace(/\//g,'\\'))}</p>
+  <p class="meta">Ordner: ${esc(inDir(x).replace(/\//g,'\\'))}</p>${kiShow()&&kiInpCost(x.id)>0?`<p class="meta">KI-Kosten (Schätzung): ${chf2(kiInpCost(x.id))}</p>`:''}
  </div></div>`;
  micFor($('ie_mic'),$('ie_txt'));
  $('in_edit').onsubmit=async e=>{e.preventDefault();await upd(x,{titel:$('ie_tit').value.trim()||x.titel,art:$('ie_art').value,ziel:$('ie_ziel').value,kunde:$('ie_kunde').value.trim(),material:$('ie_mat').value.trim(),farbe:$('ie_farbe').value.trim(),anzahl:Math.max(1,+$('ie_anz').value||1),frist:$('ie_frist').value||null,stufe:$('ie_st').value,text:$('ie_txt').value},'Eingabe geändert')};
@@ -1741,45 +1768,157 @@ async function view3d(rel){const w=$('in_3d'),cv=$('in_3dc');if(!w)return;w.hidd
   if(t.dataset.indel){if(!confirm('Eingabe «'+x.titel+'» löschen? (Dateien im Ordner bleiben)'))return;inOpen=null;return save('inputs',x.id,{geloescht:true},'Eingabe gelöscht')}
   const a=t.dataset.ina;
   if(a==='proj')return inCreateProject(x);
-  if(a==='gptimg')return gptBild(x);if(a==='gpttxt')return gptText(x);
+  if(a==='gptimg')return gptBild(x);if(a==='gpttxt')return gptText(x);if(a==='gemtxt')return gemText(x);
   if(a==='meshytxt')return meshyStart(x,'text');if(a==='meshyimg')return meshyStart(x,'bild');
-  if(a==='claude'){clCtx=x.id;location.hash='#claude';$('cl_q').value=`Arbeite bitte die Eingabe «${x.titel}» aus: Zweck, Masse, Material, Druckausrichtung, offene Fragen.`;return}
+  if(a==='claude'){clCtx=x.id;chatCur.claude=null;location.hash='#ki';kiTab('claude');$('cl_q').value=`Arbeite bitte die Eingabe «${x.titel}» aus: Zweck, Masse, Material, Druckausrichtung, offene Fragen.`;return}
   if(a==='bau')return upd(x,{auftrag_claude:{schritt:'konstruieren',t:Date.now()},stufe:'modell'},'Auftrag an Claude: konstruieren');
   if(a==='frei')return upd(x,{stufe:'freigegeben',freigabe:{t:Date.now()},auftrag_claude:{schritt:'slicen',t:Date.now()}},'Modell freigegeben – Claude slict beim nächsten Cloud-Check');
   if(a==='aend'){const w=prompt('Was soll geändert werden?');if(!w)return;return upd(x,{stufe:'modell',aenderung:w,auftrag_claude:{schritt:'ändern',t:Date.now()}},'Änderung gewünscht: '+w)}
  });
 })();
-/* ---------- Claude-Tab ---------- */
-let clCtx=null,clMsgs=[];try{clMsgs=JSON.parse(localStorage.getItem('hub-chat')||'[]')}catch(e){}
-function clCtxText(){const eg=clCtx&&S.inp.find(x=>x.id===clCtx);
+/* ---------- KI: Kosten-Erfassung ---------- */
+const KIP_DEF={claude_in:2.7,claude_out:13.5,openai_in:0.36,openai_out:1.45,openai_bild:0.04,gemini_in:0.27,gemini_out:2.25,meshy_credit:0.018};
+const KIP_L={claude_in:'Claude-API Input (CHF/1 Mio. Tokens)',claude_out:'Claude-API Output',openai_in:'ChatGPT Input',openai_out:'ChatGPT Output',openai_bild:'ChatGPT Bild (CHF/Bild)',gemini_in:'Gemini Input',gemini_out:'Gemini Output',meshy_credit:'Meshy (CHF/Credit)'};
+function kiP(){try{return{...KIP_DEF,...JSON.parse(ls.get('hub-kipreise')||'{}')}}catch(e){return{...KIP_DEF}}}
+let KISHOW=ls.get('hub-kishow')!=='0';const kiShow=()=>KISHOW;
+const KI_N={claude:'Claude',chatgpt:'ChatGPT',gemini:'Gemini',meshy:'Meshy'};
+function kiCost(u){if(u.abo)return 0;const P=kiP();const pre=u.ki==='chatgpt'?'openai':u.ki;
+ if(u.ki==='meshy')return (+u.credits||0)*P.meshy_credit;
+ return ((+u.tin||0)*(P[pre+'_in']||0)+(+u.tout||0)*(P[pre+'_out']||0))/1e6+(+u.bilder||0)*(P.openai_bild||0)}
+async function kiLog(u){try{const id='ku'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);await put('kiusage',{id,datum:today(),t:Date.now(),...u})}catch(e){}}
+const tok=s=>Math.round(String(s||'').length/4);
+function kiProjCost(pid){const eg=new Set(live(S.inp).filter(x=>x.projekt_id===pid).map(x=>x.id));return live(S.kiu||[]).filter(u=>u.projekt_id===pid||(u.eingabe_id&&eg.has(u.eingabe_id))).reduce((a,u)=>a+kiCost(u),0)}
+function kiInpCost(id){return live(S.kiu||[]).filter(u=>u.eingabe_id===id).reduce((a,u)=>a+kiCost(u),0)}
+const chf2=v=>v>0&&v<0.01?'< CHF 0.01':'CHF '+(Math.round(v*100)/100).toFixed(2);
+/* Abos als monatliche Ausgaben (für Finanzen) */
+function aboOut(){const out=[];const now=new Date();const curM=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+ for(const a of live(S.abo||[])){if(!a.seit||!(+a.chf>0))continue;let [y,m]=a.seit.split('-').map(Number);const end=a.bis&&a.bis<curM?a.bis:curM;let n=0;
+  while(n<240){const k=y+'-'+String(m).padStart(2,'0');if(k>end)break;out.push({id:'abo-'+a.id+'-'+k,artikel:a.name+' (Abo)',kategorie:'KI & Software',shop:a.ki||'',preis:+a.chf,datum:k+'-01',status:'Geliefert',virtual:true});m++;if(m>12){m=1;y++}n++}}
+ return out}
+
+/* ---------- KI: Anfragen an Claude, ChatGPT, Gemini ---------- */
+async function claudeAsk(msgs,images,onText,meta){
+ if(sample){const r=await sample(msgs,{cache:false,modelTier:'default',...(images?.length?{images}:{}),onText:onText?({text})=>onText(text):undefined});
+  kiLog({ki:'claude',abo:true,tin:tok(msgs.map(m=>m.content).join(' ')),tout:tok(r.text),...(meta||{})});return r.text}
+ if(!hasKey('anthropic'))throw new Error('Claude-Schlüssel fehlt: in der Web-App unter Eingabe → Schnittstellen eintragen (oder Online-Hub/Windows-App nutzen)');
+ const conv=msgs.map(m=>({role:m.role,content:m.content}));
+ if(images?.length){const last=conv[conv.length-1];const parts=[];for(const b of images){parts.push({type:'image',source:{type:'base64',media_type:b.type||'image/png',data:await b64(b)}})}parts.push({type:'text',text:last.content});last.content=parts}
+ const j=await apiCall('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'x-api-key':KEYS.anthropic,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true','content-type':'application/json'},body:JSON.stringify({model:KEYS.claude_modell||'claude-sonnet-5-5',max_tokens:2000,messages:conv})});
+ kiLog({ki:'claude',modell:KEYS.claude_modell||'claude-sonnet-5-5',tin:j.usage?.input_tokens||0,tout:j.usage?.output_tokens||0,...(meta||{})});
+ return (j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('\n');
+}
+async function b64(blob){const bin=new Uint8Array(await blob.arrayBuffer());let s='';for(let i=0;i<bin.length;i+=0x8000)s+=String.fromCharCode.apply(null,bin.subarray(i,i+0x8000));return btoa(s)}
+async function gptChat(sys,hist,images,meta){if(!canFiles())throw new Error('ChatGPT läuft in der Web-App (Browser) und in der Windows-App – hier fehlt der Zugriff auf deine Schlüssel.');if(!hasKey('openai'))throw new Error('OpenAI-Schlüssel fehlt (Eingabe → Schnittstellen)');
+ const m=[{role:'system',content:sys},...hist.map(x=>({role:x.role,content:x.content}))];
+ if(images?.length){const last=m[m.length-1];const parts=[{type:'text',text:last.content}];for(const b of images)parts.push({type:'image_url',image_url:{url:`data:${b.type||'image/png'};base64,${await b64(b)}`}});last.content=parts}
+ const model=KEYS.openai_text||'gpt-4.1-mini';
+ const j=await apiCall('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+KEYS.openai,'Content-Type':'application/json'},body:JSON.stringify({model,messages:m})});
+ kiLog({ki:'chatgpt',modell:model,tin:j.usage?.prompt_tokens||0,tout:j.usage?.completion_tokens||0,...(meta||{})});
+ const t=j.choices?.[0]?.message?.content;if(!t)throw new Error('keine Antwort');return t}
+async function gemChat(sys,hist,images,meta){if(!canFiles())throw new Error('Gemini läuft in der Web-App (Browser) und in der Windows-App – hier fehlt der Zugriff auf deine Schlüssel.');if(!hasKey('gemini'))throw new Error('Gemini-Schlüssel fehlt (Eingabe → Schnittstellen)');
+ const contents=hist.map(x=>({role:x.role==='assistant'?'model':'user',parts:[{text:String(x.content)}]}));
+ if(images?.length){const last=contents[contents.length-1];for(const b of images)last.parts.push({inline_data:{mime_type:b.type||'image/png',data:await b64(b)}})}
+ const model=KEYS.gemini_modell||'gemini-2.5-flash';
+ const j=await apiCall(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:'POST',headers:{'x-goog-api-key':KEYS.gemini,'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents})});
+ kiLog({ki:'gemini',modell:model,tin:j.usageMetadata?.promptTokenCount||0,tout:(j.usageMetadata?.candidatesTokenCount||0)+(j.usageMetadata?.thoughtsTokenCount||0),...(meta||{})});
+ const t=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');if(!t)throw new Error(j.promptFeedback?.blockReason?'blockiert: '+j.promptFeedback.blockReason:'keine Antwort');return t}
+async function gemText(x){toast('Gemini formuliert aus …');
+ try{const t=await gemChat('Du hilfst bei 3D-Druck-Konstruktionen (Bambu Lab P2S, FDM). Schreibe auf Deutsch (Schweiz, ss statt ß), knapp: Zweck, Hauptmasse in mm (Annahmen markieren), Material, Druckausrichtung, offene Fragen.',[{role:'user',content:`${x.titel}\n${x.text||''}`}],null,{eingabe_id:x.id,art:'Spezifikation'});
+  await upd(x,{spec:t},'Gemini: Spezifikation ergänzt');inShow(x.id)}catch(e){toast('Gemini: '+e.message)}}
+
+/* ---------- KI-Tab ---------- */
+let clCtx=null,kiCur=ls.get('hub-kitab')||'claude',chatCur={},clImgs=[];
+const CHAT_KI=['claude','chatgpt','gemini'];
+function kiTab(t){kiCur=t;ls.set('hub-kitab',t);document.querySelectorAll('[data-kt]').forEach(b=>b.classList.toggle('on',b.dataset.kt===t));
+ $('kp-chat').hidden=!CHAT_KI.includes(t);$('kp-meshy').hidden=t!=='meshy';$('kp-assistent').hidden=t!=='assistent';$('kp-kosten').hidden=t!=='kosten';
+ if(CHAT_KI.includes(t))clRender();if(t==='meshy')msRender();if(t==='kosten')kkRender()}
+function chatList(ki){return live(S.chat||[]).filter(c=>c.ki===ki).sort((a,b)=>(b.geaendert||0)-(a.geaendert||0))}
+function chatGet(){const id=chatCur[kiCur];return id?(S.chat||[]).find(c=>c.id===id&&!c.geloescht):null}
+function clCtxText(name){const eg=clCtx&&S.inp.find(x=>x.id===clCtx);
  const st={lager:live(S.fil).filter(f=>f.status!=='Leer').map(f=>`${f.material} ${f.farbe} (${f.hersteller||''}) ${f.rest??'?'} g`).slice(0,60),projekte:live(S.proj).filter(p=>!p.archiviert).map(p=>({id:p.id,name:p.name,typ:p.typ,kunde:p.kunde,status:p.status,frist:p.frist})),eingaben:live(S.inp).map(x=>({id:x.id,titel:x.titel,stufe:stufeOf(x),ziel:x.ziel,kunde:x.kunde}))};
- return `Du bist Claude im «Konstruktions-Hub» von Dominik Kurz (Kurz Konstruktion, Schweiz). Drucker: Bambu Lab P2S «Bambi» mit AMS 2 Pro, 0.4-Düse gehärtet, Bambu Studio. Antworte auf Deutsch in Schweizer Schreibweise (ss statt ß), knapp und praktisch, ohne Markdown-Überschriften.
+ return `Du bist ${name} im «Konstruktions-Hub» von Dominik Kurz (Kurz Konstruktion, Schweiz). Drucker: Bambu Lab P2S «Bambi» mit AMS 2 Pro, 0.4-Düse gehärtet, Bambu Studio. Antworte auf Deutsch in Schweizer Schreibweise (ss statt ß), knapp und praktisch, ohne Markdown-Überschriften.
 Wenn Dominik etwas anlegen oder ändern will, schreibe am Ende genau einen Block:
 \`\`\`aktion
 {"typ":"eingabe_anlegen","titel":"…","text":"…","art":"Idee","ziel":"projekt|kunde","kunde":"…","material":"PLA","farbe":"…","anzahl":1,"frist":"JJJJ-MM-TT"}
 \`\`\`
 oder {"typ":"eingabe_aendern","id":"…", …Felder…}. Dominik bestätigt den Block mit einem Knopf; führe nie selbst etwas aus. Rechnungen entstehen nur im Excel-Rechnungstool; nie bestellen oder bezahlen.
 Aktueller Stand: ${JSON.stringify(st)}${eg?`\nAktive Eingabe: ${JSON.stringify(eg)}`:''}`}
-function clRender(){const L=$('cl_log');if(!L)return;L.innerHTML='';
- if(!clMsgs.length)L.innerHTML='<div class="meta" style="padding:10px">Frag mich etwas, diktiere eine Idee oder lade eine Skizze hoch. Ich kenne dein Lager, deine Projekte und Eingaben. Aus einer Idee kann ich direkt eine Eingabe anlegen.</div>';
- clMsgs.forEach((m,i)=>{const d=document.createElement('div');d.className='clmsg '+m.role;const txt=String(m.content).replace(/```aktion[\s\S]*?```/g,'').trim();d.textContent=txt;
+function kiInfo(){const k=kiCur;if(k==='claude')return sample?'Claude über dein Claude-Abo (ohne Zusatzkosten).':hasKey('anthropic')?'Claude über die Anthropic-API ('+(KEYS.claude_modell||'claude-sonnet-5-5')+').':canFiles()?'Claude: im Online-Hub oder in der Windows-App ohne Schlüssel nutzbar – hier braucht es einen Anthropic-Schlüssel (Eingabe → Schnittstellen).':'Claude ist hier nicht verfügbar.';
+ const n=k==='chatgpt'?'openai':'gemini',mod=k==='chatgpt'?(KEYS?.openai_text||'gpt-4.1-mini'):(KEYS?.gemini_modell||'gemini-2.5-flash');
+ if(!canFiles())return `${KI_N[k]} läuft in der Web-App (Browser) und in der Windows-App, weil dort deine Schlüssel auf OneDrive gelesen werden. Den Verlauf siehst du hier trotzdem.`;
+ return hasKey(n)?`${KI_N[k]} · Modell ${mod}`:`${KI_N[k]}: Schlüssel fehlt – Eingabe → Schnittstellen → Schlüssel eintragen.`}
+function clRender(){const L=$('cl_log');if(!L||!CHAT_KI.includes(kiCur))return;$('ki_info').textContent=kiInfo();$('cl_q').placeholder='Nachricht an '+KI_N[kiCur]+' …';
+ const H=$('ki_hlist');const cl=chatList(kiCur);H.innerHTML=cl.length?'':'<div class="meta">Noch keine Gespräche.</div>';
+ cl.forEach(c=>{const d=document.createElement('div');d.className='khi'+(chatCur[kiCur]===c.id?' on':'');d.dataset.cid=c.id;d.innerHTML=`<span></span><button type="button" title="Gespräch löschen" aria-label="Gespräch löschen">✕</button>`;
+  const sp=d.querySelector('span');sp.textContent=c.titel||'Gespräch';const sm=document.createElement('small');sm.textContent=new Date(c.geaendert||c.erstellt_ms||Date.now()).toLocaleString('de-CH',{dateStyle:'short',timeStyle:'short'})+' · '+(c.msgs||[]).length+' Nachrichten';sp.appendChild(sm);
+  d.onclick=e=>{if(e.target.closest('button')){if(confirm('Gespräch «'+(c.titel||'')+'» löschen?')){save('chats',c.id,{geloescht:true},'Gespräch gelöscht');if(chatCur[kiCur]===c.id)chatCur[kiCur]=null;setTimeout(clRender,50)}return}chatCur[kiCur]=c.id;clCtx=c.eingabe_id||null;clRender()};H.appendChild(d)});
+ const c=chatGet();const msgs=c?.msgs||[];L.innerHTML='';
+ if(!msgs.length)L.innerHTML=`<div class="meta" style="padding:10px">Frag ${KI_N[kiCur]} etwas, diktiere eine Idee oder lade eine Skizze hoch. ${KI_N[kiCur]} kennt dein Lager, deine Projekte und Eingaben und kann daraus eine Eingabe anlegen.${clCtx?' Aktive Eingabe: «'+esc(S.inp.find(x=>x.id===clCtx)?.titel||'')+'».':''}</div>`;
+ msgs.forEach((m,i)=>{const d=document.createElement('div');d.className='clmsg '+m.role;d.textContent=String(m.content).replace(/```aktion[\s\S]*?```/g,'').trim()+(m.bilder?`\n[${m.bilder} Bild${m.bilder>1?'er':''}]`:'');
   const ak=[...String(m.content).matchAll(/```aktion\s*([\s\S]*?)```/g)].map(r=>{try{return JSON.parse(r[1])}catch(e){return null}}).filter(Boolean);
   ak.forEach(a=>{const b=document.createElement('button');b.className='btn sm';b.style.marginTop='8px';b.textContent=a.typ==='eingabe_aendern'?'✓ Änderung übernehmen':'✓ Als Eingabe anlegen: '+(a.titel||'');
    if(m.done?.includes(JSON.stringify(a))){b.disabled=true;b.textContent='✓ erledigt'}
-   b.onclick=async()=>{await clDo(a);m.done=[...(m.done||[]),JSON.stringify(a)];localStorage.setItem('hub-chat',JSON.stringify(clMsgs.slice(-40)));clRender()};d.appendChild(document.createElement('br'));d.appendChild(b)});
+   b.onclick=async()=>{await clDo(a);const cc=chatGet();if(cc){cc.msgs[i].done=[...(cc.msgs[i].done||[]),JSON.stringify(a)];await put('chats',cc)}clRender()};d.appendChild(document.createElement('br'));d.appendChild(b)});
   L.appendChild(d)});L.scrollTop=L.scrollHeight}
 async function clDo(a){const F=['titel','text','art','ziel','kunde','material','farbe','anzahl','frist'];const pick=o=>Object.fromEntries(Object.entries(o).filter(([k,v])=>F.includes(k)&&v!==undefined&&v!==''));
- if(a.typ==='eingabe_anlegen'){const x={id:'in'+Date.now().toString(36),art:'Idee',ziel:'projekt',material:'PLA',anzahl:1,...pick(a),stufe:'neu',erstellt:today(),erstellt_ms:Date.now(),dateien:[],verlauf:[{t:Date.now(),text:'Über Claude-Chat angelegt'}]};if(x.ziel!=='kunde')x.ziel='projekt';await add('inputs',x,'Eingabe angelegt');clCtx=x.id}
- else if(a.typ==='eingabe_aendern'){const x=S.inp.find(y=>y.id===a.id);if(!x)return toast('Eingabe nicht gefunden');await upd(x,pick(a),'Über Claude-Chat geändert')}}
-(function clInit(){if(!$('clform'))return;micFor($('cl_mic'),$('cl_q'));clRender();
- $('cl_clear').onclick=()=>{clMsgs=[];clCtx=null;localStorage.removeItem('hub-chat');clRender()};
- $('clform').onsubmit=async e=>{e.preventDefault();const q=$('cl_q').value.trim();const fl=[...$('cl_img').files];if(!q&&!fl.length)return;
-  clMsgs.push({role:'user',content:q||'Bitte schau dir das Bild an.'});$('cl_q').value='';$('cl_img').value='';clRender();
+ if(a.typ==='eingabe_anlegen'){const x={id:'in'+Date.now().toString(36),art:'Idee',ziel:'projekt',material:'PLA',anzahl:1,...pick(a),stufe:'neu',erstellt:today(),erstellt_ms:Date.now(),dateien:[],verlauf:[{t:Date.now(),text:'Über KI-Chat ('+KI_N[kiCur]+') angelegt'}]};if(x.ziel!=='kunde')x.ziel='projekt';await add('inputs',x,'Eingabe angelegt');clCtx=x.id;const c=chatGet();if(c&&!c.eingabe_id){c.eingabe_id=x.id;put('chats',c)}}
+ else if(a.typ==='eingabe_aendern'){const x=S.inp.find(y=>y.id===a.id);if(!x)return toast('Eingabe nicht gefunden');await upd(x,pick(a),'Über KI-Chat geändert')}}
+(function kiInit(){if(!$('clform'))return;
+ document.querySelectorAll('[data-kt]').forEach(b=>b.onclick=()=>kiTab(b.dataset.kt));
+ micFor($('cl_mic'),$('cl_q'));micFor($('ms_mic'),$('ms_text'));
+ // alter Verlauf (nur im Browser gespeichert) einmalig übernehmen
+ try{const old=JSON.parse(localStorage.getItem('hub-chat')||'[]');if(old.length){setTimeout(async()=>{if(!ready)return;await put('chats',{id:'ch'+Date.now().toString(36),ki:'claude',titel:String(old[0].content).slice(0,50),msgs:old.map(m=>({role:m.role,content:m.content,t:Date.now()})),erstellt_ms:Date.now()});localStorage.removeItem('hub-chat')},5000)}}catch(e){}
+ $('ki_new').onclick=()=>{chatCur[kiCur]=null;clCtx=null;clRender();$('cl_q').focus()};
+ $('cl_img').onchange=()=>{clImgs=[...$('cl_img').files];$('cl_imgn').textContent=clImgs.length?clImgs.length+' Bild'+(clImgs.length>1?'er':'')+' angehängt':''};
+ $('clform').onsubmit=async e=>{e.preventDefault();const q=$('cl_q').value.trim();const fl=clImgs.filter(f=>/^image\//.test(f.type));if(!q&&!fl.length)return;const ki=kiCur;
+  let c=chatGet();if(!c){c={id:'ch'+Date.now().toString(36),ki,titel:(q||'Bild').slice(0,50),msgs:[],erstellt_ms:Date.now(),...(clCtx?{eingabe_id:clCtx}:{})};chatCur[ki]=c.id;(S.chat=S.chat||[]).push(c)}
+  c.msgs=[...(c.msgs||[]),{role:'user',content:q||'Bitte schau dir das Bild an.',t:Date.now(),...(fl.length?{bilder:fl.length}:{})}];
+  $('cl_q').value='';$('cl_img').value='';clImgs=[];$('cl_imgn').textContent='';clRender();
   const L=$('cl_log');const d=document.createElement('div');d.className='clmsg assistant';d.textContent='Denkt nach …';L.appendChild(d);L.scrollTop=L.scrollHeight;
-  const msgs=[{role:'user',content:clCtxText()+'\n\n(Ende des Kontexts. Es folgt das Gespräch.)'},{role:'assistant',content:'Verstanden.'},...clMsgs.slice(-16).map(m=>({role:m.role,content:String(m.content)}))];
-  try{const t=await claudeAsk(msgs,fl.filter(f=>/^image\//.test(f.type)),txt=>{d.textContent=txt.replace(/```aktion[\s\S]*?(```|$)/g,'').trim()});clMsgs.push({role:'assistant',content:t});localStorage.setItem('hub-chat',JSON.stringify(clMsgs.slice(-40)));clRender()}
-  catch(er){d.textContent='Fehler: '+(er.message||er.code||er);clMsgs.pop()}};
+  const hist=c.msgs.slice(-16).map(m=>({role:m.role,content:String(m.content)}));const meta={chat_id:c.id,...(c.eingabe_id||clCtx?{eingabe_id:c.eingabe_id||clCtx}:{})};
+  try{let t;
+   if(ki==='claude')t=await claudeAsk([{role:'user',content:clCtxText('Claude')+'\n\n(Ende des Kontexts. Es folgt das Gespräch.)'},{role:'assistant',content:'Verstanden.'},...hist],fl,txt=>{d.textContent=txt.replace(/```aktion[\s\S]*?(```|$)/g,'').trim()},meta);
+   else if(ki==='chatgpt')t=await gptChat(clCtxText('ChatGPT'),hist,fl,meta);
+   else t=await gemChat(clCtxText('Gemini'),hist,fl,meta);
+   c.msgs.push({role:'assistant',content:t,t:Date.now()});c.msgs=c.msgs.slice(-80);await put('chats',{...c});c.geaendert=Date.now();clRender()}
+  catch(er){d.textContent='Fehler: '+(er.message||er.code||er);c.msgs.pop();if(!c.msgs.length){S.chat=S.chat.filter(x=>x!==c);chatCur[ki]=null}}};
+ $('msform').onsubmit=async e=>{e.preventDefault();const txt=$('ms_text').value.trim();const img=$('ms_img').files[0];if(!txt&&!img)return toast('Bitte beschreiben oder ein Bild wählen');
+  if(!canFiles())return toast('Meshy läuft in der Web-App oder Windows-App');if(!hasKey('meshy'))return toast('Meshy-Schlüssel fehlt (Eingabe → Schnittstellen)');
+  const x={id:'in'+Date.now().toString(36),titel:$('ms_tit').value.trim()||txt.split(/\n|\.\s/)[0].slice(0,60)||'Meshy-Modell',text:txt,art:img?'Skizze / Zeichnung':'Idee',ziel:'projekt',material:$('ms_mat').value.trim()||'PLA',farbe:$('ms_farbe').value.trim(),anzahl:1,stufe:'konzept',erstellt:today(),erstellt_ms:Date.now(),dateien:[],verlauf:[{t:Date.now(),text:'Im Meshy-Tab angelegt'}]};
+  try{if(img)x.dateien=await inUpload(x,[img],'01_Input');await add('inputs',x,'Eingabe angelegt');const xx=S.inp.find(y=>y.id===x.id)||x;e.target.reset();$('ms_mat').value='PLA';await meshyStart(xx,img?'bild':'text');msRender()}catch(er){toast('Meshy: '+er.message)}};
+ $('kk_show').onchange=()=>{KISHOW=$('kk_show').checked;ls.set('hub-kishow',KISHOW?'1':'0');kkRender();try{finanzen()}catch(e){}};
+ $('aboform').onsubmit=e=>{e.preventDefault();add('abos',{id:'ab'+Date.now().toString(36),name:$('ab_name').value.trim(),ki:$('ab_ki').value,chf:+$('ab_chf').value||0,seit:$('ab_seit').value||today().slice(0,7),bis:$('ab_bis').value||null},'Abo gespeichert');e.target.reset();setTimeout(kkRender,50)};
+ $('kk_abos').addEventListener('click',e=>{const b=e.target.closest('[data-abdel],[data-abend]');if(!b)return;const a=S.abo.find(x=>x.id===(b.dataset.abdel||b.dataset.abend));if(!a)return;
+  if(b.dataset.abdel){if(confirm('Abo «'+a.name+'» löschen? Es verschwindet auch aus den Ausgaben. Zum Beenden besser «Beenden».'))save('abos',a.id,{geloescht:true},'Abo gelöscht')}
+  else{const m=prompt('Abo beendet im Monat (JJJJ-MM):',today().slice(0,7));if(m&&/^\d{4}-\d{2}$/.test(m))save('abos',a.id,{bis:m},'Abo beendet')}setTimeout(kkRender,50)});
+ kiTab(kiCur);
 })();
+let msBal=null,msBalT=0;
+async function msRender(){if(!$('ms_list'))return;const inf=$('ms_info');
+ if(!canFiles())inf.innerHTML='<b>Meshy</b> <span class="meta">· läuft in der Web-App (Browser) und in der Windows-App. Hier siehst du nur die Liste.</span>';
+ else if(!hasKey('meshy'))inf.innerHTML='<b>Meshy</b> <span class="meta">· Schlüssel fehlt – Eingabe → Schnittstellen → Schlüssel eintragen.</span>';
+ else{inf.innerHTML=`<b>Meshy</b> <span class="meta">· Guthaben: <b id="ms_bal">${msBal==null?'…':msBal+' Credits'}</b> · Modelle landen als STL/3MF in der Eingabe (03_Modell)</span>`;
+  if(Date.now()-msBalT>60000){msBalT=Date.now();apiCall('https://api.meshy.ai/openapi/v1/balance',{headers:mh()}).then(j=>{msBal=j.balance??null;const b=$('ms_bal');if(b)b.textContent=msBal==null?'–':msBal+' Credits'}).catch(()=>{const b=$('ms_bal');if(b)b.textContent='nicht abrufbar'})}}
+ const L=live(S.inp).filter(x=>x.meshy).sort((a,b)=>(b.meshy.start||0)-(a.meshy.start||0));
+ $('ms_list').innerHTML=L.length?L.map(x=>{const m=x.meshy;const st=m.status==='SUCCEEDED'?(m.gespeichert?'fertig · gespeichert':m.download_offen?'fertig · Download ausstehend':'fertig'):m.status==='FAILED'?'fehlgeschlagen':(+m.progress||0)+' %';
+  return `<div class="row mscard">${m.thumb&&/^https:/.test(m.thumb)?`<img src="${esc(m.thumb)}" alt="">`:'<div class="chip" style="background:var(--baby)"></div>'}<div><h4>${esc(x.titel)} <span class="tag">${esc(st)}</span></h4><div class="meta">${m.typ==='image-to-3d'?'Bild → 3D':'Text → 3D'} · ${new Date(m.start||Date.now()).toLocaleString('de-CH',{dateStyle:'short',timeStyle:'short'})}${m.credits?' · '+m.credits+' Credits':''}${m.fehler?' · '+esc(m.fehler):''}</div></div><div class="acts"><button class="btn alt sm" data-msopen="${esc(x.id)}">Eingabe öffnen</button></div></div>`}).join(''):'<div class="empty">Noch keine Meshy-Aufträge.</div>';
+ $('ms_list').querySelectorAll('[data-msopen]').forEach(b=>b.onclick=()=>{location.hash='#eingabe';setTimeout(()=>inShow(b.dataset.msopen),100)})}
+function kkRender(){if(!$('kk_use'))return;$('kk_show').checked=kiShow();
+ const ab=live(S.abo||[]);const curM=today().slice(0,7);const aktiv=ab.filter(a=>!a.bis||a.bis>=curM);
+ $('kk_abos').innerHTML=ab.length?ab.map(a=>`<div class="row"><div class="chip" style="background:${(!a.bis||a.bis>=curM)?'var(--ok)':'var(--mut)'}"></div><div><h4>${esc(a.name)} <span class="tag">${esc(a.ki||'')}</span></h4><div class="meta">${chf2(+a.chf||0)} pro Monat · seit ${esc(a.seit||'?')}${a.bis?' · bis '+esc(a.bis):' · läuft'}</div></div><div class="acts">${a.bis?'':`<button class="btn alt sm" data-abend="${esc(a.id)}">Beenden</button>`}<button class="btn alt sm" data-abdel="${esc(a.id)}">✕</button></div></div>`).join('')+`<p class="meta">Laufende Abos: <b>${chf2(aktiv.reduce((s,a)=>s+(+a.chf||0),0))}</b> pro Monat.</p>`:'<div class="empty">Noch keine Abos erfasst – z. B. Meshy Pro, ChatGPT Plus, Claude Pro, Google AI.</div>';
+ if(!$('kk_pform').children.length){const P=kiP();$('kk_pform').innerHTML=Object.keys(KIP_DEF).map(k=>`<label class="meta">${esc(KIP_L[k])}<input type="number" step="0.001" min="0" data-kp="${k}" value="${P[k]}"></label>`).join('')+'<button class="btn" type="submit">Preise speichern</button><button class="btn alt" type="button" id="kk_preset">Standard</button>';
+  $('kk_pform').onsubmit=e=>{e.preventDefault();const o={};$('kk_pform').querySelectorAll('[data-kp]').forEach(i=>o[i.dataset.kp]=+i.value||0);ls.set('hub-kipreise',JSON.stringify(o));toast('Preise gespeichert');kkRender()};
+  $('kk_preset').onclick=()=>{ls.set('hub-kipreise','{}');$('kk_pform').innerHTML='';kkRender()}}
+ if(!kiShow()){$('kk_use').innerHTML='<p class="meta">Token- und Credit-Kosten sind ausgeblendet. Die Abos zählen weiter in Finanzen.</p>';return}
+ const U=live(S.kiu||[]);const M=U.filter(u=>String(u.datum||'').startsWith(curM));
+ const row=k=>{const l=M.filter(u=>u.ki===k);return`<tr><td><b>${KI_N[k]}</b></td><td>${l.length}</td><td>${l.reduce((a,u)=>a+(+u.tin||0)+(+u.tout||0),0).toLocaleString('de-CH')}</td><td>${l.reduce((a,u)=>a+(+u.credits||0),0)||''}${l.some(u=>u.bilder)?' · '+l.reduce((a,u)=>a+(+u.bilder||0),0)+' Bilder':''}</td><td>${chf2(l.reduce((a,u)=>a+kiCost(u),0))}${l.some(u=>u.abo)?' <span class="meta">(Abo-Anteil gratis)</span>':''}</td></tr>`};
+ const proj=live(S.proj).map(p=>[p,kiProjCost(p.id)]).filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]);
+ const loose=live(S.inp).filter(x=>!x.projekt_id).map(x=>[x,kiInpCost(x.id)]).filter(r=>r[1]>0);
+ const chatOnly=U.filter(u=>!u.eingabe_id&&!u.projekt_id).reduce((a,u)=>a+kiCost(u),0);
+ $('kk_use').innerHTML=`<div class="grp">Diesen Monat (Schätzung)</div><div class="scroll"><table class="stack"><thead><tr><th>KI</th><th>Aufrufe</th><th>Tokens</th><th>Credits / Bilder</th><th>CHF</th></tr></thead><tbody>${['claude','chatgpt','gemini','meshy'].map(row).join('')}<tr><td><b>Total</b></td><td>${M.length}</td><td></td><td></td><td><b>${chf2(M.reduce((a,u)=>a+kiCost(u),0))}</b></td></tr></tbody></table></div>
+ <div class="grp">Pro Projekt / Eingabe (gesamt)</div>${proj.length||loose.length?`<ul class="inlist">${proj.map(([p,v])=>`<li>${esc(p.name)} – <b>${chf2(v)}</b></li>`).join('')}${loose.map(([x,v])=>`<li>Eingabe «${esc(x.titel)}» – <b>${chf2(v)}</b></li>`).join('')}</ul>`:'<p class="meta">Noch keine KI-Kosten bei Projekten.</p>'}
+ <p class="meta">Freie Chats ohne Eingabe: ${chf2(chatOnly)} · Claude über dein Abo kostet nichts extra · Meshy-Credits sind im Abo enthalten, solange das Guthaben reicht.</p>`}
+
 async function autoJobs(){if(!canFiles()||!KEYS)return; // von Claude vorbereitete Schritte, die nur die App ausführen kann
  for(const x of live(S.inp)){const a=x.auftrag_claude;if(!a)continue;
   if(a.schritt==='meshy'&&hasKey('meshy')&&!(x.meshy&&['PENDING','IN_PROGRESS','SUCCEEDED'].includes(x.meshy.status))){await upd(x,{auftrag_claude:null},null);await meshyStart(x,a.quelle==='bild'?'bild':'text')}
