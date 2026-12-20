@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>/* App-Installation der Web-App (Edge/Chrome/Handy) */(function(){if(!/\.github\.io$/.test(location.hostname))return;var a=function(r,h,x){var l=document.createElement('link');l.rel=r;l.href=h;if(x)l.sizes=x;document.head.appendChild(l)};a('manifest','manifest.webmanifest');a('apple-touch-icon','icon-192.png');var m=document.createElement('meta');m.name='theme-color';m.content='#102d54';document.head.appendChild(m);window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__pwa=e;var b=document.getElementById('b-pwa');if(b)b.hidden=false});if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})})();</script>
-<script>/* Web-App: neuere Version von OneDrive verwenden */(function(){try{var own='202612201443';if(!/(\.github\.io|^localhost)$/.test(location.hostname))return;var v=localStorage.getItem('hub-od-ver'),h=localStorage.getItem('hub-od-html');if(h&&v&&v>own&&sessionStorage.getItem('hub-od-try')!==v){sessionStorage.setItem('hub-od-try',v);document.write('<plaintext hidden>');setTimeout(function(){document.open();document.write(h);document.close()},0)}}catch(e){}})();</script>
+<script>/* Web-App: neuere Version von OneDrive verwenden */(function(){try{var own='202612201544';if(!/(\.github\.io|^localhost)$/.test(location.hostname))return;var v=localStorage.getItem('hub-od-ver'),h=localStorage.getItem('hub-od-html');if(h&&v&&v>own&&sessionStorage.getItem('hub-od-try')!==v){sessionStorage.setItem('hub-od-try',v);document.write('<plaintext hidden>');setTimeout(function(){document.open();document.write(h);document.close()},0)}}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kurz Konstruktion · Konstruktions-Hub</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 1024 1024%27%3E%3Crect width=%271024%27 height=%271024%27 rx=%27200%27 fill=%27%23102d54%27/%3E%3Cpolygon points=%27484,216 510,526 225,669%27 fill=%27%238fc4f0%27/%3E%3Cpolygon points=%27540,216 799,669 566,527%27 fill=%27%23fff%27/%3E%3Cpolygon points=%27538,576 772,718 254,718%27 fill=%27%235d9fd4%27/%3E%3C/svg%3E">
@@ -289,7 +289,7 @@ form.add textarea{grid-column:1/-1}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 
 <nav><div class="wrap" id="nav">
- <a href="#start">Start</a><a href="#eingabe">Eingabe</a><a href="#dashboard">Dashboard</a><a href="#uebersicht">Übersicht</a><a href="#projekte">Projekte</a><a href="#filament">Filament</a><a href="#dateien">Dateien &amp; Slicer</a><a href="#ausstattung">Werkstatt</a><a href="#station">Station</a><a href="#einkaeufe">Einkäufe</a><a href="#auftraege">Aufträge</a><a href="#finanzen">Auswertung</a><a href="#ki">KI</a><a href="#assistent">Assistent</a><a href="#einstellungen">⚙ Einstellungen</a>
+ <a href="#start">Start</a><a href="#dashboard">Dashboard</a><a href="#eingabe">Eingabe</a><a href="#uebersicht">Übersicht</a><a href="#projekte">Projekte</a><a href="#filament">Filament</a><a href="#dateien">Dateien &amp; Slicer</a><a href="#ausstattung">Werkstatt</a><a href="#station">Station</a><a href="#einkaeufe">Einkäufe</a><a href="#auftraege">Aufträge</a><a href="#finanzen">Auswertung</a><a href="#ki">KI</a><a href="#assistent">Assistent</a><a href="#einstellungen">⚙ Einstellungen</a>
 </div></nav>
 
 <main class="wrap">
@@ -639,7 +639,7 @@ const BASE_PARENT='C:\\Users\\d-kur\\OneDrive\\Dokumente\\Privat\\Dokumente\\Hob
 const DATAFILE='00_HUB\\hub-daten.json';
 const MS_CLIENT_ID='4dff5c63-70fe-48f3-a39b-67a345816937'; // Azure App-Registrierung (Web-App-Modus)
 const GRAPH_CAND=['Konstruktions-Hub','3d druck'].flatMap(n=>{const r='/Privat/Dokumente/Hobby/'+n+'/00_HUB/hub-daten.json';return['/me/drive/special/documents:'+r,'/me/drive/root:/Dokumente'+r,'/me/drive/root:/Documents'+r]});
-const APP_VER='202612201443';
+const APP_VER='202612201544';
 let GRAPH_PATH=null;
 const AREAS=[['06_Slices','Slices'],['04_Konstruktionen','Konstruktionen'],['02_Kundenauftraege','Kundenaufträge'],['05_Modelle','Modelle'],['08_Testdrucke_Kalibrierung','Testdrucke'],['slices','slices (alt)'],['DESIGNS','DESIGNS (alt)'],['Bestellungen','Bestellungen (alt)']];
 const EXT=/\.(3mf|stl|step|stp|obj|gcode)$/i;
@@ -1269,7 +1269,7 @@ async function ask(q,web){
  if(!sample){$('ans').textContent='Der Assistent läuft nur im Online-Hub bzw. in der Windows-App (angemeldet bei Claude).';return}
  ctl?.abort();ctl=new AbortController();$('ans').textContent='Denkt nach …';$('src').textContent='';
  const ctx=JSON.stringify({drucker:S.printer,filamente:live(S.fil).map(({material,farbe,hersteller,rest,status,lagerort})=>({material,farbe,hersteller,rest,status,lagerort})),ausstattung:live(S.eq).map(({artikel,vorhanden,prio})=>({artikel,vorhanden,prio})),einkaeufe:S.pur});
- const prompt=`Du bist der Assistent im 3D-Druck-Hub von Dominik (Schweiz, Bambu Lab P2S mit AMS 2 Pro, gehärtete 0.4-Düse, Slicer Bambu Studio/PrusaSlicer, Shops Bambu Lab Store, Galaxus, 3DJake). Antworte auf Deutsch in Schweizer Schreibweise (ss statt ß), knapp und praktisch, ohne Markdown-Überschriften. Aktueller Stand als JSON:\n${ctx}\n\nFrage: ${q}`;
+ const prompt=`Du bist der Assistent im Konstruktions-Hub von Dominik (Schweiz, Bambu Lab P2S mit AMS 2 Pro, gehärtete 0.4-Düse, Slicer Bambu Studio/PrusaSlicer, Shops Bambu Lab Store, Galaxus, 3DJake). Antworte auf Deutsch in Schweizer Schreibweise (ss statt ß), knapp und praktisch, ohne Markdown-Überschriften. Aktueller Stand als JSON:\n${ctx}\n\nFrage: ${q}`;
  try{const im=aImgs.splice(0);$('aimgn').textContent='';const r=await sample(prompt,{signal:ctl.signal,webSearch:!!web,...(im.length?{images:im}:{}),onText:({text})=>{$('ans').textContent=text}});$('ans').textContent=r.text;
   if(r.sources?.length){const s=$('src');s.textContent='Quellen: ';r.sources.forEach(x=>{if(!/^https?:\/\//.test(x.url))return;const a=document.createElement('a');a.href=x.url;a.textContent=x.title||x.url;a.target='_blank';a.rel='noopener';s.append(a,' · ')})}}
  catch(e){if(e?.name==='AbortError')return;$('ans').textContent=e?.code==='rate_limited'?'Gerade zu viele Anfragen, bitte kurz warten.':'Der Assistent konnte nicht antworten.'}
@@ -1422,7 +1422,7 @@ async function excelSync(silent){
 }
 
 /* ---------- Automatik (Windows-Aufgabe) ---------- */
-const AUTO_TASK='3D-Druck Hub Automatik';
+const AUTO_TASK='Konstruktions-Hub Automatik';
 const psq=s=>"'"+String(s).replace(/'/g,"''")+"'";
 async function autoLogTail(n){try{return(await desk.fs.readFile(join(base(),'00_HUB','System','automatik_log.txt'),'utf8')).trim().split(/\r?\n/).slice(-n)}catch(e){return[]}}
 async function autoDesk(){
@@ -1534,7 +1534,7 @@ async function autostart(force){ // Windows-App startet mit Windows (Verknüpfun
  if(!desk?.childProcess)return null;const on=(cfgKI()?.autostart)!==false;
  const ps=on?"$s=[Environment]::GetFolderPath('Startup');if(Get-ChildItem $s -Filter '*Konstruktions-Hub*.lnk' -EA 0){'ok'}else{$p=Get-ChildItem ([Environment]::GetFolderPath('Programs')),([Environment]::GetFolderPath('CommonPrograms')),([Environment]::GetFolderPath('Desktop')) -Recurse -Filter '*Konstruktions-Hub*.lnk' -EA 0|Select-Object -First 1;if(-not $p){$p=Get-Item -LiteralPath '__HUBLNK__' -EA 0};if($p){Copy-Item $p.FullName (Join-Path $s 'Konstruktions-Hub.lnk');'eingerichtet'}else{'fehlt'}}"
   :"$s=[Environment]::GetFolderPath('Startup');$f=Get-ChildItem $s -Filter '*Konstruktions-Hub*.lnk' -EA 0;if($f){$f|Remove-Item;'entfernt'}else{'aus'}";
- try{const r=await desk.childProcess.exec(`powershell -NoProfile -ExecutionPolicy Bypass -Command "${ps.replace('__HUBLNK__',(base()+'\\00_HUB\\3D-Druck Hub (App).lnk').replace(/'/g,"''"))}"`,{timeout:60000});const o=(r.stdout||'').trim();ls.set('hub-autostart',o);
+ try{const r=await desk.childProcess.exec(`powershell -NoProfile -ExecutionPolicy Bypass -Command "${ps.replace('__HUBLNK__',(base()+'\\00_HUB\\Konstruktions-Hub (App).lnk').replace(/'/g,"''"))}"`,{timeout:60000});const o=(r.stdout||'').trim();ls.set('hub-autostart',o);
   if(o==='eingerichtet')toast('Windows-App startet jetzt automatisch mit Windows');if(o==='fehlt'&&force)toast('Verknüpfung der App nicht gefunden – im Startmenü «Konstruktions-Hub» rechts klicken → An Start anheften, dann nochmals');return o}catch(e){return null}}
 async function graphImgs(){if(ST_IMG.ist||!GRAPH_PATH||window.__gi)return;window.__gi=1;const base=GRAPH_PATH.replace(/hub-daten\.json$/,'System/bilder/');let n=0;
  for(const k of Object.keys(ST_IMG)){try{const r=await gfetch(base+k+'.webp:/content');if(r.ok){ST_IMG[k]=URL.createObjectURL(await r.blob());n++}}catch(e){}}
@@ -1550,7 +1550,7 @@ async function ensureBase(){ // nie einen alten (umbenannten) Ordner neu anlegen
  return false}
 async function taskFix(){ // Windows-Aufgabe zeigt nach dem Umbenennen des Ordners auf den neuen Pfad
  const b=base(),ps=b+'\\00_HUB\\System\\hub_automatik_einrichten.ps1';
- const cmd=`powershell -NoProfile -ExecutionPolicy Bypass -Command "$t=Get-ScheduledTask -TaskName '3D-Druck Hub Automatik' -ErrorAction SilentlyContinue; if($t -and ($t.Actions[0].Arguments -notlike '*${b.replace(/'/g,"''")}\\*')){ & '${ps.replace(/'/g,"''")}' } else { 'ok' }"`;
+ const cmd=`powershell -NoProfile -ExecutionPolicy Bypass -Command "$o=Get-ScheduledTask -TaskName '3D-Druck Hub Automatik' -ErrorAction SilentlyContinue; $t=Get-ScheduledTask -TaskName 'Konstruktions-Hub Automatik' -ErrorAction SilentlyContinue; if($o -or ($t -and ($t.Actions[0].Arguments -notlike '*${b.replace(/'/g,"''")}\\*'))){ & '${ps.replace(/'/g,"''")}' } else { 'ok' }"`;
  const r=await desk.childProcess.exec(cmd,{timeout:60000});if(/eingerichtet/i.test(r.stdout||''))toast('Windows-Automatik auf den neuen Ordner umgestellt')}
 async function afterAccess(){
  if(!ls.get('hub3d-base')){for(const n of BASE_NAMES){try{await desk.fs.readFile(BASE_PARENT+n+'\\00_HUB\\hub-daten.json','utf8');BASE_DEFAULT=BASE_PARENT+n;break}catch(e){}}}
