@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>/* App-Installation der Web-App (Edge/Chrome/Handy) */(function(){if(!/\.github\.io$/.test(location.hostname))return;var a=function(r,h,x){var l=document.createElement('link');l.rel=r;l.href=h;if(x)l.sizes=x;document.head.appendChild(l)};a('manifest','manifest.webmanifest');a('apple-touch-icon','icon-192.png');var m=document.createElement('meta');m.name='theme-color';m.content='#102d54';document.head.appendChild(m);window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__pwa=e;var b=document.getElementById('b-pwa');if(b)b.hidden=false});if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})})();</script>
-<script>/* Web-App: neuere Version von OneDrive verwenden */(function(){try{var own='202612201915';if(!/(\.github\.io|^localhost)$/.test(location.hostname))return;var v=localStorage.getItem('hub-od-ver'),h=localStorage.getItem('hub-od-html');if(h&&v&&v>own&&sessionStorage.getItem('hub-od-try')!==v){sessionStorage.setItem('hub-od-try',v);document.write('<plaintext hidden>');setTimeout(function(){document.open();document.write(h);document.close()},0)}}catch(e){}})();</script>
+<script>/* Web-App: neuere Version von OneDrive verwenden */(function(){try{var own='202612201936';if(!/(\.github\.io|^localhost)$/.test(location.hostname))return;var v=localStorage.getItem('hub-od-ver'),h=localStorage.getItem('hub-od-html');if(h&&v&&v>own&&sessionStorage.getItem('hub-od-try')!==v){sessionStorage.setItem('hub-od-try',v);document.write('<plaintext hidden>');setTimeout(function(){document.open();document.write(h);document.close()},0)}}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kurz Konstruktion · Konstruktions-Hub</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 1024 1024%27%3E%3Crect width=%271024%27 height=%271024%27 rx=%27200%27 fill=%27%23102d54%27/%3E%3Cpolygon points=%27484,216 510,526 225,669%27 fill=%27%238fc4f0%27/%3E%3Cpolygon points=%27540,216 799,669 566,527%27 fill=%27%23fff%27/%3E%3Cpolygon points=%27538,576 772,718 254,718%27 fill=%27%235d9fd4%27/%3E%3C/svg%3E">
@@ -648,7 +648,7 @@ const BASE_PARENT='C:\\Users\\d-kur\\OneDrive\\Dokumente\\Privat\\Dokumente\\Hob
 const DATAFILE='00_HUB\\hub-daten.json';
 const MS_CLIENT_ID='4dff5c63-70fe-48f3-a39b-67a345816937'; // Azure App-Registrierung (Web-App-Modus)
 const GRAPH_CAND=['Konstruktions-Hub','3d druck'].flatMap(n=>{const r='/Privat/Dokumente/Hobby/'+n+'/00_HUB/hub-daten.json';return['/me/drive/special/documents:'+r,'/me/drive/root:/Dokumente'+r,'/me/drive/root:/Documents'+r]});
-const APP_VER='202612201915';
+const APP_VER='202612201936';
 let GRAPH_PATH=null;
 const AREAS=[['06_Slices','Slices'],['04_Konstruktionen','Konstruktionen'],['02_Kundenauftraege','Kundenaufträge'],['05_Modelle','Modelle'],['08_Testdrucke_Kalibrierung','Testdrucke'],['slices','slices (alt)'],['DESIGNS','DESIGNS (alt)'],['Bestellungen','Bestellungen (alt)']];
 const EXT=/\.(3mf|stl|step|stp|obj|gcode)$/i;
@@ -1480,6 +1480,32 @@ async function autoFire(k,b){
 }
 async function autoClaudeInit(){
  document.querySelectorAll('[data-fire]').forEach(b=>b.onclick=()=>autoFire(b.dataset.fire,b));
+// ⚡ Jetzt verarbeiten – pro Tab genau das anstossen, was dazugehört
+const PROC={projekte:['sync'],filament:['sync'],ausstattung:['sync'],station:['sync'],einkaeufe:['sync','laptop'],auftraege:['sync','cloud','auto'],finanzen:['sync','cloud','auto'],eingabe:['cloud']};
+const PROC_TIP={sync:'Abgleich OneDrive/Excel',laptop:'Laptop-Check (Warenkorb)',cloud:'Cloud-Check (Claude: Eingaben, Rechnungsaufträge)',auto:'Windows-Automatik (Rechnungen im Excel)'};
+async function procSync(){if(desk?.fs){await excelSync(false);return 'Excel abgeglichen'}if(MODE==='graph'){await graphLoad();ghT=0;await ghStatus().catch(()=>{});return 'OneDrive neu geladen (Excel-Listen: stündlicher GitHub-Abgleich)'}return 'gespeichert – Laptop/GitHub gleichen ab'}
+async function procFire(k){if(mcpN){await mcpN.callTool(CCR,'fire_trigger',{trigger_id:TRIG[k]});setTimeout(()=>autoClaudeStatus().catch(()=>{}),4000);return (k==='cloud'?'Cloud-Check':'Laptop-Check')+' gestartet (Push, wenn fertig)'}
+ window.open('https://claude.ai/new?q='+encodeURIComponent(TRIG_Q[k]),'_blank','noopener');return (k==='cloud'?'Cloud-Check':'Laptop-Check')+': Claude geöffnet – dort absenden'}
+async function procAuto(){if(!desk?.childProcess)return 'Rechnungen: entstehen um 19:30/20:30 am Laptop (oder dort «⚡ Jetzt verarbeiten»)';
+ await desk.childProcess.exec('powershell -NoProfile -ExecutionPolicy Bypass -File "'+join(base(),'00_HUB','System','hub_automatik.ps1')+'"',{cwd:base(),timeout:1800000});
+ const l=await autoLogTail(12);const k=l.map(x=>x.includes('--- Start')).lastIndexOf(true);const z=(k>=0?l.slice(k+1):l).filter(x=>!/--- Ende|Mitteilungen:/.test(x)).map(x=>x.slice(20));return 'Windows-Automatik: '+(z.join(' · ')||'fertig')}
+async function procWaitCloud(info){ // auf das Ende des Cloud-Checks warten (neuer Eintrag in cloud_log.json), höchstens 20 Min.
+ const n=async()=>{try{return (JSON.parse(await rdTxt('00_HUB/System/cloud/cloud_log.json'))||[]).length}catch(e){return -1}};const a=await n();
+ for(let i=0;i<40;i++){await new Promise(r=>setTimeout(r,30000));info('warte auf Cloud-Check … '+Math.round((i+1)/2)+' Min');if(await n()>a)return true}return false}
+async function procRun(view,b){const st=b.nextElementSibling;const steps=PROC[view]||['sync'];b.disabled=true;const old=b.textContent;const L=[];const info=t=>{st.textContent=[...L,t].join(' · ')};
+ try{for(const k of steps){info('⏳ '+PROC_TIP[k]);let r='';
+   try{if(k==='sync')r=await procSync();else if(k==='cloud'||k==='laptop')r=await procFire(k);
+    else if(k==='auto'){if(!desk?.childProcess){r=await procAuto()}else{r=await procAuto();if(steps.includes('cloud')&&mcpN){L.push('✓ '+r);info('⏳ warte auf Cloud-Check, dann nochmals Windows-Automatik');if(await procWaitCloud(info))r=await procAuto();else r='Cloud-Check noch nicht fertig – Rechnung folgt um 19:30/20:30'}}}
+    L.push('✓ '+r)}catch(e){L.push('✗ '+PROC_TIP[k]+': '+(e.message||e))}info('')}
+  try{notify('⚡ Jetzt verarbeitet ('+(document.querySelector('#v-'+view+' h2')?.textContent||view)+')',L.join(' · ').slice(0,280),L.some(x=>x.startsWith('✗'))?'warn':'ok','#'+view)}catch(e){}
+  toast('Verarbeitung gestartet/fertig');}
+ finally{b.disabled=false;b.textContent=old;st.textContent=L.join(' · ')}}
+function procButtons(){for(const v of Object.keys(PROC)){const sec=$('v-'+v);if(!sec||sec.querySelector('.procbtn'))continue;let bar=sec.querySelector('.bar');
+  if(!bar){bar=document.createElement('div');bar.className='bar';const h=sec.querySelector('h2');if(h){h.replaceWith(bar);bar.appendChild(h)}else sec.prepend(bar)}
+  const b=document.createElement('button');b.type='button';b.className='btn acc procbtn';b.textContent='⚡ Jetzt verarbeiten';b.title='Stösst sofort an: '+PROC[v].map(k=>PROC_TIP[k]).join(' → ');
+  const st=document.createElement('span');st.className='meta procst';st.style.flexBasis='100%';b.onclick=()=>procRun(v,b);bar.append(b,st)}}
+procButtons();
+
  try{mcpN=(typeof claude!=='undefined'&&claude.use)?await claude.use('mcp'):null}catch(e){mcpN=null}
  if(mcpN){try{const t=await mcpN.listTools(CCR);const names=(t&&(t.tools||t)||[]).map(x=>x.name||x);if(names.length&&!names.includes('fire_trigger'))mcpN=null}catch(e){}}
  $('as_hint').textContent=mcpN?'':'Hier öffnet «Jetzt starten» einen Claude-Chat mit dem Startbefehl (direktes Starten geht im Online-Hub / in der Windows-App).';
