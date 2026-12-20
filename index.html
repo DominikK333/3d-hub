@@ -258,6 +258,8 @@ body.is-start header .hero,body.is-start header .kpis,body.is-start header #sync
 .kichat{display:grid;grid-template-columns:220px minmax(0,1fr);gap:14px}@media(max-width:760px){.kichat{grid-template-columns:1fr}.kihist{order:2}}
 .kihist{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;max-height:70vh;overflow:auto}
 .khi{display:flex;gap:4px;align-items:flex-start;padding:6px;border-radius:6px;cursor:pointer;font-size:12.5px}.khi:hover{background:var(--card2)}.khi.on{background:var(--baby3)}.khi span{flex:1;min-width:0}.khi small{display:block;color:var(--mut);font-size:11px}.khi button{background:none;border:0;color:var(--mut);cursor:pointer;padding:0 4px;min-height:auto}
+.dropon{outline:2px dashed var(--baby);outline-offset:4px;background:rgba(143,196,240,.06)}
+.drophint{font-size:12px;color:var(--mut);margin:4px 0 8px}
 .mscard img{width:72px;height:72px;object-fit:contain;background:#fff;border-radius:6px}
 details.addbox{margin:0 0 12px}details.addbox>summary{display:inline-block;color:var(--baby);font-weight:600;font-size:14px;padding:4px 0}details.addbox[open]>summary{margin-bottom:8px}
 .note{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--baby);padding:10px 14px;border-radius:6px;margin-bottom:14px;font-size:13.5px}
@@ -535,7 +537,7 @@ form.add textarea{grid-column:1/-1}
   <details class="note" open><summary><b>+ Neue Eingabe</b></summary>
   <form class="edit" id="inform" style="margin-top:10px">
    <label>Was soll entstehen? (Idee, Zweck, Masse, Wünsche)<textarea id="in_text" rows="4" placeholder="z. B. Wandhalter für 3 Schraubenzieher, max. 120 mm breit, für Lochwand 5 mm Löcher, Abstand 25 mm"></textarea></label>
-   <div class="acts" style="justify-content:flex-start;margin:-4px 0 8px"><button class="btn alt sm" type="button" id="in_mic">🎤 Sprechen</button></div>
+   <div class="acts" style="justify-content:flex-start;margin:-4px 0 8px"><button class="btn alt sm" type="button" id="in_mic">🎤 Sprechen</button><button class="btn alt sm" type="button" id="in_rec" title="Sprachnotiz als Audiodatei aufnehmen – gibt eine neue Eingabe">🎙 Sprachnotiz</button><label class="btn alt sm" style="cursor:pointer">📷 Foto<input type="file" id="in_cam" accept="image/*" capture="environment" hidden></label></div>
    <div class="r"><label>Titel<input id="in_tit" placeholder="kurzer Name (sonst aus dem Text)"></label>
    <label>Art<select id="in_art"><option>Idee</option><option>Skizze / Zeichnung</option><option>Foto</option><option>Modell</option><option>Kundenanfrage</option></select></label>
    <label>Ziel<select id="in_ziel"><option value="projekt">Eigenes Projekt</option><option value="kunde">Kundenauftrag</option></select></label>
@@ -546,6 +548,7 @@ form.add textarea{grid-column:1/-1}
    <div class="meta" style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="in_auto" checked style="min-height:auto;width:auto;flex:none"><span>Claude soll die Eingabe beim nächsten Cloud-Check automatisch auswerten und weiterführen</span></div>
    <button class="btn" type="submit">Eingabe anlegen</button>
   </form></details>
+  <div class="drophint">Tipp: Dateien, Skizzen oder Fotos einfach hierher ziehen – das gibt eine neue Eingabe. Auf eine offene Karte gezogen, kommen sie dort dazu.</div>
   <div class="note" id="in_keys"></div>
   <div id="in_board"></div>
   <div class="bar" style="margin-top:8px"><input id="in_q" placeholder="Suchen …" aria-label="Eingaben suchen" style="flex:1 1 200px"><select id="in_f" aria-label="Stufe"><option value="">Alle Stufen</option><option value="neu">Idee / Input</option><option value="konzept">Konzept</option><option value="modell">Modell in Arbeit</option><option value="freigabe">Zur Freigabe</option><option value="freigegeben">Freigegeben · slicen</option><option value="gesliced">Gesliced</option><option value="material">Material bereit</option><option value="druck">Im Druck</option><option value="fertig">Fertig</option><option value="rechnung">Verrechnet</option></select></div>
@@ -561,9 +564,10 @@ form.add textarea{grid-column:1/-1}
     <div class="kimain">
      <div class="meta" id="ki_info" style="margin-bottom:6px"></div>
      <div class="cllog" id="cl_log"></div>
+     <div class="drophint">Bilder oder Textdateien hierher ziehen, um sie mitzuschicken.</div>
      <form id="clform" class="clform">
       <textarea id="cl_q" rows="2" placeholder="Nachricht …" aria-label="Nachricht"></textarea>
-      <div class="acts" style="justify-content:flex-start"><button class="btn alt" type="button" id="cl_mic">🎤 Sprechen</button><label class="btn alt" style="cursor:pointer">Bild<input type="file" id="cl_img" accept="image/*" multiple hidden></label><button class="btn acc" type="submit">Senden</button><span class="meta" id="cl_imgn"></span></div>
+      <div class="acts" style="justify-content:flex-start"><button class="btn alt" type="button" id="cl_mic">🎤 Sprechen</button><label class="btn alt" style="cursor:pointer">📷 Bild / Foto<input type="file" id="cl_img" accept="image/*" multiple hidden></label><button class="btn acc" type="submit">Senden</button><span class="meta" id="cl_imgn"></span></div>
      </form>
     </div>
    </div>
@@ -576,6 +580,7 @@ form.add textarea{grid-column:1/-1}
     <div class="r"><label>Titel<input id="ms_tit" placeholder="kurzer Name"></label><label>Skizze / Foto (optional)<input type="file" id="ms_img" accept="image/png,image/jpeg,image/webp"></label><label>Material<input id="ms_mat" value="PLA"></label><label>Farbe<input id="ms_farbe" placeholder="z. B. Grün"></label></div>
     <button class="btn" type="submit">3D-Modell erstellen</button> <span class="meta">Legt eine Eingabe an und startet Meshy (ca. 20 Credits).</span>
    </form>
+   <div class="drophint">Skizze oder Foto hierher ziehen – sie wird als Vorlage übernommen.</div>
    <div class="grp">Meshy-Aufträge</div><div class="list" id="ms_list"></div>
   </div>
   <div class="kipane" id="kp-kosten" hidden>
@@ -595,10 +600,12 @@ form.add textarea{grid-column:1/-1}
   <form id="aform" style="display:flex;gap:8px;flex-wrap:wrap">
    <input id="aq" style="flex:1 1 260px" placeholder="z. B. Welche Einstellungen für PETG-CF auf dem P2S?" aria-label="Frage an Claude">
    <label class="meta" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="aweb" style="min-height:auto"> im Web suchen</label>
+   <button class="btn alt" type="button" id="a_mic">🎤 Sprechen</button><label class="btn alt" style="cursor:pointer">📷 Bild<input type="file" id="a_img" accept="image/*" multiple hidden></label>
    <button class="btn acc" type="submit">Fragen</button>
   </form>
   <div class="ans" id="ans">Noch keine Frage gestellt.</div>
   <div id="src" class="meta"></div>
+  <div class="drophint">Bilder (z. B. Foto einer Spule oder eines Fehldrucks) hierher ziehen, um sie mitzuschicken. <span id="aimgn"></span></div>
  </section>
 </main>
 <div class="toast" id="toast" role="status"></div>
@@ -1227,12 +1234,13 @@ $('b-labels').onclick=labels;
 const Q=['Was soll ich als Nächstes nachbestellen und warum?','Welche Spulen sollte ich zuerst aufbrauchen?','Wie schmiere ich die Gewindestangen beim P2S?','Welche Einstellungen für PETG-CF auf dem P2S?'];
 $('qbtns').innerHTML=Q.map((q,i)=>`<button class="btn alt" data-q="${i}">${esc(q)}</button>`).join('');
 let ctl=null;
+let aImgs=[];
 async function ask(q,web){
  if(!sample){$('ans').textContent='Der Assistent läuft nur im Online-Hub bzw. in der Windows-App (angemeldet bei Claude).';return}
  ctl?.abort();ctl=new AbortController();$('ans').textContent='Denkt nach …';$('src').textContent='';
  const ctx=JSON.stringify({drucker:S.printer,filamente:live(S.fil).map(({material,farbe,hersteller,rest,status,lagerort})=>({material,farbe,hersteller,rest,status,lagerort})),ausstattung:live(S.eq).map(({artikel,vorhanden,prio})=>({artikel,vorhanden,prio})),einkaeufe:S.pur});
  const prompt=`Du bist der Assistent im 3D-Druck-Hub von Dominik (Schweiz, Bambu Lab P2S mit AMS 2 Pro, gehärtete 0.4-Düse, Slicer Bambu Studio/PrusaSlicer, Shops Bambu Lab Store, Galaxus, 3DJake). Antworte auf Deutsch in Schweizer Schreibweise (ss statt ß), knapp und praktisch, ohne Markdown-Überschriften. Aktueller Stand als JSON:\n${ctx}\n\nFrage: ${q}`;
- try{const r=await sample(prompt,{signal:ctl.signal,webSearch:!!web,onText:({text})=>{$('ans').textContent=text}});$('ans').textContent=r.text;
+ try{const im=aImgs.splice(0);$('aimgn').textContent='';const r=await sample(prompt,{signal:ctl.signal,webSearch:!!web,...(im.length?{images:im}:{}),onText:({text})=>{$('ans').textContent=text}});$('ans').textContent=r.text;
   if(r.sources?.length){const s=$('src');s.textContent='Quellen: ';r.sources.forEach(x=>{if(!/^https?:\/\//.test(x.url))return;const a=document.createElement('a');a.href=x.url;a.textContent=x.title||x.url;a.target='_blank';a.rel='noopener';s.append(a,' · ')})}}
  catch(e){if(e?.name==='AbortError')return;$('ans').textContent=e?.code==='rate_limited'?'Gerade zu viele Anfragen, bitte kurz warten.':'Der Assistent konnte nicht antworten.'}
 }
@@ -1712,7 +1720,7 @@ async function inDetail(id){const x=S.inp.find(y=>y.id===id);const box=$('in_det
   <div class="r"><label>Material<input id="ie_mat" value="${esc(x.material||'PLA')}"></label><label>Farbe<input id="ie_farbe" value="${esc(x.farbe||'')}"></label><label>Anzahl<input id="ie_anz" type="number" min="1" value="${+x.anzahl||1}"></label><label>Frist<input id="ie_frist" type="date" value="${esc(x.frist||'')}"></label>
   <label>Stufe<select id="ie_st">${STUFEN.map(([k,l])=>`<option value="${k}" ${k===x.stufe?'selected':''}>${esc(l)}</option>`).join('')}</select></label></div>
   <label>Beschreibung / Masse / Wünsche<textarea id="ie_txt" rows="4">${esc(x.text||'')}</textarea></label>
-  <div class="acts" style="justify-content:flex-start"><button class="btn" type="submit">Speichern</button><button class="btn alt" type="button" id="ie_mic">🎤 Sprechen</button><label class="btn alt" style="cursor:pointer">+ Dateien<input type="file" id="ie_files" multiple hidden></label><button class="btn alt" type="button" data-indel="${esc(x.id)}">✕ Löschen</button></div></form>
+  <div class="acts" style="justify-content:flex-start"><button class="btn" type="submit">Speichern</button><button class="btn alt" type="button" id="ie_mic">🎤 Sprechen</button><button class="btn alt" type="button" id="ie_rec">🎙 Sprachnotiz</button><label class="btn alt" style="cursor:pointer">+ Dateien<input type="file" id="ie_files" multiple hidden></label><button class="btn alt" type="button" data-indel="${esc(x.id)}">✕ Löschen</button></div></form>
   ${x.spec?`<div class="note"><b>Spezifikation</b><div class="ans" style="margin-top:6px">${esc(x.spec)}</div></div>`:''}
   <div class="grp">Ablauf</div><div class="inacts">
    ${!p?'<button class="btn" data-ina="proj">'+(x.ziel==='kunde'?'Kundenauftrag anlegen':'Projekt anlegen')+'</button>':`<a class="btn alt" href="#projekte">Projekt «${esc(p.name)}» öffnen</a>`}
@@ -1731,7 +1739,7 @@ async function inDetail(id){const x=S.inp.find(y=>y.id===id);const box=$('in_det
   <div class="grp">Verlauf</div><ul class="inlist small">${(x.verlauf||[]).slice(-12).reverse().map(v=>`<li><span class="meta">${new Date(v.t).toLocaleString('de-CH',{dateStyle:'short',timeStyle:'short'})}</span> ${esc(v.text)}</li>`).join('')||'<li class="meta">–</li>'}</ul>
   <p class="meta">Ordner: ${esc(inDir(x).replace(/\//g,'\\'))}</p>${kiShow()&&kiInpCost(x.id)>0?`<p class="meta">KI-Kosten (Schätzung): ${chf2(kiInpCost(x.id))}</p>`:''}
  </div></div>`;
- micFor($('ie_mic'),$('ie_txt'));
+ micFor($('ie_mic'),$('ie_txt'));recFor($('ie_rec'),f=>inDropFiles([f],x));
  $('in_edit').onsubmit=async e=>{e.preventDefault();await upd(x,{titel:$('ie_tit').value.trim()||x.titel,art:$('ie_art').value,ziel:$('ie_ziel').value,kunde:$('ie_kunde').value.trim(),material:$('ie_mat').value.trim(),farbe:$('ie_farbe').value.trim(),anzahl:Math.max(1,+$('ie_anz').value||1),frist:$('ie_frist').value||null,stufe:$('ie_st').value,text:$('ie_txt').value},'Eingabe geändert')};
  $('ie_files').onchange=async e=>{const fl=[...e.target.files];if(!fl.length)return;try{const add_=await inUpload(x,fl,'01_Input');await upd(x,{dateien:[...(x.dateien||[]),...add_]},add_.length+' Datei(en) hinzugefügt');inShow(x.id)}catch(er){toast(er.message)}};
  // Konzeptbilder laden
@@ -1934,6 +1942,55 @@ function kkRender(){if(!$('kk_use'))return;$('kk_show').checked=kiShow();
  <div class="grp">Pro Projekt / Eingabe (gesamt)</div>${proj.length||loose.length?`<ul class="inlist">${proj.map(([p,v])=>`<li>${esc(p.name)} – <b>${chf2(v)}</b></li>`).join('')}${loose.map(([x,v])=>`<li>Eingabe «${esc(x.titel)}» – <b>${chf2(v)}</b></li>`).join('')}</ul>`:'<p class="meta">Noch keine KI-Kosten bei Projekten.</p>'}
  <p class="meta">Freie Chats ohne Eingabe: ${chf2(chatOnly)} · Claude über dein Abo kostet nichts extra · Meshy-Credits sind im Abo enthalten, solange das Guthaben reicht.</p>`}
 
+/* ---------- Drag & Drop überall ---------- */
+function dropZone(el,onFiles){if(!el)return;let n=0;
+ el.addEventListener('dragenter',e=>{if(![...(e.dataTransfer?.types||[])].includes('Files'))return;e.preventDefault();n++;el.classList.add('dropon')});
+ el.addEventListener('dragover',e=>{if(![...(e.dataTransfer?.types||[])].includes('Files'))return;e.preventDefault();e.dataTransfer.dropEffect='copy'});
+ el.addEventListener('dragleave',()=>{n=Math.max(0,n-1);if(!n)el.classList.remove('dropon')});
+ el.addEventListener('drop',e=>{const fl=[...(e.dataTransfer?.files||[])];if(!fl.length)return;e.preventDefault();e.stopPropagation();n=0;el.classList.remove('dropon');Promise.resolve(onFiles(fl,e)).catch(er=>toast(er.message||String(er)))})}
+addEventListener('dragover',e=>{if([...(e.dataTransfer?.types||[])].includes('Files'))e.preventDefault()});
+addEventListener('drop',e=>{if([...(e.dataTransfer?.types||[])].includes('Files'))e.preventDefault()});
+const isImg=f=>/^image\//.test(f.type)||/\.(png|jpe?g|webp|gif)$/i.test(f.name),isTxt=f=>/\.(txt|md|csv|json|xml|log)$/i.test(f.name),isModel=f=>/\.(stl|3mf|step|stp|obj)$/i.test(f.name);
+async function txtOf(fl){let t='';for(const f of fl)t+=`\n\n[Datei ${f.name}]\n`+(await f.text()).slice(0,20000);return t}
+async function inDropFiles(fl,x){
+  if(!canFiles())return toast('Dateien gehen in der Web-App oder in der Windows-App');
+  if(x){const add_=await inUpload(x,fl,'01_Input');await upd(x,{dateien:[...(x.dateien||[]),...add_],...(x.modelle?{modelle:x.modelle}:{})},add_.length+' Datei(en) hinzugefügt');return inShow(x.id)}
+  const f0=fl[0];const nx={id:'in'+Date.now().toString(36),titel:f0.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').slice(0,60)||'Neue Eingabe',text:'',art:fl.some(isModel)?'Modell':fl.some(isImg)?'Skizze / Zeichnung':'Idee',ziel:'projekt',material:'PLA',farbe:'',anzahl:1,stufe:'neu',erstellt:today(),erstellt_ms:Date.now(),dateien:[],verlauf:[{t:Date.now(),text:'Per Drag & Drop angelegt'}]};
+  nx.dateien=await inUpload(nx,fl,'01_Input');
+  if($('in_auto')?.checked)nx.auftrag_claude={schritt:'auswerten',t:Date.now()};
+  await add('inputs',nx,'Eingabe angelegt – Titel und Beschreibung kannst du ergänzen');inShow(nx.id)}
+/* ---------- Sprachnotiz (Audio-Aufnahme) ---------- */
+function recFor(btn,onFile){if(!btn)return;if(!(navigator.mediaDevices?.getUserMedia&&window.MediaRecorder)){btn.hidden=true;return}
+ let rec=null,chunks=[],t0=0,tm=null;const lab=btn.textContent;
+ btn.onclick=async()=>{if(rec){rec.stop();return}
+  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){toast('Kein Zugriff aufs Mikrofon – hier bitte «🎤 Sprechen» nutzen');return}
+  const mt=['audio/webm','audio/mp4','audio/ogg'].find(m=>MediaRecorder.isTypeSupported?.(m))||'';rec=new MediaRecorder(st,mt?{mimeType:mt}:{});chunks=[];t0=Date.now();
+  rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  rec.onstop=async()=>{clearInterval(tm);st.getTracks().forEach(t=>t.stop());btn.classList.remove('rec');btn.textContent=lab;const typ=rec.mimeType||'audio/webm';rec=null;
+   const ext=/mp4/.test(typ)?'m4a':/ogg/.test(typ)?'ogg':'webm';const d=new Date();const f=new File(chunks,`Sprachnotiz_${today()}_${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}.${ext}`,{type:typ});
+   if(f.size<500)return toast('Aufnahme zu kurz');try{await onFile(f)}catch(e){toast(e.message)}};
+  rec.start(1000);btn.classList.add('rec');tm=setInterval(()=>{btn.textContent='■ Stopp '+Math.round((Date.now()-t0)/1000)+' s'},500)}}
+(function dropInit(){
+ // Eingabe: auf offene Karte = Dateien dazu, sonst neue Eingabe
+ dropZone($('v-eingabe'),(fl,e)=>inDropFiles(fl,e.target.closest('#in_det')&&inOpen&&S.inp.find(y=>y.id===inOpen)));
+ // KI-Chats (Claude, ChatGPT, Gemini)
+ dropZone($('kp-chat'),async fl=>{const im=fl.filter(isImg),tx=fl.filter(isTxt),rest=fl.filter(f=>!isImg(f)&&!isTxt(f));if(rest.some(f=>/^audio\//.test(f.type)))return toast('Sprachaufnahmen bitte im Tab Eingabe ablegen – im Chat «🎤 Sprechen» nutzen');
+  if(tx.length)$('cl_q').value=($('cl_q').value+await txtOf(tx)).trim();
+  if(im.length){clImgs=[...clImgs,...im];$('cl_imgn').textContent=clImgs.length+' Bild'+(clImgs.length>1?'er':'')+' angehängt'}
+  if(rest.length)toast('Im Chat gehen Bilder und Textdateien. Modelle und PDFs bitte im Tab Eingabe ablegen.');$('cl_q').focus()});
+ // Meshy
+ dropZone($('kp-meshy'),fl=>{const im=fl.find(isImg);if(!im)return toast('Für Meshy bitte ein Bild (Skizze oder Foto) ziehen');
+  const dt=new DataTransfer();dt.items.add(im);$('ms_img').files=dt.files;if(!$('ms_tit').value)$('ms_tit').value=im.name.replace(/\.[^.]+$/,'').slice(0,60);toast('Bild übernommen: '+im.name)});
+ // Assistent
+ dropZone($('v-assistent'),async fl=>{const im=fl.filter(isImg),tx=fl.filter(isTxt);
+  if(tx.length)$('aq').value=($('aq').value+await txtOf(tx)).replace(/\n+/g,' ').trim();
+  if(im.length){aImgs.push(...im);$('aimgn').textContent=aImgs.length+' Bild'+(aImgs.length>1?'er':'')+' angehängt'}
+  if(!im.length&&!tx.length)toast('Im Assistent gehen Bilder und Textdateien');$('aq').focus()});
+ micFor($('a_mic'),$('aq'));
+ $('a_img').onchange=()=>{aImgs.push(...$('a_img').files);$('a_img').value='';$('aimgn').textContent=aImgs.length+' Bild'+(aImgs.length>1?'er':'')+' angehängt'};
+ recFor($('in_rec'),f=>inDropFiles([f],null));
+ $('in_cam').onchange=()=>{const fl=[...$('in_cam').files];$('in_cam').value='';if(fl.length)inDropFiles(fl,null)};
+})();
 async function autoJobs(){if(!canFiles()||!KEYS)return; // von Claude vorbereitete Schritte, die nur die App ausführen kann
  for(const x of live(S.inp)){const a=x.auftrag_claude;if(!a)continue;
   if(a.schritt==='meshy'&&kiOpt().auto.meshy&&hasKey('meshy')&&!(x.meshy&&['PENDING','IN_PROGRESS','SUCCEEDED'].includes(x.meshy.status))){await upd(x,{auftrag_claude:null},null);await meshyStart(x,a.quelle==='bild'?'bild':'text')}
