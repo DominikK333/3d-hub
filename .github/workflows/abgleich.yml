@@ -17,9 +17,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install -q openpyxl requests
+      - run: pip install -q openpyxl requests pywebpush
       - name: Abgleich
         env:
           MS_REFRESH_TOKEN: ${{ secrets.MS_REFRESH_TOKEN }}
           GH_TOKEN: ${{ secrets.GH_PAT }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
         run: python sync/graph_sync.py
