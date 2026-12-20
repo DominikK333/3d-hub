@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>/* App-Installation der Web-App (Edge/Chrome/Handy) */(function(){if(!/\.github\.io$/.test(location.hostname))return;var a=function(r,h,x){var l=document.createElement('link');l.rel=r;l.href=h;if(x)l.sizes=x;document.head.appendChild(l)};a('manifest','manifest.webmanifest');a('apple-touch-icon','icon-192.png');var m=document.createElement('meta');m.name='theme-color';m.content='#102d54';document.head.appendChild(m);window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__pwa=e;var b=document.getElementById('b-pwa');if(b)b.hidden=false});if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})})();</script>
-<script>/* Web-App: neuere Version von OneDrive verwenden */(function(){try{var own='202612201831';if(!/(\.github\.io|^localhost)$/.test(location.hostname))return;var v=localStorage.getItem('hub-od-ver'),h=localStorage.getItem('hub-od-html');if(h&&v&&v>own&&sessionStorage.getItem('hub-od-try')!==v){sessionStorage.setItem('hub-od-try',v);document.write('<plaintext hidden>');setTimeout(function(){document.open();document.write(h);document.close()},0)}}catch(e){}})();</script>
+<script>/* Web-App: neuere Version von OneDrive verwenden */(function(){try{var own='202612201836';if(!/(\.github\.io|^localhost)$/.test(location.hostname))return;var v=localStorage.getItem('hub-od-ver'),h=localStorage.getItem('hub-od-html');if(h&&v&&v>own&&sessionStorage.getItem('hub-od-try')!==v){sessionStorage.setItem('hub-od-try',v);document.write('<plaintext hidden>');setTimeout(function(){document.open();document.write(h);document.close()},0)}}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kurz Konstruktion · Konstruktions-Hub</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 1024 1024%27%3E%3Crect width=%271024%27 height=%271024%27 rx=%27200%27 fill=%27%23102d54%27/%3E%3Cpolygon points=%27484,216 510,526 225,669%27 fill=%27%238fc4f0%27/%3E%3Cpolygon points=%27540,216 799,669 566,527%27 fill=%27%23fff%27/%3E%3Cpolygon points=%27538,576 772,718 254,718%27 fill=%27%235d9fd4%27/%3E%3C/svg%3E">
@@ -648,7 +648,7 @@ const BASE_PARENT='C:\\Users\\d-kur\\OneDrive\\Dokumente\\Privat\\Dokumente\\Hob
 const DATAFILE='00_HUB\\hub-daten.json';
 const MS_CLIENT_ID='4dff5c63-70fe-48f3-a39b-67a345816937'; // Azure App-Registrierung (Web-App-Modus)
 const GRAPH_CAND=['Konstruktions-Hub','3d druck'].flatMap(n=>{const r='/Privat/Dokumente/Hobby/'+n+'/00_HUB/hub-daten.json';return['/me/drive/special/documents:'+r,'/me/drive/root:/Dokumente'+r,'/me/drive/root:/Documents'+r]});
-const APP_VER='202612201831';
+const APP_VER='202612201836';
 let GRAPH_PATH=null;
 const AREAS=[['06_Slices','Slices'],['04_Konstruktionen','Konstruktionen'],['02_Kundenauftraege','Kundenaufträge'],['05_Modelle','Modelle'],['08_Testdrucke_Kalibrierung','Testdrucke'],['slices','slices (alt)'],['DESIGNS','DESIGNS (alt)'],['Bestellungen','Bestellungen (alt)']];
 const EXT=/\.(3mf|stl|step|stp|obj|gcode)$/i;
@@ -1412,7 +1412,9 @@ async function setupDesktop(){
  desk.app.dock.setIcon(drawIcon()).catch(()=>{});
  const ps=await desk.permissions.state('full-access').catch(()=>'unavailable');
  const go=async()=>{const r=await desk.permissions.request(['full-access']).catch(()=>({}));if(r['full-access']==='granted'){$('b-connect').hidden=true;afterAccess()}else toast('Ohne Zugriff kein Ordner und kein Slicer')};
- if(ps==='granted')afterAccess();else{const b=$('b-connect');b.hidden=false;b.textContent='Zugriff auf Ordner und Slicer erlauben';b.onclick=go}
+ window.DESK_PERM=ps;setTimeout(heartbeat,5000);setInterval(heartbeat,15*60000); // Lebenszeichen auch ohne vollen Zugriff
+ if(ps==='granted')afterAccess();else{const b=$('b-connect');b.hidden=false;b.textContent='⚠ Zugriff auf Ordner und Slicer erlauben';b.onclick=async()=>{await go();window.DESK_PERM=await desk.permissions.state('full-access').catch(()=>ps);heartbeat()};
+  setTimeout(()=>{toast('Hauptapp: Bitte oben «Zugriff auf Ordner und Slicer erlauben» klicken – sonst laufen Mitteilungen und Automatik nicht');try{notify('Hauptapp braucht Zugriff','Oben «Zugriff auf Ordner und Slicer erlauben» klicken','warn','#einstellungen')}catch(e){}},4000)}
 }
 
 async function excelSync(silent){
@@ -1606,7 +1608,7 @@ async function selfTest(){const out=$('st_out');if(!out)return;const R=[];const 
  add(null,'Version',`diese App ${APP_VER}`+((()=>{const d=(S.cfg||[]).find(x=>x.id==='version');return d&&String(d.ver)>APP_VER?` · neuere ${d.ver} verfügbar – bitte neu laden`:' · aktuell'})()));R[0][0]=true;
  try{const t=await rdTxt('00_HUB/hub-daten.json');const d=JSON.parse(t);add(true,'OneDrive lesbar',`hub-daten.json mit ${Object.keys(C).reduce((a,c)=>a+((d[c]||[]).length),0)} Einträgen`)}catch(e){add(false,'OneDrive lesbar',String(e.message||e))}
  try{const l=await lsDir('00_HUB');const k=l.filter(e=>/^hub-daten-.+\.json$/i.test(e.name));add(k.length?null:true,'Konfliktkopien',k.length?k.length+' Stück ('+k.map(e=>e.name).join(', ')+') – der nächste Abgleich räumt sie auf':'keine')}catch(e){add(null,'Konfliktkopien','nicht prüfbar: '+(e.message||e))}
- const lap=desk?.fs?now:Math.max(LAP||0,(S.cfg||[]).find(x=>x.id==='status')?.laptop||0);add(lap?ageH(lap)<48:null,'Laptop',lap?(now-lap<20*60000?'an':'zuletzt '+ago(lap)):'noch keine Meldung');
+ const lap=desk?.fs?now:Math.max(LAP||0,(S.cfg||[]).find(x=>x.id==='status')?.laptop||0);add(lap?ageH(lap)<48:null,'Laptop',lap?(now-lap<20*60000?'an':'zuletzt '+ago(lap)):'noch keine Meldung');{const zg=desk?.fs?(window.DESK_PERM||''):((S.cfg||[]).find(x=>x.id==='status')?.zugriff||'');if(zg&&zg!=='granted')add(false,'Hauptapp-Zugriff','nicht erlaubt – in der Hauptapp oben «Zugriff auf Ordner und Slicer erlauben» klicken (sonst keine Mitteilungen/Automatik)')}
  const st=(S.cfg||[]).find(x=>x.id==='status');if(st&&st.fehler)add(false,'Laptop-Meldung',st.fehler);
  try{const A=await autoStatus(true);if(A.none)add(null,'Windows-Automatik','kein Protokoll gefunden');else add(A.errs.length?false:ageH(A.t)<26,'Windows-Automatik','letzter Lauf '+ago(A.t)+(A.errs.length?' – '+A.errs[0]:A.ende?' – ok':' – läuft oder abgebrochen'))}catch(e){add(null,'Windows-Automatik',String(e.message||e))}
  try{let j=null;try{j=JSON.parse(await rdTxt('00_HUB/System/cloud/cloud_log.json'))}catch(e){}const z=Array.isArray(j)?j[j.length-1]:null;
@@ -1687,9 +1689,9 @@ async function pcSetup(){const out=$('pc_res');const L=[];const show=()=>out.inn
 const tmo=(p,ms,what)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error(what+' antwortet nicht')),ms))]);
 async function heartbeat(){if(!desk?.fs)return;const now=Date.now();ls.set('hub-hb-try',String(now));
  // zuerst die Datei (wichtig für GitHub/Cloud), dann die Datenbank – beides mit Zeitlimit, damit nichts hängen bleibt
- try{await tmo(fsWrite('00_HUB/System/laptop_status.json',JSON.stringify({laptop:now,geraet:'Windows-App',zeit:new Date(now).toISOString(),ver:APP_VER,ordner:base()})),20000,'OneDrive-Ordner');ls.set('hub-hb-err','');ls.set('hub-hb-ok',String(now))}
+ try{await tmo(fsWrite('00_HUB/System/laptop_status.json',JSON.stringify({laptop:now,geraet:'Windows-App',zeit:new Date(now).toISOString(),ver:APP_VER,ordner:base(),zugriff:window.DESK_PERM||''})),20000,'OneDrive-Ordner');ls.set('hub-hb-err','');ls.set('hub-hb-ok',String(now))}
  catch(e){ls.set('hub-hb-err',String(e.message||e))}
- try{const d=(S.cfg||[]).find(x=>x.id==='status');const err=ls.get('hub-hb-err');if(!d||now-(d.laptop||0)>14*60000||err||d.fehler){const o={...(d||{id:'status'}),laptop:now,geraet:'Windows-App',ordner:base()};if(err)o.fehler='laptop_status.json: '+err.slice(0,120);else delete o.fehler;await tmo(put('einstellungen',o),15000,'Datenbank')}}catch(e){ls.set('hub-hb-dberr',String(e.message||e))}
+ try{const d=(S.cfg||[]).find(x=>x.id==='status');const err=ls.get('hub-hb-err');if(!d||now-(d.laptop||0)>14*60000||err||d.fehler||(d.zugriff||'')!==(window.DESK_PERM||'')){const o={...(d||{id:'status'}),laptop:now,geraet:'Windows-App',ordner:base(),zugriff:window.DESK_PERM||''};if(err)o.fehler='laptop_status.json: '+err.slice(0,120);else delete o.fehler;await tmo(put('einstellungen',o),15000,'Datenbank')}}catch(e){ls.set('hub-hb-dberr',String(e.message||e))}
  try{statusLine()}catch(e){}}
 async function autostart(force){ // Windows-App startet mit Windows (Verknüpfung im Autostart-Ordner)
  if(!desk?.childProcess)return null;const on=(cfgKI()?.autostart)!==false;
@@ -1716,7 +1718,7 @@ async function taskFix(){ // Windows-Aufgabe zeigt nach dem Umbenennen des Ordne
  const r=await desk.childProcess.exec(cmd,{timeout:60000});if(/eingerichtet/i.test(r.stdout||''))toast('Windows-Automatik auf den neuen Ordner umgestellt')}
 async function afterAccess(){
  await ensureBase().catch(()=>{});if(!ls.get('hub3d-base')){for(const n of BASE_NAMES){try{await desk.fs.readFile(BASE_PARENT+n+'\\00_HUB\\hub-daten.json','utf8');BASE_DEFAULT=BASE_PARENT+n;break}catch(e){}}}
- setTimeout(()=>taskFix().catch(()=>{}),8000);setTimeout(()=>autostart().catch(()=>{}),15000);setTimeout(heartbeat,5000);setInterval(heartbeat,15*60000);
+ setTimeout(()=>taskFix().catch(()=>{}),8000);setTimeout(()=>autostart().catch(()=>{}),15000);
  $('modepill').textContent='Windows-App · Ordner wird gelesen …';
  $('b-studio').hidden=false;$('b-folder').hidden=false;$('b-excel').hidden=false;$('b-excel').onclick=()=>excelSync(false);
  $('b-studio').onclick=()=>{const s=slicers.find(x=>x[0]==='Bambu Studio');if(!s)return toast('Bambu Studio nicht gefunden');const c=desk.childProcess.spawn(s[1],[]);c.on('error',e=>toast(e.message))};
