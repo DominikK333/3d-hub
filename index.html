@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>/* App-Installation der Web-App (Edge/Chrome/Handy) */(function(){if(!/\.github\.io$/.test(location.hostname))return;var a=function(r,h,x){var l=document.createElement('link');l.rel=r;l.href=h;if(x)l.sizes=x;document.head.appendChild(l)};a('manifest','manifest.webmanifest');a('apple-touch-icon','icon-192.png');var m=document.createElement('meta');m.name='theme-color';m.content='#102d54';document.head.appendChild(m);window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__pwa=e;var b=document.getElementById('b-pwa');if(b)b.hidden=false});if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})})();</script>
-<script>/* Web-App: neuere Version von OneDrive verwenden */(function(){try{var own='202612201751';if(!/(\.github\.io|^localhost)$/.test(location.hostname))return;var v=localStorage.getItem('hub-od-ver'),h=localStorage.getItem('hub-od-html');if(h&&v&&v>own&&sessionStorage.getItem('hub-od-try')!==v){sessionStorage.setItem('hub-od-try',v);document.write('<plaintext hidden>');setTimeout(function(){document.open();document.write(h);document.close()},0)}}catch(e){}})();</script>
+<script>/* Web-App: neuere Version von OneDrive verwenden */(function(){try{var own='202612201827';if(!/(\.github\.io|^localhost)$/.test(location.hostname))return;var v=localStorage.getItem('hub-od-ver'),h=localStorage.getItem('hub-od-html');if(h&&v&&v>own&&sessionStorage.getItem('hub-od-try')!==v){sessionStorage.setItem('hub-od-try',v);document.write('<plaintext hidden>');setTimeout(function(){document.open();document.write(h);document.close()},0)}}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kurz Konstruktion · Konstruktions-Hub</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 1024 1024%27%3E%3Crect width=%271024%27 height=%271024%27 rx=%27200%27 fill=%27%23102d54%27/%3E%3Cpolygon points=%27484,216 510,526 225,669%27 fill=%27%238fc4f0%27/%3E%3Cpolygon points=%27540,216 799,669 566,527%27 fill=%27%23fff%27/%3E%3Cpolygon points=%27538,576 772,718 254,718%27 fill=%27%235d9fd4%27/%3E%3C/svg%3E">
@@ -648,7 +648,7 @@ const BASE_PARENT='C:\\Users\\d-kur\\OneDrive\\Dokumente\\Privat\\Dokumente\\Hob
 const DATAFILE='00_HUB\\hub-daten.json';
 const MS_CLIENT_ID='4dff5c63-70fe-48f3-a39b-67a345816937'; // Azure App-Registrierung (Web-App-Modus)
 const GRAPH_CAND=['Konstruktions-Hub','3d druck'].flatMap(n=>{const r='/Privat/Dokumente/Hobby/'+n+'/00_HUB/hub-daten.json';return['/me/drive/special/documents:'+r,'/me/drive/root:/Dokumente'+r,'/me/drive/root:/Documents'+r]});
-const APP_VER='202612201751';
+const APP_VER='202612201827';
 let GRAPH_PATH=null;
 const AREAS=[['06_Slices','Slices'],['04_Konstruktionen','Konstruktionen'],['02_Kundenauftraege','Kundenaufträge'],['05_Modelle','Modelle'],['08_Testdrucke_Kalibrierung','Testdrucke'],['slices','slices (alt)'],['DESIGNS','DESIGNS (alt)'],['Bestellungen','Bestellungen (alt)']];
 const EXT=/\.(3mf|stl|step|stp|obj|gcode)$/i;
@@ -1684,8 +1684,13 @@ async function pcSetup(){const out=$('pc_res');const L=[];const show=()=>out.inn
  await step('Bambu Studio (zum Slicen)',async()=>{let ok=false;for(const p of ['C:\\Program Files\\Bambu Studio\\bambu-studio.exe','C:\\Program Files (x86)\\Bambu Studio\\bambu-studio.exe']){try{if(await desk.fs.exists(p))ok=true}catch(e){}}return ok?{txt:'installiert'}:{warn:1,txt:'nicht gefunden – nur nötig, wenn auf diesem PC gesliced wird'}});
  await step('Lebenszeichen an OneDrive',async()=>{await heartbeat();return{txt:'gesendet'}});
  L.push('Fertig. Rechnungen macht immer nur ein PC gleichzeitig – läuft der bisherige über 20 Std. nicht, übernimmt dieser automatisch (wenn Excel da ist).');show();pcBox().then(()=>{const o2=$('pc_res');if(o2)o2.innerHTML=L.map(x=>esc(x)).join('<br>')})}
-async function heartbeat(){if(!desk?.fs)return;const now=Date.now();try{const d=(S.cfg||[]).find(x=>x.id==='status');if(!d||now-(d.laptop||0)>14*60000)await put('einstellungen',{...(d||{id:'status'}),laptop:now,geraet:'Windows-App'})}catch(e){}
- try{await fsWrite('00_HUB/System/laptop_status.json',JSON.stringify({laptop:now,geraet:'Windows-App',zeit:new Date(now).toISOString(),ver:APP_VER,ordner:base()}));ls.set('hub-hb-err','')}catch(e){ls.set('hub-hb-err',String(e.message||e));try{const d=(S.cfg||[]).find(x=>x.id==='status');await put('einstellungen',{...(d||{id:'status'}),laptop:now,geraet:'Windows-App',fehler:'laptop_status.json: '+String(e.message||e).slice(0,120),ordner:base()})}catch(x){}}statusLine()}
+const tmo=(p,ms,what)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error(what+' antwortet nicht')),ms))]);
+async function heartbeat(){if(!desk?.fs)return;const now=Date.now();ls.set('hub-hb-try',String(now));
+ // zuerst die Datei (wichtig für GitHub/Cloud), dann die Datenbank – beides mit Zeitlimit, damit nichts hängen bleibt
+ try{await tmo(fsWrite('00_HUB/System/laptop_status.json',JSON.stringify({laptop:now,geraet:'Windows-App',zeit:new Date(now).toISOString(),ver:APP_VER,ordner:base()})),20000,'OneDrive-Ordner');ls.set('hub-hb-err','');ls.set('hub-hb-ok',String(now))}
+ catch(e){ls.set('hub-hb-err',String(e.message||e))}
+ try{const d=(S.cfg||[]).find(x=>x.id==='status');const err=ls.get('hub-hb-err');if(!d||now-(d.laptop||0)>14*60000||err||d.fehler){const o={...(d||{id:'status'}),laptop:now,geraet:'Windows-App',ordner:base()};if(err)o.fehler='laptop_status.json: '+err.slice(0,120);else delete o.fehler;await tmo(put('einstellungen',o),15000,'Datenbank')}}catch(e){ls.set('hub-hb-dberr',String(e.message||e))}
+ try{statusLine()}catch(e){}}
 async function autostart(force){ // Windows-App startet mit Windows (Verknüpfung im Autostart-Ordner)
  if(!desk?.childProcess)return null;const on=(cfgKI()?.autostart)!==false;
  const ps=on?"$s=[Environment]::GetFolderPath('Startup');if(Get-ChildItem $s -Filter '*Konstruktions-Hub*.lnk' -EA 0){'ok'}else{$p=Get-ChildItem ([Environment]::GetFolderPath('Programs')),([Environment]::GetFolderPath('CommonPrograms')),([Environment]::GetFolderPath('Desktop')) -Recurse -Filter '*Konstruktions-Hub*.lnk' -EA 0|Select-Object -First 1;if(-not $p){$p=Get-Item -LiteralPath '__HUBLNK__' -EA 0};if($p){Copy-Item $p.FullName (Join-Path $s 'Konstruktions-Hub.lnk');'eingerichtet'}else{'fehlt'}}"
