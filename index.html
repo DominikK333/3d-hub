@@ -2,6 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<script>/* Web-App: neuere Version von OneDrive verwenden */(function(){try{var own='202612201309';if(!/(\.github\.io|^localhost)$/.test(location.hostname))return;var v=localStorage.getItem('hub-od-ver'),h=localStorage.getItem('hub-od-html');if(h&&v&&v>own&&sessionStorage.getItem('hub-od-try')!==v){sessionStorage.setItem('hub-od-try',v);document.write('<plaintext hidden>');setTimeout(function(){document.open();document.write(h);document.close()},0)}}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kurz Konstruktion · Konstruktions-Hub</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 1024 1024%27%3E%3Crect width=%271024%27 height=%271024%27 rx=%27200%27 fill=%27%23102d54%27/%3E%3Cpolygon points=%27484,216 510,526 225,669%27 fill=%27%238fc4f0%27/%3E%3Cpolygon points=%27540,216 799,669 566,527%27 fill=%27%23fff%27/%3E%3Cpolygon points=%27538,576 772,718 254,718%27 fill=%27%235d9fd4%27/%3E%3C/svg%3E">
@@ -144,6 +145,7 @@ header h1::before{content:"";width:22px;height:22px;border-radius:6px;background
 </style>
 <header>
  <div class="wrap">
+  <div id="verbar" hidden style="position:sticky;top:0;z-index:60;background:var(--baby);color:#071425;padding:8px 14px;font-size:14px;display:flex;gap:10px;align-items:center;justify-content:center"><span id="vertxt">Neue Version verfügbar.</span><button class="btn sm" type="button" id="verbtn" style="background:#071425;color:#fff">Neu laden</button></div>
   <div class="top"><a href="#start" class="brand" title="Startseite"><svg class="kmark" viewBox="120 120 790 700" aria-hidden="true"><polygon points="474,132 509,547 129,737" fill="#8fc4f0"/><polygon points="549,132 894,738 584,548" fill="#2a5f9e"/><polygon points="547,612 858,802 167,802" fill="#57606a"/></svg><span class="bword"><b class="br1">KURZ</b><small class="br2">KONSTRUKTION</small></span><span class="bapp">Konstruktions-Hub</span></a><button type="button" id="mini" class="mini" hidden title="Zur Startseite"><img alt="Druckerstation"></button><div class="sub" id="sync">Bambi · Bambu Lab P2S + AMS 2 Pro · lädt …</div></div>
   <div class="modebar">
    <span class="pill" id="modepill">…</span>
@@ -616,13 +618,14 @@ form.add textarea{grid-column:1/-1}
 {
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const S={fil:[],eq:[],pur:[],jobs:[],req:[],proj:[],wart:[],inv:[],st:[],inp:[],chat:[],kiu:[],abo:[],printer:null};
-const C={filaments:'fil',equipment:'eq',purchases:'pur',jobs:'jobs',requests:'req',projects:'proj',maintenance:'wart',invoices:'inv',station:'st',inputs:'inp',chats:'chat',kiusage:'kiu',abos:'abo'};
+const S={fil:[],eq:[],pur:[],jobs:[],req:[],proj:[],wart:[],inv:[],st:[],inp:[],chat:[],kiu:[],abo:[],cfg:[],printer:null};
+const C={filaments:'fil',equipment:'eq',purchases:'pur',jobs:'jobs',requests:'req',projects:'proj',maintenance:'wart',invoices:'inv',station:'st',inputs:'inp',chats:'chat',kiusage:'kiu',abos:'abo',einstellungen:'cfg'};
 let ready=false;const READY=()=>ready;
 const BASE_PARENT='C:\\Users\\d-kur\\OneDrive\\Dokumente\\Privat\\Dokumente\\Hobby\\';const BASE_NAMES=['Konstruktions-Hub','3d druck'];let BASE_DEFAULT=BASE_PARENT+BASE_NAMES[1];
 const DATAFILE='00_HUB\\hub-daten.json';
 const MS_CLIENT_ID='4dff5c63-70fe-48f3-a39b-67a345816937'; // Azure App-Registrierung (Web-App-Modus)
 const GRAPH_CAND=['Konstruktions-Hub','3d druck'].flatMap(n=>{const r='/Privat/Dokumente/Hobby/'+n+'/00_HUB/hub-daten.json';return['/me/drive/special/documents:'+r,'/me/drive/root:/Dokumente'+r,'/me/drive/root:/Documents'+r]});
+const APP_VER='202612201309';
 let GRAPH_PATH=null;
 const AREAS=[['06_Slices','Slices'],['04_Konstruktionen','Konstruktionen'],['02_Kundenauftraege','Kundenaufträge'],['05_Modelle','Modelle'],['08_Testdrucke_Kalibrierung','Testdrucke'],['slices','slices (alt)'],['DESIGNS','DESIGNS (alt)'],['Bestellungen','Bestellungen (alt)']];
 const EXT=/\.(3mf|stl|step|stp|obj|gcode)$/i;
@@ -637,7 +640,7 @@ const base=()=>ls.get('hub3d-base')||BASE_DEFAULT;
 const join=(...p)=>p.join('\\');
 
 /* ---------- Daten: Snapshot, Merge, Speichern ---------- */
-function snapshot(){return{version:1,gespeichert:new Date().toISOString(),filaments:S.fil,equipment:S.eq,purchases:S.pur,jobs:S.jobs,requests:S.req,projects:S.proj,maintenance:S.wart,invoices:S.inv,station:S.st,inputs:S.inp,chats:S.chat,kiusage:S.kiu,abos:S.abo,printer:S.printer}}
+function snapshot(){return{version:1,gespeichert:new Date().toISOString(),filaments:S.fil,equipment:S.eq,purchases:S.pur,jobs:S.jobs,requests:S.req,projects:S.proj,maintenance:S.wart,invoices:S.inv,station:S.st,inputs:S.inp,chats:S.chat,kiusage:S.kiu,abos:S.abo,einstellungen:S.cfg,printer:S.printer}}
 function mergeInto(target,src){ // neuere Einträge (geaendert) gewinnen
  if(!src)return 0;let n=0;
  for(const[c,k]of Object.entries(C)){for(const r of src[c]||[]){if(!r||!r.id)continue;const i=target[k].findIndex(x=>x.id===r.id);
@@ -853,7 +856,7 @@ async function openFile(f,si){
 }
 $('dq').oninput=drawFiles;$('dk').onchange=drawFiles;$('b-rescan').onclick=rescan;
 
-function all(){try{eingabe()}catch(e){console.error(e)}try{if(typeof kiCur!=='undefined'){if(CHAT_KI.includes(kiCur))clRender();else if(kiCur==='meshy')msRender();else if(kiCur==='kosten')kkRender()}}catch(e){console.error(e)}try{startFacts();startView(true);addLists()}catch(e){console.error(e)}try{station()}catch(e){console.error(e)}invoices();finanzen();try{dashboard()}catch(e){console.error(e)}head();overview();filament();equipment();purchases();jobs();projects();maintenance();if(ready){scheduleRecon();if(!S.wart.length)seedMaint()}}
+function all(){try{verCheck()}catch(e){}try{eingabe()}catch(e){console.error(e)}try{if(typeof kiCur!=='undefined'){if(CHAT_KI.includes(kiCur))clRender();else if(kiCur==='meshy')msRender();else if(kiCur==='kosten')kkRender()}}catch(e){console.error(e)}try{startFacts();startView(true);addLists()}catch(e){console.error(e)}try{station()}catch(e){console.error(e)}invoices();finanzen();try{dashboard()}catch(e){console.error(e)}head();overview();filament();equipment();purchases();jobs();projects();maintenance();if(ready){scheduleRecon();if(!S.wart.length)seedMaint()}}
 function focusSpool(id){$('fq').value='';$('fs').value='';filament();const r=$('sp-'+id);if(!r)return toast('Spule '+id+' nicht gefunden');r.scrollIntoView({block:'center'});r.style.borderColor='var(--baby)';$('g-'+id)?.focus()}
 
 
@@ -1289,8 +1292,15 @@ async function graphLoad(){
  if(!meta.ok)throw new Error('HTTP '+meta.status);
  const m=await meta.json();etag=m.eTag;const r=await gfetch(GRAPH_PATH+':/content');const d=await r.json();
  const n=mergeInto(S,d);ls.set('hub3d-data',JSON.stringify(snapshot()));ready=true;all();
- $('modepill').textContent='Web-App · OneDrive verbunden · '+new Date().toTimeString().slice(0,5);if(!window.__ag){window.__ag=1;autoGraph()}graphImgs();return n;
+ $('modepill').textContent='Web-App · OneDrive verbunden · '+new Date().toTimeString().slice(0,5);if(!window.__ag){window.__ag=1;autoGraph();setTimeout(()=>selfUpdate().catch(()=>{}),3000)}graphImgs();return n;
 }
+function verBar(v,auto){const b=$('verbar');if(!b||b.dataset.v===v)return;b.dataset.v=v;b.hidden=false;$('vertxt').textContent='Neue Version des Konstruktions-Hub ist bereit.';$('verbtn').onclick=()=>location.reload();
+ if(auto&&performance.now()<30000&&!document.querySelector('form :focus'))setTimeout(()=>location.reload(),1500)}
+function verCheck(){const d=(S.cfg||[]).find(x=>x.id==='version'&&!x.geloescht);if(d&&String(d.ver)>APP_VER)verBar(String(d.ver),false)}
+async function selfUpdate(){ // Web-App holt die neueste Version von OneDrive (00_HUB/System/web_index.html)
+ const r=await gfetch(graphRoot()+'00_HUB/System/web_index.html:/content');if(!r.ok)return;const h=await r.text();const m=h.match(/const APP_VER='(\d+)'/);if(!m||!(m[1]>APP_VER))return;
+ try{localStorage.setItem('hub-od-html',h);localStorage.setItem('hub-od-ver',m[1])}catch(e){return}
+ verBar(m[1],true)}
 async function graphSave(){
  if(!GRAPH_PATH)return;if(gbusy){clearTimeout(wt);wt=setTimeout(graphSave,1500);return}gbusy=true;
  try{for(let i=0;i<3;i++){
@@ -1569,8 +1579,10 @@ const STUFEN=[['neu','Idee / Input'],['konzept','Konzept'],['modell','Modell in 
 const STUFE_L=Object.fromEntries(STUFEN);
 const KEYFILE='00_HUB/System/schluessel/api_schluessel.json';
 const EINGABE_DIR='00_HUB/Eingaben';
-function kiOpt(){let o={};try{o=JSON.parse(ls.get('hub-kiopt')||'{}')}catch(e){}return{show:{chatgpt:false,gemini:false,meshy:false,...(o.show||{})},auto:{meshy:false,bild:false,...(o.auto||{})}}}
-function kiOptSet(o){ls.set('hub-kiopt',JSON.stringify(o));try{eingabe()}catch(e){}}
+const cfgKI=()=>(S.cfg||[]).find(x=>x.id==='ki'&&!x.geloescht)||null;
+async function cfgSet(patch){const c=cfgKI();await put('einstellungen',{...(c||{id:'ki'}),...patch})}
+function kiOpt(){let o=cfgKI()?.opt;if(!o){try{o=JSON.parse(ls.get('hub-kiopt')||'{}')}catch(e){o={}}}return{show:{chatgpt:false,gemini:false,meshy:false,...(o.show||{})},auto:{meshy:false,bild:false,transkript:false,...(o.auto||{})}}}
+function kiOptSet(o){ls.set('hub-kiopt',JSON.stringify(o));cfgSet({opt:o}).catch(()=>{});try{eingabe()}catch(e){}}
 let KEYS=null,keysLoaded=false,inOpen=null,dictNS=undefined;
 const slug=s=>String(s||'eingabe').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,40)||'eingabe';
 const inDir=x=>`${EINGABE_DIR}/${x.id}_${slug(x.titel)}`;
@@ -1617,8 +1629,8 @@ function keyBox(){const b=$('in_keys');if(!b)return;
   <input id="k_otxt" placeholder="Textmodell (gpt-4.1-mini)" aria-label="OpenAI Textmodell">
   <input id="k_gmod" placeholder="Gemini-Modell (gemini-2.5-flash)" aria-label="Gemini-Modell">
   <button class="btn" type="submit">Speichern</button><span class="meta">Leere Felder bleiben unverändert.</span></form></details>
- <details class="addbox"><summary>Weitere KI in den Eingaben (Standard: nur Claude)</summary><div class="meta" style="margin:6px 0">Claude über dein Abo kostet nichts extra. Was du hier einschaltest, erscheint bei jeder Eingabe unter «Weitere KI» und kostet beim Klick Tokens bzw. Credits.</div>
-  <div style="display:flex;flex-wrap:wrap;gap:14px">${[['show','chatgpt','ChatGPT anzeigen'],['show','gemini','Gemini anzeigen'],['show','meshy','Meshy anzeigen'],['auto','meshy','Meshy automatisch starten, wenn Claude es vorschlägt'],['auto','bild','ChatGPT-Konzeptbild automatisch, wenn Claude es vorschlägt']].map(([g,k,l])=>`<label class="meta" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-kio="${g}.${k}" ${kiOpt()[g][k]?'checked':''} style="min-height:auto;width:auto;flex:none">${l}</label>`).join('')}</div></details>`;
+ <details class="addbox"><summary>Weitere KI in den Eingaben (Standard: nur Claude)</summary><div class="meta" style="margin:6px 0">Claude über dein Abo kostet nichts extra. Gilt auf allen Geräten. Was du hier einschaltest, erscheint bei jeder Eingabe unter «Weitere KI» und kostet beim Klick Tokens bzw. Credits.</div>
+  <div style="display:flex;flex-wrap:wrap;gap:14px">${[['show','chatgpt','ChatGPT anzeigen'],['show','gemini','Gemini anzeigen'],['show','meshy','Meshy anzeigen'],['auto','meshy','Meshy automatisch starten, wenn Claude es vorschlägt'],['auto','bild','ChatGPT-Konzeptbild automatisch, wenn Claude es vorschlägt'],['auto','transkript','Sprachnotizen automatisch mit Gemini abschreiben (wenige Tokens)']].map(([g,k,l])=>`<label class="meta" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-kio="${g}.${k}" ${kiOpt()[g][k]?'checked':''} style="min-height:auto;width:auto;flex:none">${l}</label>`).join('')}</div></details>`;
  b.querySelectorAll('[data-kio]').forEach(c=>c.onchange=()=>{const o=kiOpt(),[g,k]=c.dataset.kio.split('.');o[g][k]=c.checked;kiOptSet(o)});
  $('keyform').onsubmit=async e=>{e.preventDefault();const k={...(KEYS||{})};const v=i=>$(i).value.trim();
   if(v('k_meshy'))k.meshy=v('k_meshy');if(v('k_openai'))k.openai=v('k_openai');if(v('k_anth'))k.anthropic=v('k_anth');if(v('k_oimg'))k.openai_bild=v('k_oimg');if(v('k_otxt'))k.openai_text=v('k_otxt');if(v('k_gem'))k.gemini=v('k_gem');if(v('k_gmod'))k.gemini_modell=v('k_gmod');
@@ -1711,7 +1723,7 @@ function eingabe(){if(!$('v-eingabe'))return;keyBox();
 }
 function inShow(id){inOpen=id;eingabe();setTimeout(()=>$('in_det')?.scrollIntoView({block:'nearest'}),50)}
 async function inDetail(id){const x=S.inp.find(y=>y.id===id);const box=$('in_det');if(!x||!box)return;const s=stufeOf(x);const p=x.projekt_id&&S.proj.find(y=>y.id===x.projekt_id&&!y.geloescht);
- const files=(x.dateien||[]).map(f=>`<li>${esc(f.name)}${desk?` <button class="btn alt sm" data-inof="${esc(f.pfad)}">Öffnen</button>`:''}</li>`).join('');
+ const files=(x.dateien||[]).map(f=>`<li>${esc(f.name)}${f.pfad&&desk?` <button class="btn alt sm" data-inof="${esc(f.pfad)}">Öffnen</button>`:''}${!f.pfad&&f.asset?(MODE==='db'&&/^\/_blob\//.test(f.url||'')?` <a class="btn alt sm" href="${esc(f.url)}" target="_blank" rel="noopener">Öffnen</a>`:'')+' <span class="meta">(kommt beim Cloud-Check auf OneDrive)</span>':''}</li>`).join('');
  const models=(x.modelle||[]).map(f=>`<li>${esc(f.name)} ${/\.stl$/i.test(f.name)?`<button class="btn alt sm" data-in3d="${esc(f.pfad)}">3D-Ansicht</button>`:''}${desk?` <button class="btn alt sm" data-inof="${esc(f.pfad)}">Öffnen</button>`:''}</li>`).join('');
  const m=x.meshy;const mtxt=m?`Meshy ${m.typ==='image-to-3d'?'Bild':'Text'}→3D: ${m.status==='SUCCEEDED'?'fertig'+(m.credits?` (${m.credits} Credits)`:''):m.status==='FAILED'?'fehlgeschlagen – '+esc(m.fehler||''):(+m.progress||0)+' %'}${m.download_offen?' · Download ausstehend (Windows-App öffnen)':''}`:'';
  box.innerHTML=`<div class="ingrid"><div>
@@ -1745,9 +1757,17 @@ async function inDetail(id){const x=S.inp.find(y=>y.id===id);const box=$('in_det
  // Konzeptbilder laden
  const kb=$('in_kimgs');const imgs=[...(x.konzept||[]),...(x.dateien||[]).filter(f=>/\.(png|jpe?g|webp)$/i.test(f.name))];if(x.meshy?.thumb&&/^https:/.test(x.meshy.thumb))kb.insertAdjacentHTML('beforeend',`<figure><img src="${esc(x.meshy.thumb)}" alt="Meshy-Vorschau"><figcaption>Meshy-Vorschau</figcaption></figure>`);
  if(!imgs.length&&!x.meshy?.thumb)kb.innerHTML='<span class="meta">noch keine Bilder</span>';
- for(const f of imgs){if(!canFiles()){kb.insertAdjacentHTML('beforeend',`<span class="meta">${esc(f.name)}</span> `);continue}try{const b=await fsRead(f.pfad);const u=URL.createObjectURL(new Blob([b]));const fg=document.createElement('figure');fg.innerHTML=`<img alt=""><figcaption></figcaption>`;fg.querySelector('img').src=u;fg.querySelector('figcaption').textContent=f.name+(f.von?' · '+f.von:'');kb.appendChild(fg)}catch(e){}}
+ for(const f of imgs){if(!f.pfad&&f.asset){if(MODE==='db'&&/^\/_blob\//.test(f.url||'')){const fg=document.createElement('figure');fg.innerHTML='<img alt=""><figcaption></figcaption>';fg.querySelector('img').src=f.url;fg.querySelector('figcaption').textContent=f.name;kb.appendChild(fg)}else kb.insertAdjacentHTML('beforeend',`<span class="meta">${esc(f.name)} (folgt)</span> `);continue}if(!canFiles()){kb.insertAdjacentHTML('beforeend',`<span class="meta">${esc(f.name)}</span> `);continue}try{const b=await fsRead(f.pfad);const u=URL.createObjectURL(new Blob([b]));const fg=document.createElement('figure');fg.innerHTML=`<img alt=""><figcaption></figcaption>`;fg.querySelector('img').src=u;fg.querySelector('figcaption').textContent=f.name+(f.von?' · '+f.von:'');kb.appendChild(fg)}catch(e){}}
 }
-async function inUpload(x,fl,sub){const out=[];for(const f of fl){if(f.size>60e6){toast(f.name+': grösser als 60 MB');continue}const n=f.name.replace(/[\\/:*?"<>|]/g,'_');const p=`${inDir(x)}/${sub}/${n}`;await fsWrite(p,f);out.push({name:n,pfad:p,groesse:f.size});
+let assetsNS=undefined;
+async function getAssets(){if(assetsNS===undefined)assetsNS=window.claude?.use?await claude.use('assets').catch(()=>null):null;return assetsNS}
+const canUpload=()=>canFiles()||!!assetsNS;
+const ASSET_OK=f=>/^image\//.test(f.type)||/\.(png|jpe?g|webp|gif|pdf|txt|md|csv|json)$/i.test(f.name);
+async function inUpload(x,fl,sub){if(!canFiles()){const a=await getAssets();if(!a)throw new Error('Dateien gehen in der Web-App, der Windows-App oder im Online-Hub');const out=[];
+  for(const f of fl){if(!ASSET_OK(f)){toast(f.name+': im Online-Hub gehen Bilder, PDFs und Text – Modelle und Audio in der Web-App oder Windows-App');continue}
+   const r=await a.upload(f);out.push({name:f.name.replace(/[\\/:*?"<>|]/g,'_'),asset:r.id,url:r.url,groesse:f.size,cloud:true,ziel:sub})}
+  if(out.length)toast(out.length+' Datei(en) gespeichert – der nächste Cloud-Check legt sie auf OneDrive');return out}
+ const out=[];for(const f of fl){if(f.size>60e6){toast(f.name+': grösser als 60 MB');continue}const n=f.name.replace(/[\\/:*?"<>|]/g,'_');const p=`${inDir(x)}/${sub}/${n}`;await fsWrite(p,f);out.push({name:n,pfad:p,groesse:f.size});
   if(/\.(stl|3mf|step|stp|obj)$/i.test(n)&&sub==='01_Input'){x.modelle=[...(x.modelle||[]),{name:n,pfad:p}]}}
  return out}
 /* ---------- STL-Ansicht (WebGL, ohne Bibliothek) ---------- */
@@ -1777,7 +1797,7 @@ async function view3d(rel){const w=$('in_3d'),cv=$('in_3dc');if(!w)return;w.hidd
 (function inInit(){if(!$('inform'))return;micFor($('in_mic'),$('in_text'));
  $('inform').onsubmit=async e=>{e.preventDefault();const tit=$('in_tit').value.trim()||$('in_text').value.trim().split(/\n|\.\s/)[0].slice(0,60);if(!tit)return toast('Bitte eine Idee oder einen Titel eingeben');
   const x={id:'in'+Date.now().toString(36),titel:tit,text:$('in_text').value.trim(),art:$('in_art').value,ziel:$('in_ziel').value,kunde:$('in_kunde').value.trim(),material:$('in_mat').value,farbe:$('in_farbe').value.trim(),anzahl:Math.max(1,+$('in_anz').value||1),frist:$('in_frist').value||null,stufe:'neu',erstellt:today(),erstellt_ms:Date.now(),dateien:[],verlauf:[{t:Date.now(),text:'Eingabe angelegt'}]};
-  const fl=[...$('in_files').files];if(fl.length){if(!canFiles())toast('Dateien werden nur in der Web-App oder Windows-App gespeichert – Text ist angelegt');else{try{x.dateien=await inUpload(x,fl,'01_Input')}catch(er){toast('Upload: '+er.message)}}}
+  const fl=[...$('in_files').files];if(fl.length){await getAssets();if(!canUpload())toast('Dateien werden nur in der Web-App, der Windows-App oder im Online-Hub gespeichert – Text ist angelegt');else{try{x.dateien=await inUpload(x,fl,'01_Input')}catch(er){toast('Upload: '+er.message)}}}
   await add('inputs',x,'Eingabe angelegt');e.target.reset();inShow(x.id);
   if($('in_auto').checked){x.auftrag_claude={schritt:'auswerten',t:Date.now()};await save('inputs',x.id,{auftrag_claude:x.auftrag_claude},'An Claude übergeben')}};
  $('in_f').onchange=eingabe;$('in_q').oninput=eingabe;
@@ -1802,8 +1822,8 @@ async function view3d(rel){const w=$('in_3d'),cv=$('in_3dc');if(!w)return;w.hidd
 /* ---------- KI: Kosten-Erfassung ---------- */
 const KIP_DEF={claude_in:2.7,claude_out:13.5,openai_in:0.36,openai_out:1.45,openai_bild:0.04,gemini_in:0.27,gemini_out:2.25,meshy_credit:0.018};
 const KIP_L={claude_in:'Claude-API Input (CHF/1 Mio. Tokens)',claude_out:'Claude-API Output',openai_in:'ChatGPT Input',openai_out:'ChatGPT Output',openai_bild:'ChatGPT Bild (CHF/Bild)',gemini_in:'Gemini Input',gemini_out:'Gemini Output',meshy_credit:'Meshy (CHF/Credit)'};
-function kiP(){try{return{...KIP_DEF,...JSON.parse(ls.get('hub-kipreise')||'{}')}}catch(e){return{...KIP_DEF}}}
-let KISHOW=ls.get('hub-kishow')!=='0';const kiShow=()=>KISHOW;
+function kiP(){const c=cfgKI()?.preise;if(c)return{...KIP_DEF,...c};try{return{...KIP_DEF,...JSON.parse(ls.get('hub-kipreise')||'{}')}}catch(e){return{...KIP_DEF}}}
+let KISHOW=ls.get('hub-kishow')!=='0';const kiShow=()=>{const c=cfgKI();return c&&typeof c.kosten_zeigen==='boolean'?c.kosten_zeigen:KISHOW};
 const KI_N={claude:'Claude',chatgpt:'ChatGPT',gemini:'Gemini',meshy:'Meshy'};
 function kiCost(u){if(u.abo)return 0;const P=kiP();const pre=u.ki==='chatgpt'?'openai':u.ki;
  if(u.ki==='meshy')return (+u.credits||0)*P.meshy_credit;
@@ -1909,7 +1929,7 @@ async function clDo(a){const F=['titel','text','art','ziel','kunde','material','
   if(!canFiles())return toast('Meshy läuft in der Web-App oder Windows-App');if(!hasKey('meshy'))return toast('Meshy-Schlüssel fehlt (Eingabe → Schnittstellen)');
   const x={id:'in'+Date.now().toString(36),titel:$('ms_tit').value.trim()||txt.split(/\n|\.\s/)[0].slice(0,60)||'Meshy-Modell',text:txt,art:img?'Skizze / Zeichnung':'Idee',ziel:'projekt',material:$('ms_mat').value.trim()||'PLA',farbe:$('ms_farbe').value.trim(),anzahl:1,stufe:'konzept',erstellt:today(),erstellt_ms:Date.now(),dateien:[],verlauf:[{t:Date.now(),text:'Im Meshy-Tab angelegt'}]};
   try{if(img)x.dateien=await inUpload(x,[img],'01_Input');await add('inputs',x,'Eingabe angelegt');const xx=S.inp.find(y=>y.id===x.id)||x;e.target.reset();$('ms_mat').value='PLA';await meshyStart(xx,img?'bild':'text');msRender()}catch(er){toast('Meshy: '+er.message)}};
- $('kk_show').onchange=()=>{KISHOW=$('kk_show').checked;ls.set('hub-kishow',KISHOW?'1':'0');kkRender();try{finanzen()}catch(e){}};
+ $('kk_show').onchange=()=>{KISHOW=$('kk_show').checked;ls.set('hub-kishow',KISHOW?'1':'0');cfgSet({kosten_zeigen:KISHOW}).catch(()=>{});kkRender();try{finanzen()}catch(e){}};
  $('aboform').onsubmit=e=>{e.preventDefault();add('abos',{id:'ab'+Date.now().toString(36),name:$('ab_name').value.trim(),ki:$('ab_ki').value,chf:+$('ab_chf').value||0,seit:$('ab_seit').value||today().slice(0,7),bis:$('ab_bis').value||null},'Abo gespeichert');e.target.reset();setTimeout(kkRender,50)};
  $('kk_abos').addEventListener('click',e=>{const b=e.target.closest('[data-abdel],[data-abend]');if(!b)return;const a=S.abo.find(x=>x.id===(b.dataset.abdel||b.dataset.abend));if(!a)return;
   if(b.dataset.abdel){if(confirm('Abo «'+a.name+'» löschen? Es verschwindet auch aus den Ausgaben. Zum Beenden besser «Beenden».'))save('abos',a.id,{geloescht:true},'Abo gelöscht')}
@@ -1930,8 +1950,8 @@ function kkRender(){if(!$('kk_use'))return;$('kk_show').checked=kiShow();
  const ab=live(S.abo||[]);const curM=today().slice(0,7);const aktiv=ab.filter(a=>!a.bis||a.bis>=curM);
  $('kk_abos').innerHTML=ab.length?ab.map(a=>`<div class="row"><div class="chip" style="background:${(!a.bis||a.bis>=curM)?'var(--ok)':'var(--mut)'}"></div><div><h4>${esc(a.name)} <span class="tag">${esc(a.ki||'')}</span></h4><div class="meta">${chf2(+a.chf||0)} pro Monat · seit ${esc(a.seit||'?')}${a.bis?' · bis '+esc(a.bis):' · läuft'}</div></div><div class="acts">${a.bis?'':`<button class="btn alt sm" data-abend="${esc(a.id)}">Beenden</button>`}<button class="btn alt sm" data-abdel="${esc(a.id)}">✕</button></div></div>`).join('')+`<p class="meta">Laufende Abos: <b>${chf2(aktiv.reduce((s,a)=>s+(+a.chf||0),0))}</b> pro Monat.</p>`:'<div class="empty">Noch keine Abos erfasst – z. B. Meshy Pro, ChatGPT Plus, Claude Pro, Google AI.</div>';
  if(!$('kk_pform').children.length){const P=kiP();$('kk_pform').innerHTML=Object.keys(KIP_DEF).map(k=>`<label class="meta">${esc(KIP_L[k])}<input type="number" step="0.001" min="0" data-kp="${k}" value="${P[k]}"></label>`).join('')+'<button class="btn" type="submit">Preise speichern</button><button class="btn alt" type="button" id="kk_preset">Standard</button>';
-  $('kk_pform').onsubmit=e=>{e.preventDefault();const o={};$('kk_pform').querySelectorAll('[data-kp]').forEach(i=>o[i.dataset.kp]=+i.value||0);ls.set('hub-kipreise',JSON.stringify(o));toast('Preise gespeichert');kkRender()};
-  $('kk_preset').onclick=()=>{ls.set('hub-kipreise','{}');$('kk_pform').innerHTML='';kkRender()}}
+  $('kk_pform').onsubmit=e=>{e.preventDefault();const o={};$('kk_pform').querySelectorAll('[data-kp]').forEach(i=>o[i.dataset.kp]=+i.value||0);ls.set('hub-kipreise',JSON.stringify(o));cfgSet({preise:o}).catch(()=>{});toast('Preise gespeichert – gilt auf allen Geräten');kkRender()};
+  $('kk_preset').onclick=()=>{ls.set('hub-kipreise','{}');cfgSet({preise:{}}).catch(()=>{});$('kk_pform').innerHTML='';kkRender()}}
  if(!kiShow()){$('kk_use').innerHTML='<p class="meta">Token- und Credit-Kosten sind ausgeblendet. Die Abos zählen weiter in der Auswertung.</p>';return}
  const U=live(S.kiu||[]);const M=U.filter(u=>String(u.datum||'').startsWith(curM));
  const row=k=>{const l=M.filter(u=>u.ki===k);return`<tr><td><b>${KI_N[k]}</b></td><td>${l.length}</td><td>${l.reduce((a,u)=>a+(+u.tin||0)+(+u.tout||0),0).toLocaleString('de-CH')}</td><td>${l.reduce((a,u)=>a+(+u.credits||0),0)||''}${l.some(u=>u.bilder)?' · '+l.reduce((a,u)=>a+(+u.bilder||0),0)+' Bilder':''}</td><td>${chf2(l.reduce((a,u)=>a+kiCost(u),0))}${l.some(u=>u.abo)?' <span class="meta">(Abo-Anteil gratis)</span>':''}</td></tr>`};
@@ -1952,13 +1972,20 @@ addEventListener('dragover',e=>{if([...(e.dataTransfer?.types||[])].includes('Fi
 addEventListener('drop',e=>{if([...(e.dataTransfer?.types||[])].includes('Files'))e.preventDefault()});
 const isImg=f=>/^image\//.test(f.type)||/\.(png|jpe?g|webp|gif)$/i.test(f.name),isTxt=f=>/\.(txt|md|csv|json|xml|log)$/i.test(f.name),isModel=f=>/\.(stl|3mf|step|stp|obj)$/i.test(f.name);
 async function txtOf(fl){let t='';for(const f of fl)t+=`\n\n[Datei ${f.name}]\n`+(await f.text()).slice(0,20000);return t}
+async function transkript(x,f){const o=kiOpt();if(!o.auto.transkript||!hasKey('gemini')||!canFiles())return;
+ try{toast('Gemini schreibt die Sprachnotiz ab …');const model=KEYS.gemini_modell||'gemini-2.5-flash';
+  const j=await apiCall(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:'POST',headers:{'x-goog-api-key':KEYS.gemini,'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[{text:'Schreibe diese Sprachnotiz wörtlich ab (Deutsch/Schweizerdeutsch als Hochdeutsch, Schweizer Schreibweise mit ss). Nur der Text, keine Einleitung.'},{inline_data:{mime_type:(f.type||'audio/webm').split(';')[0],data:await b64(f)}}]}]})});
+  kiLog({ki:'gemini',modell:model,tin:j.usageMetadata?.promptTokenCount||0,tout:j.usageMetadata?.candidatesTokenCount||0,eingabe_id:x.id,art:'Abschrift'});
+  const t=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').trim();if(!t)throw new Error('keine Abschrift');
+  await upd(x,{text:((x.text||'')+(x.text?'\n\n':'')+'[Sprachnotiz] '+t).trim()},'Sprachnotiz abgeschrieben (Gemini)');inShow(x.id)}catch(e){toast('Abschrift: '+e.message)}}
 async function inDropFiles(fl,x){
-  if(!canFiles())return toast('Dateien gehen in der Web-App oder in der Windows-App');
-  if(x){const add_=await inUpload(x,fl,'01_Input');await upd(x,{dateien:[...(x.dateien||[]),...add_],...(x.modelle?{modelle:x.modelle}:{})},add_.length+' Datei(en) hinzugefügt');return inShow(x.id)}
+  await getAssets();if(!canUpload())return toast('Dateien gehen in der Web-App, der Windows-App oder im Online-Hub');
+  if(x){const add_=await inUpload(x,fl,'01_Input');await upd(x,{dateien:[...(x.dateien||[]),...add_],...(x.modelle?{modelle:x.modelle}:{})},add_.length+' Datei(en) hinzugefügt');inShow(x.id);for(const f of fl.filter(f=>/^audio\//.test(f.type)))transkript(x,f);return}
   const f0=fl[0];const nx={id:'in'+Date.now().toString(36),titel:f0.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').slice(0,60)||'Neue Eingabe',text:'',art:fl.some(isModel)?'Modell':fl.some(isImg)?'Skizze / Zeichnung':'Idee',ziel:'projekt',material:'PLA',farbe:'',anzahl:1,stufe:'neu',erstellt:today(),erstellt_ms:Date.now(),dateien:[],verlauf:[{t:Date.now(),text:'Per Drag & Drop angelegt'}]};
   nx.dateien=await inUpload(nx,fl,'01_Input');
+  const au=fl.filter(f=>/^audio\//.test(f.type));
   if($('in_auto')?.checked)nx.auftrag_claude={schritt:'auswerten',t:Date.now()};
-  await add('inputs',nx,'Eingabe angelegt – Titel und Beschreibung kannst du ergänzen');inShow(nx.id)}
+  await add('inputs',nx,'Eingabe angelegt – Titel und Beschreibung kannst du ergänzen');inShow(nx.id);for(const f of au)transkript(S.inp.find(y=>y.id===nx.id)||nx,f)}
 /* ---------- Sprachnotiz (Audio-Aufnahme) ---------- */
 function recFor(btn,onFile){if(!btn)return;if(!(navigator.mediaDevices?.getUserMedia&&window.MediaRecorder)){btn.hidden=true;return}
  let rec=null,chunks=[],t0=0,tm=null;const lab=btn.textContent;
