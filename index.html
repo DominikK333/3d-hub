@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>/* App-Installation der Web-App (Edge/Chrome/Handy) */(function(){if(!/\.github\.io$/.test(location.hostname))return;var a=function(r,h,x){var l=document.createElement('link');l.rel=r;l.href=h;if(x)l.sizes=x;document.head.appendChild(l)};a('manifest','manifest.webmanifest');a('apple-touch-icon','icon-192.png');var m=document.createElement('meta');m.name='theme-color';m.content='#102d54';document.head.appendChild(m);window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__pwa=e;var b=document.getElementById('b-pwa');if(b)b.hidden=false});if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})})();</script>
-<script>/* Web-App: neuere Version von OneDrive verwenden */(function(){try{var own='202612202042';if(!/(\.github\.io|^localhost)$/.test(location.hostname))return;var v=localStorage.getItem('hub-od-ver'),h=localStorage.getItem('hub-od-html');if(h&&v&&v>own&&sessionStorage.getItem('hub-od-try')!==v){sessionStorage.setItem('hub-od-try',v);document.write('<plaintext hidden>');setTimeout(function(){document.open();document.write(h);document.close()},0)}}catch(e){}})();</script>
+<script>/* Web-App: neuere Version von OneDrive verwenden */(function(){try{var own='202612202059';if(!/(\.github\.io|^localhost)$/.test(location.hostname))return;var v=localStorage.getItem('hub-od-ver'),h=localStorage.getItem('hub-od-html');if(h&&v&&v>own&&sessionStorage.getItem('hub-od-try')!==v){sessionStorage.setItem('hub-od-try',v);document.write('<plaintext hidden>');setTimeout(function(){document.open();document.write(h);document.close()},0)}}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kurz Konstruktion · Konstruktions-Hub</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 1024 1024%27%3E%3Crect width=%271024%27 height=%271024%27 rx=%27200%27 fill=%27%23102d54%27/%3E%3Cpolygon points=%27484,216 510,526 225,669%27 fill=%27%238fc4f0%27/%3E%3Cpolygon points=%27540,216 799,669 566,527%27 fill=%27%23fff%27/%3E%3Cpolygon points=%27538,576 772,718 254,718%27 fill=%27%235d9fd4%27/%3E%3C/svg%3E">
@@ -493,6 +493,9 @@ form.add textarea{grid-column:1/-1}
   <div class="list" id="kalist"></div>
   <div class="grp">LayerForge-Anfragen</div>
   <div class="scroll"><table class="stack"><thead><tr><th>Frist</th><th>Auftrag</th><th>Typ</th><th>Ampel</th><th>Status</th><th>Rechnung</th></tr></thead><tbody id="jtab"></tbody></table></div>
+  <div class="bar" style="margin-top:22px"><h2>Offerten</h2></div>
+  <p class="meta">Pro Kundenauftrag eine Offerte (Blatt «Offerte» im Rechnungstool, PDF in 03_Rechnungen\Offerten_PDF). Entsteht automatisch mit der Rechnung, sobald alle Teile geslict sind; «Offerte neu» beim Auftrag überschreibt sie.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Nr.</th><th>Kunde</th><th>Auftrag</th><th>Betrag</th><th>Gültig bis</th><th>Status</th></tr></thead><tbody id="otab"></tbody></table></div>
   <div class="bar" style="margin-top:22px"><h2>Rechnungen</h2></div>
   <p class="meta">Kommt aus dem Journal deines Rechnungstools. Bezahlt-Datum und Zahlungsart kannst du hier ändern – der Abend-Check trägt es ins Excel ein (und umgekehrt). Zahlungsbestätigungen in Outlook oder im Eingang werden automatisch erkannt.</p>
   <div class="note" id="invsum" hidden></div>
@@ -648,7 +651,7 @@ const BASE_PARENT='C:\\Users\\d-kur\\OneDrive\\Dokumente\\Privat\\Dokumente\\Hob
 const DATAFILE='00_HUB\\hub-daten.json';
 const MS_CLIENT_ID='4dff5c63-70fe-48f3-a39b-67a345816937'; // Azure App-Registrierung (Web-App-Modus)
 const GRAPH_CAND=['Konstruktions-Hub','3d druck'].flatMap(n=>{const r='/Privat/Dokumente/Hobby/'+n+'/00_HUB/hub-daten.json';return['/me/drive/special/documents:'+r,'/me/drive/root:/Dokumente'+r,'/me/drive/root:/Documents'+r]});
-const APP_VER='202612202042';
+const APP_VER='202612202059';
 let GRAPH_PATH=null;
 const AREAS=[['06_Slices','Slices'],['04_Konstruktionen','Konstruktionen'],['02_Kundenauftraege','Kundenaufträge'],['05_Modelle','Modelle'],['08_Testdrucke_Kalibrierung','Testdrucke'],['slices','slices (alt)'],['DESIGNS','DESIGNS (alt)'],['Bestellungen','Bestellungen (alt)']];
 const EXT=/\.(3mf|stl|step|stp|obj|gcode)$/i;
@@ -829,6 +832,7 @@ function invoices(){
  const l=live(S.inv).sort((a,b)=>String(b.nr||'').localeCompare(String(a.nr||''))||String(a.kunde||'').localeCompare(String(b.kunde||'')));
  const col={bezahlt:'var(--ok)','überfällig':'var(--hot)',offen:'var(--warn)'};
  const op=l.filter(i=>invSt(i)!=='bezahlt'),od=l.filter(i=>invSt(i)==='überfällig');const sum=a=>a.reduce((s,i)=>s+(+i.betrag||0),0);
+ {const ol=live(S.proj).filter(p=>p.offerte_nr).sort((a,b)=>String(b.offerte_nr).localeCompare(String(a.offerte_nr)));const ot=$('otab');if(ot)ot.innerHTML=ol.length?ol.map(p=>`<tr><td><b>${esc(p.offerte_nr)}</b>${p.offerte_pdf&&desk?.shell?` <a href="#" class="meta" data-rgpdf="${esc(p.offerte_pdf)}">PDF</a>`:''}</td><td>${esc(p.kunde||'')}</td><td>${esc(p.name)}</td><td>${p.offerte_betrag?'CHF '+(+p.offerte_betrag).toFixed(2):''}</td><td>${esc(p.offerte_gueltig||'')}</td><td>${p.rechnung_nr?'verrechnet ('+esc(p.rechnung_nr)+')':'offen'}</td></tr>`).join(''):'<tr><td colspan="6" class="meta">Noch keine Offerten.</td></tr>'}
  const sm=$('invsum');sm.hidden=!l.length;sm.innerHTML=`Offen: <b>CHF ${sum(op).toFixed(2)}</b> (${op.length})`+(od.length?` · <span style="color:var(--hot)">überfällig: CHF ${sum(od).toFixed(2)} (${od.length})</span>`:'');
  $('itab').innerHTML=l.length?l.map(i=>{const s=invSt(i);return `<tr><td><b>${esc(i.nr)}</b>${i.neu_ausstellen?'<div class="meta" style="color:var(--warn)">wird neu ausgestellt'+(i.neue_nr?' (neue Nr.)':'')+'</div>':''}<details><summary class="meta">Bearbeiten</summary><form class="edit" data-ief="${esc(i.id)}"><div class="r"><label>Rechnungsdatum<input type="date" name="datum" value="${esc(i.datum||'')}"></label><label>Fällig<input type="date" name="faellig" value="${esc(i.faellig||'')}"></label></div><label>Betreff<input name="betreff" value="${esc(i.betreff||'')}"></label><label class="meta"><input type="checkbox" name="neue_nr"${i.neue_nr?' checked':''}> neue Rechnungsnummer vergeben</label><div><button class="btn sm" type="submit">Speichern &amp; neu ausstellen</button></div><span class="meta">Erstellt ein neues PDF mit deinem Rechnungstool und trägt alles im Excel-Journal ein (nächster Lauf 19:30/20:30 oder «Jetzt ausführen»).</span></form></details></td><td>${esc(i.kunde)}</td><td class="meta">${esc(i.betreff||'')}</td><td>${i.betrag!=null?'CHF '+esc(Number(i.betrag).toFixed(2)):''}</td><td>${esc(i.faellig||'')}</td><td><span class="tag" style="background:${col[s]};color:#071425">${s}</span></td><td><input type="date" data-ib="${esc(i.id)}" value="${esc(i.bezahlt_am||'')}" aria-label="Bezahlt am"> <select data-iz="${esc(i.id)}" aria-label="Zahlungsart">${ZA.map(z=>`<option${z===(i.zahlungsart||'')?' selected':''}>${z}</option>`).join('')}</select>${s!=='bezahlt'?` <button class="btn alt sm" data-ip="${esc(i.id)}">Heute bezahlt</button>`:''}</td></tr>`}).join(''):'<tr><td colspan="7" class="meta">Noch keine Rechnungen übernommen – kommen beim nächsten Abend-Check aus dem Journal.</td></tr>';
  $('itab').querySelectorAll('[data-ib]').forEach(x=>x.onchange=()=>save('invoices',x.dataset.ib,{bezahlt_am:x.value||null},x.value?'Als bezahlt markiert – kommt ins Excel':'Bezahlt-Datum entfernt'));
@@ -1177,9 +1181,16 @@ async function plusOne(pid,idx){const p=S.proj.find(x=>x.id===pid);if(!p)return;
   if(f)x.abbuchungen=[...(x.abbuchungen||[]),{f:f.id,g:+x.gramm,rest:f.rest??null,status:f.status||null,d:today()}];
   await save('projects',p.id,{positionen:pos,status:p.status==='geplant'?'aktiv':p.status},'Gedruckt gezählt');if(f)await deduct(f,+x.gramm,p.name+': '+x.teil);else toast('Keine passende Spule zum Abbuchen gefunden')}
 // 🧾 Rechnung mit einem Klick (Hauptapp): Positionen pro Teil, Preise wie die Kalkulation, Rechnung entsteht im Excel-Rechnungstool
-function invBtn(p){if(!(p.typ==='Kundenauftrag'||p.kunde))return '';
- if(p.rechnung_nr)return `<div class="meta" style="margin:6px 0">🧾 Rechnung ${esc(p.rechnung_nr)}${p.rechnung_betrag?' · '+chf(p.rechnung_betrag):''}${p.rechnung_pdf&&desk?.shell?` · <a href="#" data-rgpdf="${esc(p.rechnung_pdf)}">PDF öffnen</a>`:''}</div>`;
- return `<div style="margin:6px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn sm" type="button" data-rgnow="${esc(p.id)}">🧾 Rechnung jetzt erstellen</button><span class="meta" data-rgst="${esc(p.id)}">${desk?.childProcess?'erstellt die Rechnung sofort im Excel-Rechnungstool':'nur in der Hauptapp am Laptop'}</span></div>`}
+function rgSig(p){return JSON.stringify([(p.positionen||[]).map(x=>[x.teil,x.material,x.farbe,+x.gramm||0,+x.anzahl||1,+x.minuten||0]),ptyp(p),p.verkaufspreis??null])}
+function rgReady(p){const pos=(p.positionen||[]).filter(x=>(+x.anzahl||1)>0);return pos.length>0&&pos.length<=12&&pos.every(x=>+x.gramm>0)}
+function invBtn(p){if(!(p.typ==='Kundenauftrag'||p.kunde))return '';const id=esc(p.id),pdf=f=>f&&desk?.shell?` · <a href="#" data-rgpdf="${esc(f)}">PDF öffnen</a>`:'';
+ const geaendert=(p.offerte_nr||p.rechnung_nr)&&p.rg_sig&&p.rg_sig!==rgSig(p);
+ const row='style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"';
+ return `<div class="rgbox" style="margin:6px 0;display:grid;gap:4px">
+ <div ${row}>📄 ${p.offerte_nr?`Offerte <b>${esc(p.offerte_nr)}</b>${p.offerte_betrag?' · CHF '+(+p.offerte_betrag).toFixed(2):''}${pdf(p.offerte_pdf)}`:'<span class="meta">noch keine Offerte</span>'} <button class="btn alt sm" type="button" data-rgnow="${id}" data-art="offerte">${p.offerte_nr?'📄 Offerte neu':'📄 Offerte erstellen'}</button></div>
+ <div ${row}>🧾 ${p.rechnung_nr?`Rechnung <b>${esc(p.rechnung_nr)}</b>${p.rechnung_betrag?' · CHF '+(+p.rechnung_betrag).toFixed(2):''}${pdf(p.rechnung_pdf)}`:'<span class="meta">noch keine Rechnung</span>'} <button class="btn sm" type="button" data-rgnow="${id}" data-art="rechnung">${p.rechnung_nr?'🧾 Rechnung neu':'🧾 Rechnung jetzt erstellen'}</button>${!p.offerte_nr&&!p.rechnung_nr?` <button class="btn alt sm" type="button" data-rgnow="${id}" data-art="beide">📄+🧾 beide erstellen</button>`:''}</div>
+ ${geaendert?'<div class="meta" style="color:var(--warn)">⚠ Teile oder Preis geändert seit der Erstellung – mit «neu» überschreiben (gleiche Nummer)</div>':''}${!p.offerte_nr&&!p.rechnung_nr&&!rgReady(p)?'<div class="meta">Offerte + Rechnung entstehen automatisch, sobald alle Teile geslict sind (Gramm).</div>':''}
+ <span class="meta" data-rgst="${id}">${desk?.childProcess?'':'Erstellen geht nur in der Hauptapp am Laptop (Excel-Rechnungstool)'}</span></div>`}
 function invPositions(p){ // je Teil eine Position: Menge = Stück, Preis pro Stück wie die Kalkulation der Abrechnung
  const pos=(p.positionen||[]).filter(x=>(+x.anzahl||1)>0);if(!pos.length)throw new Error('Keine Teile im Projekt');
  const miss=pos.filter(x=>!(+x.gramm>0));if(miss.length)throw new Error('Gramm fehlen bei: '+miss.map(x=>x.teil).join(', ')+' – zuerst slicen oder eintragen');
@@ -1195,24 +1206,44 @@ function invPositions(p){ // je Teil eine Position: Menge = Stück, Preis pro St
   const diff=Math.round((fix-rows.reduce((a,r)=>a+r.preis*r.menge,0))*100)/100;const last=rows[rows.length-1];if(diff){if(last.menge===1)last.preis=Math.round((last.preis+diff)*100)/100;else rows.push({beschreibung:'Rundungsausgleich',menge:1,preis:diff})}}
  else rows.forEach(r=>r.preis=ceil05(r.u));
  return{typ:t,fix,rows:rows.map(r=>({beschreibung:r.beschreibung,menge:r.menge,preis:Math.round(r.preis*100)/100}))}}
-async function invNow(id,btn){const p=live(S.proj).find(x=>x.id===id);if(!p)return;let last='';const info=t=>{last=t;document.querySelectorAll(`[data-rgst="${id}"]`).forEach(e=>e.textContent=t)};const keep=setInterval(()=>{if(last)document.querySelectorAll(`[data-rgst="${id}"]`).forEach(e=>{if(e.textContent!==last)e.textContent=last})},500);setTimeout(()=>clearInterval(keep),20*60000);
- if(!desk?.childProcess)return toast('Rechnungen erstellt die Hauptapp am Laptop (Excel). Hier: «Aufträge → ⚡ Jetzt verarbeiten».');
- if(window.DESK_PERM&&window.DESK_PERM!=='granted')return toast('Hauptapp ohne Zugriff – oben «Zugriff auf Ordner und Slicer erlauben» klicken');
- let r;try{r=invPositions(p)}catch(e){return toast(e.message)}
- const kunde=(p.kunde||prompt('Kunde (Name wie im Rechnungstool):','')||'').trim();if(!kunde)return;
- const tot=r.rows.reduce((a,x)=>a+x.preis*x.menge,0);
- if(!confirm(`Rechnung für ${kunde}\n«${p.name}» · Abrechnung: ${r.typ}${r.fix!=null?' (fixer Preis)':''}\n\n`+r.rows.map(x=>`${x.menge} × ${x.beschreibung} à ${x.preis.toFixed(2)} = ${(x.menge*x.preis).toFixed(2)}`).join('\n')+`\n\nTotal ca. CHF ${tot.toFixed(2)} (Rechnungstool rechnet genau)\n\nJetzt im Excel-Rechnungstool erstellen?`))return;
- let adr={};if(!p.kunde_adresse){const a=prompt(`Adresse von ${kunde} für das Rechnungstool (z. B. «Musterweg 5, 4500 Solothurn»).\nLeer lassen, wenn ${kunde} schon in der Kundenliste steht:`,'');if(a&&a.trim()){const [str,...rest]=a.split(',');adr={strasse:str.trim(),plzort:rest.join(',').trim()}}}else adr=p.kunde_adresse;
- btn.disabled=true;info('⏳ Rechnungsauftrag wird geschrieben …');
- try{const auftrag={job_id:p.id,kunde:{name:kunde,...adr},betreff:p.name,positionen:r.rows,rabatt:null};
+const RG_NAME={offerte:'Offerte',rechnung:'Rechnung',beide:'Offerte + Rechnung'};
+async function invNow(id,btn,art='rechnung',auto=false){const p=live(S.proj).find(x=>x.id===id);if(!p)return;art=RG_NAME[art]?art:'rechnung';const was=RG_NAME[art];
+ let last='';const info=t=>{last=t;document.querySelectorAll(`[data-rgst="${id}"]`).forEach(e=>e.textContent=t)};const keep=setInterval(()=>{if(last)document.querySelectorAll(`[data-rgst="${id}"]`).forEach(e=>{if(e.textContent!==last)e.textContent=last})},500);setTimeout(()=>clearInterval(keep),20*60000);
+ const say=m=>{if(auto)info(m);else toast(m)};
+ if(!desk?.childProcess){say(was+' erstellt die Hauptapp am Laptop (Excel). Hier: «Aufträge → ⚡ Jetzt verarbeiten».');return}
+ if(window.DESK_PERM&&window.DESK_PERM!=='granted'){say('Hauptapp ohne Zugriff – oben «Zugriff auf Ordner und Slicer erlauben» klicken');return}
+ let r;try{r=invPositions(p)}catch(e){say(e.message);return}
+ const kunde=(p.kunde||(auto?'':prompt('Kunde (Name wie im Rechnungstool):',''))||'').trim();if(!kunde)return;
+ const mitRg=art!=='offerte',mitOf=art!=='rechnung',tot=r.rows.reduce((a,x)=>a+x.preis*x.menge,0);
+ const ers=mitRg&&p.rechnung_nr?{nr:p.rechnung_nr,kunde}:null,inv=ers?projInvoice(p):null;
+ if(!auto){const ueber=[mitOf&&p.offerte_nr?`Offerte ${p.offerte_nr} wird überschrieben (gleiche Nummer).`:'',ers?`Rechnung ${ers.nr} wird überschrieben (gleiche Nummer, Datum heute).`:'',inv&&inv.bezahlt_am?`⚠ Rechnung ${ers.nr} ist schon BEZAHLT (${inv.bezahlt_am})!`:''].filter(Boolean).join('\n');
+  if(!confirm(`${was} für ${kunde}\n«${p.name}» · Abrechnung: ${r.typ}${r.fix!=null?' (fixer Preis)':''}\n\n`+r.rows.map(x=>`${x.menge} × ${x.beschreibung} à ${x.preis.toFixed(2)} = ${(x.menge*x.preis).toFixed(2)}`).join('\n')+`\n\nTotal ca. CHF ${tot.toFixed(2)} (Rechnungstool rechnet genau)${ueber?'\n\n'+ueber:''}\n\nJetzt im Excel-Rechnungstool erstellen?`))return}
+ let adr={};if(p.kunde_adresse)adr=p.kunde_adresse;else if(!live(S.inv).some(i=>String(i.kunde||'').trim()===kunde)){if(auto){info('⚠ Adresse von '+kunde+' fehlt – einmal «'+was+' erstellen» klicken und Adresse eingeben');return 'adresse'}
+  const a=prompt(`Adresse von ${kunde} für das Rechnungstool (z. B. «Musterweg 5, 4500 Solothurn»).\nLeer lassen, wenn ${kunde} schon in der Kundenliste steht:`,'');if(a&&a.trim()){const [str,...rest]=a.split(',');adr={strasse:str.trim(),plzort:rest.join(',').trim()}}}
+ if(btn)btn.disabled=true;info(`⏳ Auftrag für ${was} wird geschrieben …`);
+ try{const stamp=Date.now(),sig=rgSig(p);const auftrag={job_id:p.id,art,anfrage:stamp,kunde:{name:kunde,...adr},betreff:p.name,positionen:r.rows,rabatt:null,...(ers?{nr:ers.nr,ersetzt:ers}:{})};
   await fsWrite(`00_HUB/System/rechnungen/${p.id}.json`,JSON.stringify(auftrag,null,1));
-  await save('projects',p.id,{kunde,rechnung:'angefordert',...(adr.strasse?{kunde_adresse:adr}:{})},'');
-  info('⏳ Excel-Rechnungstool erstellt die Rechnung (ca. 1 Min) …');const z=await window.procAuto();
+  await save('projects',p.id,{kunde,rg_laeuft:stamp,...(mitRg?{rechnung:'angefordert'}:{}),...(adr.strasse?{kunde_adresse:adr}:{})},'');
+  info(`⏳ Excel-Rechnungstool erstellt ${was} (ca. 1 Min) …`);const z=await window.procAuto();
   let e=null;try{e=JSON.parse((await fsRead(`00_HUB/System/rechnungen/erledigt/${p.id}.ergebnis.json`,true)).replace(/^\uFEFF/,''))}catch(x){}
-  if(e&&e.ok){await save('projects',p.id,{rechnung:'erstellt',rechnung_nr:e.nr,rechnung_betrag:e.total,rechnung_pdf:e.pdf,rechnung_datum:e.datum},'');info(`✅ Rechnung ${e.nr} · CHF ${(+e.total).toFixed(2)} · PDF in 03_Rechnungen\\Rechnungen_PDF`);notify('🧾 Rechnung '+e.nr+' erstellt',`${kunde} · CHF ${(+e.total).toFixed(2)} · ${p.name} – PDF selbst verschicken`,'ok','#projekte');toast('Rechnung '+e.nr+' erstellt');if(e.pdf&&desk.shell)desk.shell.openPath(join(base(),e.pdf)).catch(()=>{})}
-  else{const msg=e&&e.fehler?e.fehler:(z||'kein Ergebnis');info('⚠ '+msg);notify('Rechnung nicht erstellt',p.name+': '+msg,'fehler','#projekte');toast('Rechnung nicht erstellt – Details beim Projekt')}}
- catch(x){info('✗ '+(x.message||x));toast('Fehler: '+(x.message||x))}finally{btn.disabled=false}}
-document.addEventListener('click',ev=>{const b=ev.target.closest('[data-rgnow]');if(b){ev.preventDefault();invNow(b.dataset.rgnow,b);return}const q=ev.target.closest('[data-rgpdf]');if(q&&desk?.shell){ev.preventDefault();desk.shell.openPath(join(base(),q.dataset.rgpdf)).catch(e=>toast(e.message))}});
+  if(e&&e.anfrage!=null&&+e.anfrage!==stamp)e=null;
+  const up={rg_laeuft:null},msg=[],err=[];
+  if(mitOf){if(e&&e.offerte){Object.assign(up,{offerte_nr:e.offerte.nr,offerte_betrag:e.offerte.total,offerte_pdf:e.offerte.pdf,offerte_datum:e.offerte.datum,offerte_gueltig:e.offerte.gueltig,rg_sig:sig});msg.push(`Offerte ${e.offerte.nr} · CHF ${(+e.offerte.total).toFixed(2)}`)}else err.push('Offerte: '+(e&&(e.offerte_fehler||e.fehler)||z||'kein Ergebnis'))}
+  if(mitRg){if(e&&e.ok&&e.nr){Object.assign(up,{rechnung:'erstellt',rechnung_nr:e.nr,rechnung_betrag:e.total,rechnung_pdf:e.pdf,rechnung_datum:e.datum,rg_sig:sig});msg.push(`Rechnung ${e.nr} · CHF ${(+e.total).toFixed(2)}`)}else{up.rechnung=p.rechnung_nr?'erstellt':null;err.push('Rechnung: '+(e&&e.fehler||z||'kein Ergebnis'))}}
+  await save('projects',p.id,up,'');
+  if(msg.length){info('✅ '+msg.join(' · ')+(err.length?' · ⚠ '+err.join(' · '):''));notify(`📄🧾 ${msg.join(' + ')} erstellt${auto?' (automatisch)':''}`,`${kunde} · ${p.name} – PDF im Ordner 03_Rechnungen, selbst verschicken`,'ok','#projekte');if(!auto)toast(msg.join(' + ')+' erstellt');
+   const f=mitRg&&up.rechnung_pdf||up.offerte_pdf;if(!auto&&f&&desk.shell)desk.shell.openPath(join(base(),f)).catch(()=>{})}
+  if(err.length){if(!msg.length)info('⚠ '+err.join(' · '));notify(was+' nicht (ganz) erstellt',p.name+': '+err.join(' · '),'fehler','#projekte');if(!auto)toast(was+' nicht erstellt – Details beim Projekt')}
+  return msg.length?'ok':'fehler'}
+ catch(x){info('✗ '+(x.message||x));if(!auto)toast('Fehler: '+(x.message||x));await save('projects',p.id,{rg_laeuft:null},'').catch(()=>{});return 'fehler'}finally{if(btn)btn.disabled=false}}
+// Automatisch: neue Kundenaufträge bekommen Offerte + Rechnung, sobald alle Teile geslict sind (nur in der Hauptapp, Schalter «Automatisch verarbeiten»)
+const AUTO_RG_AB=Date.parse('2026-12-20T20:00:00Z');let AUTO_RG_LAEUFT=false;
+async function autoRg(){if(AUTO_RG_LAEUFT||!(desk?.childProcess&&desk?.fs)||!loaded||(cfgKI()?.autoproc)===false||(window.DESK_PERM&&window.DESK_PERM!=='granted'))return;
+ const now=Date.now(),erst=p=>{const m=String(p.id||'').match(/^pr([0-9a-z]{6,})$/);return m?parseInt(m[1],36):0};
+ const p=live(S.proj).find(p=>(p.typ==='Kundenauftrag'||p.kunde)&&String(p.kunde||'').trim()&&!p.offerte_nr&&!p.rechnung_nr&&!p.rg_auto_aus&&erst(p)>=AUTO_RG_AB&&rgReady(p)&&now-(p.geaendert||0)>120000&&!(p.rg_laeuft&&now-p.rg_laeuft<20*60000)&&!(p.rg_auto_versuch&&now-p.rg_auto_versuch<6*3600000));
+ if(!p)return;AUTO_RG_LAEUFT=true;try{await save('projects',p.id,{rg_auto_versuch:now},'');const r=await invNow(p.id,null,'beide',true);if(r==='adresse')notify('Adresse fehlt für Offerte/Rechnung',`${p.kunde} · ${p.name}: beim Projekt einmal «Offerte erstellen» klicken und die Adresse eingeben`,'warn','#projekte')}catch(e){console.warn('autoRg',e)}finally{AUTO_RG_LAEUFT=false}}
+setInterval(autoRg,60000);
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-rgnow]');if(b){ev.preventDefault();invNow(b.dataset.rgnow,b,b.dataset.art||'rechnung');return}const q=ev.target.closest('[data-rgpdf]');if(q&&desk?.shell){ev.preventDefault();desk.shell.openPath(join(base(),q.dataset.rgpdf)).catch(e=>toast(e.message))}});
 function renderCards(R,l,empty){
  R.innerHTML=l.length?l.map(p=>{const pos=p.positionen||[];const tot=pos.reduce((a,x)=>a+(+x.gramm||0)*(+x.anzahl||1),0);const done=pos.reduce((a,x)=>a+(+x.gramm||0)*Math.min(+x.anzahl||1,+x.gedruckt||0),0);
   return `<div class="pcard"><div class="phead"><div><h4>${esc(p.name)}${R.id==='plist'&&p.typ==='Kundenauftrag'?' <a class="tag" href="#auftraege" style="text-decoration:none;background:var(--baby);color:#071425" title="Wird über Aufträge verrechnet">Auftrag</a>':''}</h4><div class="meta">${esc(p.typ||'Projekt')}${p.kunde?' · Kunde '+esc(p.kunde):''}${p.rechnung_nr?' · Rechnung '+esc(p.rechnung_nr)+(p.rechnung_status?' ('+esc(p.rechnung_status)+')':''):''} · ${pos.length} Teile · ${Math.round(tot)} g gesamt · ${tot?Math.round(done/tot*100):0} % gedruckt</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${p.typ==='Kundenauftrag'||p.kunde?`<select data-ppt="${esc(p.id)}" aria-label="Abrechnung" title="So wird die Rechnung berechnet">${PTYP.map(s=>`<option value="${s}"${s===ptyp(p)?' selected':''}>Abrechnung: ${s}</option>`).join('')}</select>`:''}<select data-pst="${esc(p.id)}" aria-label="Status">${PRS.map(s=>`<option${s===p.status?' selected':''}>${s}</option>`).join('')}</select></div></div>
@@ -1818,7 +1849,7 @@ async function afterAccess(){
  await ensureBase().catch(()=>{});if(!ls.get('hub3d-base')){for(const n of BASE_NAMES){try{await desk.fs.readFile(BASE_PARENT+n+'\\00_HUB\\hub-daten.json','utf8');BASE_DEFAULT=BASE_PARENT+n;break}catch(e){}}}
  setTimeout(()=>taskFix().catch(()=>{}),8000);setTimeout(()=>autostart().catch(()=>{}),15000);
  $('modepill').textContent='Windows-App · Ordner wird gelesen …';
- $('b-studio').hidden=false;$('b-folder').hidden=false;$('b-excel').hidden=false;$('b-excel').onclick=()=>excelSync(false);
+ $('b-studio').hidden=false;$('b-folder').hidden=false;{const x=$('b-excel');x.hidden=false;x.textContent='🔄 Abgleichen';x.title='Alles abgleichen: Excel-Listen und Materialbestand, Rechnungsaufträge und Rechnungsjournal (Windows-Automatik), Status und Mitteilungen';x.onclick=async()=>{if(window.DESK_PERM&&window.DESK_PERM!=='granted')return toast('Hauptapp ohne Zugriff – oben «Zugriff auf Ordner und Slicer erlauben» klicken');x.disabled=true;const t0=x.textContent;try{x.textContent='⏳ Excel …';await excelSync(true);x.textContent='⏳ Rechnungen/Journal …';const z=await procAuto().catch(e=>'⚠ '+e.message);try{statusLine()}catch(e){}try{all()}catch(e){}toast('Abgeglichen: Excel ✓ · '+(z||'Rechnungen/Journal ✓'))}catch(e){toast('Abgleich: '+(e.message||e))}finally{x.textContent=t0;x.disabled=false}}}
  $('b-studio').onclick=()=>{const s=slicers.find(x=>x[0]==='Bambu Studio');if(!s)return toast('Bambu Studio nicht gefunden');const c=desk.childProcess.spawn(s[1],[]);c.on('error',e=>toast(e.message))};
  $('b-folder').onclick=()=>desk.shell.openPath(base()).catch(e=>toast(e.message));odBtn();
  if(await desk.fs.exists(join(base(),'Ordner_aufraeumen.bat')).catch(()=>false))$('cleanbox').hidden=false;
