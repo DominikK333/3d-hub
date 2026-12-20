@@ -1,7 +1,8 @@
 name: OneDrive-Abgleich
 on:
   schedule:
-    - cron: '7 5-22 * * *'   # stündlich ca. 06:07–23:07 (Winterzeit)
+    - cron: '23 5-22 * * *'  # stündlich ca. 06:23–23:23 (Winterzeit)
+    - cron: '53 5-21 * * *'  # zusätzlich halbstündlich versetzt, falls GitHub einen Lauf auslässt
   workflow_dispatch:
 concurrency:
   group: onedrive-abgleich
