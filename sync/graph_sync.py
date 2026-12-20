@@ -208,18 +208,19 @@ def rg_step(w, hubfile):
     for p in d.get("projects") or []:
         if p.get("geloescht") or not (p.get("typ") == "Kundenauftrag" or p.get("kunde")) or not str(p.get("kunde") or "").strip(): continue
         # 1. Ergebnis eines Cloud-Auftrags übernehmen
-        if p.get("rg_anfrage") and not p.get("offerte_nr") and not p.get("rechnung_nr"):
+        if p.get("rg_anfrage"):
             f = os.path.join(w, "rg_%s.json" % re.sub(r"[^\w\-]", "_", p["id"]))
             if get("00_HUB/System/rechnungen/erledigt/%s.ergebnis.json" % p["id"], f):
                 try: e = json.loads(open(f, encoding="utf-8-sig").read())
                 except Exception: e = None
-                if e and (e.get("anfrage") is None or int(e.get("anfrage") or 0) >= int(p["rg_anfrage"])):
+                if e and e.get("anfrage") is not None and int(e.get("anfrage") or 0) >= int(p["rg_anfrage"]):
                     if e.get("offerte"):
                         o = e["offerte"]; p.update(offerte_nr=o.get("nr"), offerte_betrag=o.get("total"), offerte_pdf=o.get("pdf"), offerte_datum=o.get("datum"), offerte_gueltig=o.get("gueltig"), rg_sig=sig(p))
                     if e.get("ok") and e.get("nr"):
                         p.update(rechnung="erstellt", rechnung_nr=e.get("nr"), rechnung_betrag=e.get("total"), rechnung_pdf=e.get("pdf"), rechnung_datum=e.get("datum"), rg_sig=sig(p))
-                    if not (e.get("ok") or e.get("offerte")): p["rg_fehler"] = str(e.get("fehler") or e.get("offerte_fehler") or "Fehler")[:200]
-                    p["rg_anfrage"] = None; p["geaendert"] = now; changed = True; uebern += 1
+                    fe = [x for x in (("Offerte: " + str(e["offerte_fehler"])) if e.get("offerte_fehler") else None, ("Rechnung: " + str(e["fehler"])) if (not e.get("ok") and e.get("fehler")) else None) if x]
+                    p["rg_fehler"] = " · ".join(fe)[:250] if fe else None
+                    p["rg_anfrage"] = None; p["rg_art"] = None; p["geaendert"] = now; changed = True; uebern += 1
             continue
         # 2. Neuer Kundenauftrag, alle Teile geslict -> Auftrag Offerte + Rechnung
         if p.get("offerte_nr") or p.get("rechnung_nr") or p.get("rg_auto_aus") or _erst(p) < RG_AB or not ready(p): continue
