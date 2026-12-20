@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>/* App-Installation der Web-App (Edge/Chrome/Handy) */(function(){if(!/\.github\.io$/.test(location.hostname))return;var a=function(r,h,x){var l=document.createElement('link');l.rel=r;l.href=h;if(x)l.sizes=x;document.head.appendChild(l)};a('manifest','manifest.webmanifest');a('apple-touch-icon','icon-192.png');var m=document.createElement('meta');m.name='theme-color';m.content='#102d54';document.head.appendChild(m);window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__pwa=e;var b=document.getElementById('b-pwa');if(b)b.hidden=false});if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})})();</script>
-<script>/* Web-App: neuere Version von OneDrive verwenden */(function(){try{var own='202612202126';if(!/(\.github\.io|^localhost)$/.test(location.hostname))return;var v=localStorage.getItem('hub-od-ver'),h=localStorage.getItem('hub-od-html');if(h&&v&&v>own&&sessionStorage.getItem('hub-od-try')!==v){sessionStorage.setItem('hub-od-try',v);document.write('<plaintext hidden>');setTimeout(function(){document.open();document.write(h);document.close()},0)}}catch(e){}})();</script>
+<script>/* Web-App: neuere Version von OneDrive verwenden */(function(){try{var own='202612202156';if(!/(\.github\.io|^localhost)$/.test(location.hostname))return;var v=localStorage.getItem('hub-od-ver'),h=localStorage.getItem('hub-od-html');if(h&&v&&v>own&&sessionStorage.getItem('hub-od-try')!==v){sessionStorage.setItem('hub-od-try',v);document.write('<plaintext hidden>');setTimeout(function(){document.open();document.write(h);document.close()},0)}}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kurz Konstruktion · Konstruktions-Hub</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 1024 1024%27%3E%3Crect width=%271024%27 height=%271024%27 rx=%27200%27 fill=%27%23102d54%27/%3E%3Cpolygon points=%27484,216 510,526 225,669%27 fill=%27%238fc4f0%27/%3E%3Cpolygon points=%27540,216 799,669 566,527%27 fill=%27%23fff%27/%3E%3Cpolygon points=%27538,576 772,718 254,718%27 fill=%27%235d9fd4%27/%3E%3C/svg%3E">
@@ -149,7 +149,7 @@ header h1::before{content:"";width:22px;height:22px;border-radius:6px;background
  <div class="wrap">
   <div id="wkbar" hidden style="background:#f6c86b;color:#2a1a00;padding:8px 14px;font-size:14px;text-align:center"></div>
   <div id="verbar" hidden style="position:sticky;top:0;z-index:60;background:var(--baby);color:#071425;padding:8px 14px;font-size:14px;display:flex;gap:10px;align-items:center;justify-content:center"><span id="vertxt">Neue Version verfügbar.</span><button class="btn sm" type="button" id="verbtn" style="background:#071425;color:#fff">Neu laden</button></div>
-  <div class="top"><a href="#start" class="brand" title="Startseite"><svg class="kmark" viewBox="120 120 790 700" aria-hidden="true"><polygon points="474,132 509,547 129,737" fill="#8fc4f0"/><polygon points="549,132 894,738 584,548" fill="#2a5f9e"/><polygon points="547,612 858,802 167,802" fill="#57606a"/></svg><span class="bword"><b class="br1">KURZ</b><small class="br2">KONSTRUKTION</small></span><span class="bapp">Konstruktions-Hub</span></a><button type="button" id="mini" class="mini" hidden title="Zur Startseite"><img alt="Druckerstation"></button><div class="sub" id="sync">Bambi · Bambu Lab P2S + AMS 2 Pro · lädt …</div></div>
+  <div class="top"><a href="#start" class="brand" title="Startseite"><svg class="kmark" viewBox="120 120 790 700" aria-hidden="true"><polygon points="474,132 509,547 129,737" fill="#8fc4f0"/><polygon points="549,132 894,738 584,548" fill="#2a5f9e"/><polygon points="547,612 858,802 167,802" fill="#57606a"/></svg><span class="bword"><b class="br1">KURZ</b><small class="br2">KONSTRUKTION</small></span><span class="bapp">Konstruktions-Hub</span></a><button type="button" id="mini" class="mini" hidden title="Zur Startseite"><img alt="Druckerstation"></button><div class="sub" id="sync">Bambi · Bambu Lab P2S + AMS 2 Pro · lädt …</div><button type="button" id="b-refresh" class="btn alt" title="Alles neu laden und abgleichen" style="margin-left:auto">⟳ Aktualisieren</button></div>
   <div class="modebar">
    <span class="pill" id="modepill">…</span><span class="pill" id="statusline" title="Status der Automatik" style="opacity:.9"></span>
    <button class="btn" id="b-connect" hidden>Ordner verbinden</button>
@@ -651,7 +651,7 @@ const BASE_PARENT='C:\\Users\\d-kur\\OneDrive\\Dokumente\\Privat\\Dokumente\\Hob
 const DATAFILE='00_HUB\\hub-daten.json';
 const MS_CLIENT_ID='4dff5c63-70fe-48f3-a39b-67a345816937'; // Azure App-Registrierung (Web-App-Modus)
 const GRAPH_CAND=['Konstruktions-Hub','3d druck'].flatMap(n=>{const r='/Privat/Dokumente/Hobby/'+n+'/00_HUB/hub-daten.json';return['/me/drive/special/documents:'+r,'/me/drive/root:/Dokumente'+r,'/me/drive/root:/Documents'+r]});
-const APP_VER='202612202126';
+const APP_VER='202612202156';
 let GRAPH_PATH=null;
 const AREAS=[['06_Slices','Slices'],['04_Konstruktionen','Konstruktionen'],['02_Kundenauftraege','Kundenaufträge'],['05_Modelle','Modelle'],['08_Testdrucke_Kalibrierung','Testdrucke'],['slices','slices (alt)'],['DESIGNS','DESIGNS (alt)'],['Bestellungen','Bestellungen (alt)']];
 const EXT=/\.(3mf|stl|step|stp|obj|gcode)$/i;
@@ -725,7 +725,7 @@ function startView(init){
 }
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&document.body.classList.contains('is-start')){const r=$('s_img')?.getBoundingClientRect();window.__srect=r&&r.width?{left:r.left,top:r.top,width:r.width,height:r.height}:null}},true);
 $('mini').onclick=()=>{location.hash='#start'};
-$('s_name').onclick=()=>{const b=brandGet();const a=prompt('Firmenname – erste Zeile (gross)',b.a);if(a===null)return;const c=prompt('Zweite Zeile',b.b);if(c===null)return;localStorage.setItem('hub-brand',JSON.stringify({a:a.trim().toUpperCase()||'KURZ',b:c.trim().toUpperCase()}));brandApply()};
+$('s_name').onclick=async()=>{const b=brandGet();const a=await uiPrompt('Firmenname – erste Zeile (gross)',b.a);if(a===null)return;const c=await uiPrompt('Zweite Zeile',b.b);if(c===null)return;localStorage.setItem('hub-brand',JSON.stringify({a:a.trim().toUpperCase()||'KURZ',b:c.trim().toUpperCase()}));brandApply()};
 brandApply();
 
 /* ---------- Hinzufügen: Filament, Werkstatt, Station ---------- */
@@ -741,9 +741,9 @@ $('stadd').onsubmit=async e=>{e.preventDefault();const t=$('sa_typ').value,tit=$
  if(t==='task'){doc.phase=+$('sa_ph').value||0;doc.text=txt}else if(t==='opt'){doc.bereich=txt||'Eigene';doc.text=''}else{doc.shop=txt||'Andere';doc.menge=+$('sa_qty').value||1}
  await add('station',doc,'Zur Station hinzugefügt');e.target.reset();$('sa_qty').value=1;$('sa_typ').onchange();try{station()}catch(_){}afterAdd()};
 $('sa_typ').onchange=()=>{const t=$('sa_typ').value;$('sa_ph').hidden=t!=='task';$('sa_qty').hidden=t!=='buy';$('sa_txt').placeholder=t==='task'?'Beschreibung (optional)':t==='opt'?'Bereich, z. B. Wand':'Shop, z. B. Galaxus'};$('sa_typ').onchange();
-document.addEventListener('click',e=>{const b=e.target.closest('[data-fdel],[data-edel],[data-wdel],[data-sdel]');if(!b)return;e.preventDefault();e.stopPropagation();
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-fdel],[data-edel],[data-wdel],[data-sdel]');if(!b)return;e.preventDefault();e.stopPropagation();
  const [c,id,what]=b.dataset.fdel?['filaments',b.dataset.fdel,'diese Spule']:b.dataset.edel?['equipment',b.dataset.edel,'diesen Ausstattungs-Eintrag']:b.dataset.wdel?['maintenance',b.dataset.wdel,'diese Wartung']:['station',b.dataset.sdel,'diesen Stations-Eintrag'];
- if(!confirm('Wirklich '+what+' löschen? (Wird auch aus den Excel-Listen entfernt.)'))return;save(c,id,{geloescht:true},'Gelöscht');afterAdd()},true);
+ if(!await uiConfirm('Wirklich '+what+' löschen? (Wird auch aus den Excel-Listen entfernt.)'))return;save(c,id,{geloescht:true},'Gelöscht');afterAdd()},true);
 let xwt=null;function afterAdd(){addLists();if(typeof desk!=='undefined'&&desk?.fs&&typeof excelSync==='function'){clearTimeout(xwt);xwt=setTimeout(()=>excelSync(true),8000)}}
 /* ---------- Ansichten ---------- */
 function route(){const h=(location.hash||'#start').slice(1);const ok=['start','eingabe','dashboard','mitteilungen','uebersicht','projekte','filament','dateien','ausstattung','einkaeufe','auftraege','finanzen','ki','assistent','station','einstellungen'];let v=h==='claude'?'ki':h==='auswertung'?'finanzen':ok.includes(h)?h:(h?'dashboard':'start');if(/^f\//.test(h)){v='filament';setTimeout(()=>focusSpool(h.slice(2)),300)}
@@ -851,7 +851,7 @@ function jobs(){
  $('jtab').querySelectorAll('[data-j]').forEach(s=>s.onchange=()=>save('jobs',s.dataset.j,{status:s.value},'Status gespeichert'));
  $('jtab').querySelectorAll('[data-kps]').forEach(s=>s.onchange=()=>save('projects',s.dataset.kps,{status:s.value},'Status gespeichert'));
  $('jtab').querySelectorAll('[data-jef]').forEach(fm=>fm.onsubmit=e=>{e.preventDefault();const v=n=>fm.elements[n].value.trim();save('jobs',fm.dataset.jef,{titel:v('titel'),frist:v('frist')||null,typ:v('typ')||null,kunde:v('kunde')||null,ampel:v('ampel')||null,einschaetzung:v('einschaetzung')||null},'Auftrag gespeichert')});
- $('jtab').querySelectorAll('[data-rg]').forEach(b=>b.onclick=async()=>{const j=S.jobs.find(x=>x.id===b.dataset.rg);const k=prompt('Kunde (Name wie im Rechnungstool):',j.kunde||'');if(!k)return;await save('jobs',j.id,{kunde:k.trim(),rechnung:'angefordert'},'');notify('Rechnung angefordert',(j.titel||'')+' – '+k.trim()+' (entsteht beim nächsten Laptop-Lauf im Excel)','info','#auftraege');await add('requests',{id:'r'+Date.now(),typ:'rechnung',titel:'Rechnung erstellen',beschreibung:'Auftrag '+j.id+' ('+(j.titel||'')+') für '+k.trim(),job:j.id,status:'offen',at:today()+' '+new Date().toTimeString().slice(0,5)},'Rechnung wird beim nächsten Check erstellt (PDF in 03_Rechnungen)')});
+ $('jtab').querySelectorAll('[data-rg]').forEach(b=>b.onclick=async()=>{const j=S.jobs.find(x=>x.id===b.dataset.rg);const k=await uiPrompt('Kunde (Name wie im Rechnungstool):',j.kunde||'');if(!k)return;await save('jobs',j.id,{kunde:k.trim(),rechnung:'angefordert'},'');notify('Rechnung angefordert',(j.titel||'')+' – '+k.trim()+' (entsteht beim nächsten Laptop-Lauf im Excel)','info','#auftraege');await add('requests',{id:'r'+Date.now(),typ:'rechnung',titel:'Rechnung erstellen',beschreibung:'Auftrag '+j.id+' ('+(j.titel||'')+') für '+k.trim(),job:j.id,status:'offen',at:today()+' '+new Date().toTimeString().slice(0,5)},'Rechnung wird beim nächsten Check erstellt (PDF in 03_Rechnungen)')});
 }
 
 /* ---------- Dateien & Slicer ---------- */
@@ -1206,6 +1206,18 @@ function invPositions(p){ // je Teil eine Position: Menge = Stück, Preis pro St
   const diff=Math.round((fix-rows.reduce((a,r)=>a+r.preis*r.menge,0))*100)/100;const last=rows[rows.length-1];if(diff){if(last.menge===1)last.preis=Math.round((last.preis+diff)*100)/100;else rows.push({beschreibung:'Rundungsausgleich',menge:1,preis:diff})}}
  else rows.forEach(r=>r.preis=ceil05(r.u));
  return{typ:t,fix,rows:rows.map(r=>({beschreibung:r.beschreibung,menge:r.menge,preis:Math.round(r.preis*100)/100}))}}
+/* Eigene Rückfrage auf der Seite (statt confirm/prompt: geht in jeder App, auch in Claude und der Windows-App) */
+function uiAsk(text,opt={}){return new Promise(res=>{const o=document.createElement('div');o.className='uiask';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
+ o.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px';
+ const b=document.createElement('div');b.style.cssText='background:var(--card,#1b2230);color:var(--fg,#e8edf5);border:1px solid var(--line,#2c3647);border-radius:14px;max-width:560px;width:100%;max-height:85vh;overflow:auto;padding:18px;box-shadow:0 10px 40px rgba(0,0,0,.5)';
+ const t=document.createElement('div');t.style.cssText='white-space:pre-wrap;line-height:1.45;margin-bottom:14px';t.textContent=String(text||'');b.appendChild(t);
+ let inp=null;if(opt.prompt){inp=document.createElement('input');inp.type='text';inp.value=opt.def==null?'':String(opt.def);inp.style.cssText='width:100%;box-sizing:border-box;margin-bottom:14px';b.appendChild(inp)}
+ const row=document.createElement('div');row.style.cssText='display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap';
+ const no=document.createElement('button');no.type='button';no.className='btn alt';no.textContent=opt.no||'Abbrechen';const ok=document.createElement('button');ok.type='button';ok.className='btn';ok.textContent=opt.ok||'OK';row.append(no,ok);b.appendChild(row);o.appendChild(b);
+ const done=v=>{document.removeEventListener('keydown',key,true);o.remove();res(v)};const key=e=>{if(e.key==='Escape'){e.preventDefault();done(opt.prompt?null:false)}else if(e.key==='Enter'&&(inp?document.activeElement===inp:true)){e.preventDefault();done(opt.prompt?inp.value:true)}};
+ no.onclick=()=>done(opt.prompt?null:false);ok.onclick=()=>done(opt.prompt?inp.value:true);o.onclick=e=>{if(e.target===o)done(opt.prompt?null:false)};document.addEventListener('keydown',key,true);
+ document.body.appendChild(o);setTimeout(()=>(inp||ok).focus(),30)})}
+const uiConfirm=(text,opt)=>uiAsk(text,{...(opt||{})});const uiPrompt=(text,def)=>uiAsk(text,{prompt:true,def});
 const RG_NAME={offerte:'Offerte',rechnung:'Rechnung',beide:'Offerte + Rechnung'};
 async function invNow(id,btn,art='rechnung',auto=false){const p=live(S.proj).find(x=>x.id===id);if(!p)return;art=RG_NAME[art]?art:'rechnung';const was=RG_NAME[art];
  let last='';const info=t=>{last=t;document.querySelectorAll(`[data-rgst="${id}"]`).forEach(e=>e.textContent=t)};const keep=setInterval(()=>{if(last)document.querySelectorAll(`[data-rgst="${id}"]`).forEach(e=>{if(e.textContent!==last)e.textContent=last})},500);setTimeout(()=>clearInterval(keep),20*60000);
@@ -1213,13 +1225,13 @@ async function invNow(id,btn,art='rechnung',auto=false){const p=live(S.proj).fin
  if(!desk?.childProcess){say(was+' erstellt die Hauptapp am Laptop (Excel). Hier: «Aufträge → ⚡ Jetzt verarbeiten».');return}
  if(window.DESK_PERM&&window.DESK_PERM!=='granted'){say('Hauptapp ohne Zugriff – oben «Zugriff auf Ordner und Slicer erlauben» klicken');return}
  let r;try{r=invPositions(p)}catch(e){say(e.message);return}
- const kunde=(p.kunde||(auto?'':prompt('Kunde (Name wie im Rechnungstool):',''))||'').trim();if(!kunde)return;
+ const kunde=(p.kunde||(auto?'':await uiPrompt('Kunde (Name wie im Rechnungstool):',''))||'').trim();if(!kunde)return;
  const mitRg=art!=='offerte',mitOf=art!=='rechnung',tot=r.rows.reduce((a,x)=>a+x.preis*x.menge,0);
  const ers=mitRg&&p.rechnung_nr?{nr:p.rechnung_nr,kunde}:null,inv=ers?projInvoice(p):null;
  if(!auto){const ueber=[mitOf&&p.offerte_nr?`Offerte ${p.offerte_nr} wird überschrieben (gleiche Nummer).`:'',ers?`Rechnung ${ers.nr} wird überschrieben (gleiche Nummer, Datum heute).`:'',inv&&inv.bezahlt_am?`⚠ Rechnung ${ers.nr} ist schon BEZAHLT (${inv.bezahlt_am})!`:''].filter(Boolean).join('\n');
-  if(!confirm(`${was} für ${kunde}\n«${p.name}» · Abrechnung: ${r.typ}${r.fix!=null?' (fixer Preis)':''}\n\n`+r.rows.map(x=>`${x.menge} × ${x.beschreibung} à ${x.preis.toFixed(2)} = ${(x.menge*x.preis).toFixed(2)}`).join('\n')+`\n\nTotal ca. CHF ${tot.toFixed(2)} (Rechnungstool rechnet genau)${ueber?'\n\n'+ueber:''}\n\nJetzt im Excel-Rechnungstool erstellen?`))return}
+  if(!await uiConfirm(`${was} für ${kunde}\n«${p.name}» · Abrechnung: ${r.typ}${r.fix!=null?' (fixer Preis)':''}\n\n`+r.rows.map(x=>`${x.menge} × ${x.beschreibung} à ${x.preis.toFixed(2)} = ${(x.menge*x.preis).toFixed(2)}`).join('\n')+`\n\nTotal ca. CHF ${tot.toFixed(2)} (Rechnungstool rechnet genau)${ueber?'\n\n'+ueber:''}\n\nJetzt im Excel-Rechnungstool erstellen?`))return}
  let adr={},nurBekannt=false;if(p.kunde_adresse)adr=p.kunde_adresse;else if(!live(S.inv).some(i=>String(i.kunde||'').trim()===kunde)&&!(KUNDEN?.liste||[]).some(k=>k.name===kunde)){if(auto)nurBekannt=true;else{
-  const a=prompt(`Adresse von ${kunde} für das Rechnungstool (z. B. «Musterweg 5, 4500 Solothurn»).\nLeer lassen, wenn ${kunde} schon in der Kundenliste steht:`,'');if(a&&a.trim()){const [str,...rest]=a.split(',');adr={strasse:str.trim(),plzort:rest.join(',').trim()}}}}
+  const a=await uiPrompt(`Adresse von ${kunde} für das Rechnungstool (z. B. «Musterweg 5, 4500 Solothurn»).\nLeer lassen, wenn ${kunde} schon in der Kundenliste steht:`,'');if(a&&a.trim()){const [str,...rest]=a.split(',');adr={strasse:str.trim(),plzort:rest.join(',').trim()}}}}
  if(btn)btn.disabled=true;info(`⏳ Auftrag für ${was} wird geschrieben …`);
  try{const stamp=Date.now(),sig=rgSig(p);const auftrag={job_id:p.id,art,anfrage:stamp,kunde:{name:kunde,...adr},betreff:p.name,positionen:r.rows,rabatt:null,...(nurBekannt?{nur_bekannt:true}:{}),...(ers?{nr:ers.nr,ersetzt:ers}:{})};
   await fsWrite(`00_HUB/System/rechnungen/${p.id}.json`,JSON.stringify(auftrag,null,1));
@@ -1248,6 +1260,17 @@ async function autoRg(){if(AUTO_RG_LAEUFT||!(desk?.childProcess&&desk?.fs)||!loa
  const p=live(S.proj).find(p=>(p.typ==='Kundenauftrag'||p.kunde)&&String(p.kunde||'').trim()&&!p.offerte_nr&&!p.rechnung_nr&&!p.rg_auto_aus&&erst(p)>=AUTO_RG_AB&&rgReady(p)&&now-(p.geaendert||0)>120000&&!(p.rg_laeuft&&now-p.rg_laeuft<20*60000)&&!(p.rg_anfrage&&now-p.rg_anfrage<6*3600000)&&!(p.rg_auto_versuch&&now-p.rg_auto_versuch<6*3600000));
  if(!p)return;AUTO_RG_LAEUFT=true;try{await save('projects',p.id,{rg_auto_versuch:now},'');const r=await invNow(p.id,null,'beide',true);void r;}catch(e){console.warn('autoRg',e)}finally{AUTO_RG_LAEUFT=false}}
 setInterval(autoRg,60000);
+// ⟳ Aktualisieren (oben, in jeder App): lädt und gleicht ab, was diese App kann
+async function hubRefresh(){const x=$('b-refresh');if(!x||x.disabled)return;x.disabled=true;const t0=x.textContent;x.textContent='⏳ Aktualisiere …';const ok=[];
+ try{if(desk?.childProcess&&!(window.DESK_PERM&&window.DESK_PERM!=='granted')){x.textContent='⏳ Excel …';await excelSync(true);ok.push('Excel');x.textContent='⏳ Rechnungen …';const z=await procAuto().catch(e=>'⚠ '+e.message);ok.push(String(z||'Rechnungen').startsWith('⚠')?z:'Rechnungen')}
+  else if(MODE==='graph'){try{await graphLoad();ok.push('OneDrive')}catch(e){ok.push('⚠ OneDrive: '+e.message)}try{ghT=0;await ghStatus()}catch(e){}}
+  else if(MODE==='db')ok.push(db?'Datenbank live':'⚠ Datenbank nicht verbunden');
+  try{await kundenLoad(true)}catch(e){}
+  try{if(typeof MT_CACHE!=='undefined'&&MT_CACHE)MT_CACHE.t=0;await mtWatch()}catch(e){}
+  try{verCheck()}catch(e){}try{statusLine()}catch(e){}try{ampel()}catch(e){}try{all()}catch(e){}
+  toast('Aktualisiert'+(ok.length?': '+ok.join(' · '):''))}
+ catch(e){toast('Aktualisieren: '+(e.message||e))}finally{x.textContent=t0;x.disabled=false}}
+{const x=$('b-refresh');if(x)x.onclick=hubRefresh}
 // Kundenliste aus dem Excel-Rechnungstool (journal.json → kunden) als Auswahl beim Feld «Kunde»
 let KUNDEN=null,KUNDEN_T=0;
 async function kundenLoad(force){if(!force&&KUNDEN&&Date.now()-KUNDEN_T<10*60000)return KUNDEN;let j=null;
@@ -1288,10 +1311,10 @@ function renderCards(R,l,empty){
  R.querySelectorAll('[data-pef]').forEach(fm=>fm.onsubmit=e=>{e.preventDefault();const p=P(fm.dataset.pef);const v=n=>fm.elements[n]?.value?.trim()??'';
   const pos=structuredClone(p.positionen||[]).map((x,i)=>({...x,teil:v('t'+i)||x.teil,material:v('m'+i),farbe:v('f'+i),hersteller:v('h'+i)||undefined,gramm:+v('g'+i)||0,anzahl:Math.max(1,+v('a'+i)||1),gedruckt:Math.max(0,+v('d'+i)||0),minuten:+v('z'+i)||undefined,filament:fm.elements['q'+i]?v('q'+i):fq(x)}));
   pos.forEach(x=>{if(!x.hersteller)delete x.hersteller;if(!x.minuten)delete x.minuten;delete x.ab_lager;if(x.filament==='auto')delete x.filament});const ex=fm.elements.preistyp?{preistyp:v('preistyp'),verkaufspreis:v('verkaufspreis')===''?null:+v('verkaufspreis')}:{};save('projects',p.id,{name:v('name')||p.name,typ:v('typ'),kunde:v('kunde')||null,frist:v('frist')||null,notiz:v('notiz')||null,positionen:pos,...ex},'Projekt gespeichert')});
- R.querySelectorAll('[data-pdel]').forEach(b=>b.onclick=()=>{if(confirm('Wirklich löschen? (Lieber auf «fertig» setzen – dann wird verrechnet und archiviert.)'))save('projects',b.dataset.pdel,{geloescht:true},'Gelöscht')});
- R.querySelectorAll('[data-pmv]').forEach(b=>b.onclick=()=>{const p=P(b.dataset.pmv);
-  if(b.dataset.to==='p'){if(confirm('«'+p.name+'» zu den Projekten verschieben? Es wird dann als eigenes Projekt geführt (ohne Kunde, keine Rechnung).'))save('projects',p.id,{typ:'Eigenes',kunde:null},'Zu Projekten verschoben')}
-  else{let k=p.kunde||'';try{const r=prompt('Für welchen Kunden ist «'+p.name+'»?',k);if(r===null)return;k=r.trim()}catch(e){}
+ R.querySelectorAll('[data-pdel]').forEach(b=>b.onclick=async()=>{if(await uiConfirm('Wirklich löschen? (Lieber auf «fertig» setzen – dann wird verrechnet und archiviert.)'))save('projects',b.dataset.pdel,{geloescht:true},'Gelöscht')});
+ R.querySelectorAll('[data-pmv]').forEach(b=>b.onclick=async()=>{const p=P(b.dataset.pmv);
+  if(b.dataset.to==='p'){if(await uiConfirm('«'+p.name+'» zu den Projekten verschieben? Es wird dann als eigenes Projekt geführt (ohne Kunde, keine Rechnung).'))save('projects',p.id,{typ:'Eigenes',kunde:null},'Zu Projekten verschoben')}
+  else{let k=p.kunde||'';try{const r=await uiPrompt('Für welchen Kunden ist «'+p.name+'»?',k);if(r===null)return;k=r.trim()}catch(e){}
    if(!k)return toast('Bitte Kunde angeben (oder unter «Bearbeiten» eintragen)');save('projects',p.id,{typ:'Kundenauftrag',kunde:k},'Zu Aufträgen verschoben')}});
 }
 
@@ -2264,7 +2287,7 @@ async function view3d(rel){const w=$('in_3d'),cv=$('in_3dc');if(!w)return;w.hidd
   const x=S.inp.find(y=>y.id===inOpen);if(!x)return;
   if(t.dataset.in3d)return view3d(t.dataset.in3d);
   if(t.dataset.inof&&desk)return desk.shell.openPath(join(base(),...t.dataset.inof.split('/'))).catch(er=>toast(er.message));
-  if(t.dataset.indel){if(!confirm('Eingabe «'+x.titel+'» löschen? (Dateien im Ordner bleiben)'))return;inOpen=null;return save('inputs',x.id,{geloescht:true},'Eingabe gelöscht')}
+  if(t.dataset.indel){if(!await uiConfirm('Eingabe «'+x.titel+'» löschen? (Dateien im Ordner bleiben)'))return;inOpen=null;return save('inputs',x.id,{geloescht:true},'Eingabe gelöscht')}
   const a=t.dataset.ina;
   if(a==='proj')return inCreateProject(x);
   if(['meshytxt','meshyimg','gptimg'].includes(a)&&x.auftrag_claude&&['meshy','konzeptbild'].includes(x.auftrag_claude.schritt)&&hasKey(a==='gptimg'?'openai':'meshy'))await upd(x,{auftrag_claude:null},null);
@@ -2276,7 +2299,7 @@ async function view3d(rel){const w=$('in_3d'),cv=$('in_3dc');if(!w)return;w.hidd
   if(a==='claude'){clCtx=x.id;chatCur.claude=null;location.hash='#ki';kiTab('claude');$('cl_q').value=`Arbeite bitte die Eingabe «${x.titel}» aus: Zweck, Masse, Material, Druckausrichtung, offene Fragen.`;return}
   if(a==='bau')return upd(x,{auftrag_claude:{schritt:'konstruieren',t:Date.now()},stufe:'modell'},'Auftrag an Claude: konstruieren');
   if(a==='frei')return upd(x,{stufe:'freigegeben',freigabe:{t:Date.now()},auftrag_claude:{schritt:'slicen',t:Date.now()}},'Modell freigegeben – Claude slict beim nächsten Cloud-Check');
-  if(a==='aend'){const w=prompt('Was soll geändert werden?');if(!w)return;return upd(x,{stufe:'modell',aenderung:w,auftrag_claude:{schritt:'ändern',t:Date.now()}},'Änderung gewünscht: '+w)}
+  if(a==='aend'){const w=await uiPrompt('Was soll geändert werden?');if(!w)return;return upd(x,{stufe:'modell',aenderung:w,auftrag_claude:{schritt:'ändern',t:Date.now()}},'Änderung gewünscht: '+w)}
  });
 })();
 /* ---------- KI: Kosten-Erfassung ---------- */
@@ -2354,7 +2377,7 @@ function clRender(){const L=$('cl_log');if(!L||!CHAT_KI.includes(kiCur))return;$
  const H=$('ki_hlist');const cl=chatList(kiCur);H.innerHTML=cl.length?'':'<div class="meta">Noch keine Gespräche.</div>';
  cl.forEach(c=>{const d=document.createElement('div');d.className='khi'+(chatCur[kiCur]===c.id?' on':'');d.dataset.cid=c.id;d.innerHTML=`<span></span><button type="button" title="Gespräch löschen" aria-label="Gespräch löschen">✕</button>`;
   const sp=d.querySelector('span');sp.textContent=c.titel||'Gespräch';const sm=document.createElement('small');sm.textContent=new Date(c.geaendert||c.erstellt_ms||Date.now()).toLocaleString('de-CH',{dateStyle:'short',timeStyle:'short'})+' · '+(c.msgs||[]).length+' Nachrichten';sp.appendChild(sm);
-  d.onclick=e=>{if(e.target.closest('button')){if(confirm('Gespräch «'+(c.titel||'')+'» löschen?')){save('chats',c.id,{geloescht:true},'Gespräch gelöscht');if(chatCur[kiCur]===c.id)chatCur[kiCur]=null;setTimeout(clRender,50)}return}chatCur[kiCur]=c.id;clCtx=c.eingabe_id||null;clRender()};H.appendChild(d)});
+  d.onclick=async e=>{if(e.target.closest('button')){if(await uiConfirm('Gespräch «'+(c.titel||'')+'» löschen?')){save('chats',c.id,{geloescht:true},'Gespräch gelöscht');if(chatCur[kiCur]===c.id)chatCur[kiCur]=null;setTimeout(clRender,50)}return}chatCur[kiCur]=c.id;clCtx=c.eingabe_id||null;clRender()};H.appendChild(d)});
  const c=chatGet();const msgs=c?.msgs||[];L.innerHTML='';const tb=$('cl_toin');if(tb){tb.hidden=!msgs.length;tb.textContent=c?.eingabe_id&&S.inp.find(y=>y.id===c.eingabe_id&&!y.geloescht)?'➜ Gespräch zur Eingabe hinzufügen':'➜ Als Eingabe übernehmen';tb.onclick=()=>chatToInput(c)}
  if(!msgs.length)L.innerHTML=`<div class="meta" style="padding:10px">Frag ${KI_N[kiCur]} etwas, diktiere eine Idee oder lade eine Skizze hoch. ${KI_N[kiCur]} kennt dein Lager, deine Projekte und Eingaben und kann daraus eine Eingabe anlegen.${clCtx?' Aktive Eingabe: «'+esc(S.inp.find(x=>x.id===clCtx)?.titel||'')+'».':''}</div>`;
  msgs.forEach((m,i)=>{const d=document.createElement('div');d.className='clmsg '+m.role;d.textContent=String(m.content).replace(/```aktion[\s\S]*?```/g,'').trim()+(m.bilder?`\n[${m.bilder} Bild${m.bilder>1?'er':''}]`:'');
@@ -2367,7 +2390,7 @@ async function chatToInput(c){if(!c||!(c.msgs||[]).length)return;const clean=t=>
  const verlauf=c.msgs.map(m=>(m.role==='user'?'Ich: ':KI_N[c.ki||kiCur]+': ')+clean(m.content)).join('\n\n');const txt=('Aus dem '+KI_N[c.ki||kiCur]+'-Gespräch «'+(c.titel||'')+'» ('+new Date().toLocaleDateString('de-CH')+'):\n\n'+verlauf).slice(0,12000);
  const ex=c.eingabe_id&&S.inp.find(y=>y.id===c.eingabe_id&&!y.geloescht);
  if(ex){await upd(ex,{text:((ex.text||'')+'\n\n'+txt).trim(),auftrag_claude:ex.auftrag_claude||{schritt:'auswerten',t:Date.now()}},'Gespräch zur Eingabe «'+ex.titel+'» hinzugefügt');inOpen=ex.id;location.hash='#eingabe';return}
- const ti=prompt('Titel der neuen Eingabe:',(c.titel||'Idee aus Gespräch').slice(0,60));if(ti===null)return;
+ const ti=await uiPrompt('Titel der neuen Eingabe:',(c.titel||'Idee aus Gespräch').slice(0,60));if(ti===null)return;
  const x={id:'in'+Date.now().toString(36),titel:ti||c.titel||'Idee',text:txt,art:'Idee',ziel:'projekt',material:'PLA',anzahl:1,stufe:'neu',erstellt:today(),erstellt_ms:Date.now(),dateien:[],chat_id:c.id,auftrag_claude:{schritt:'auswerten',t:Date.now()},verlauf:[{t:Date.now(),text:'Aus '+KI_N[c.ki||kiCur]+'-Gespräch übernommen'}]};
  await add('inputs',x,'Eingabe «'+x.titel+'» angelegt – Claude wertet sie beim nächsten Cloud-Check aus');c.eingabe_id=x.id;await put('chats',c);clCtx=x.id;inOpen=x.id;location.hash='#eingabe'}
 async function clDo(a){const F=['titel','text','art','ziel','kunde','material','farbe','anzahl','frist'];const pick=o=>Object.fromEntries(Object.entries(o).filter(([k,v])=>F.includes(k)&&v!==undefined&&v!==''));
@@ -2398,9 +2421,9 @@ async function clDo(a){const F=['titel','text','art','ziel','kunde','material','
   try{if(img)x.dateien=await inUpload(x,[img],'01_Input');await add('inputs',x,'Eingabe angelegt');const xx=S.inp.find(y=>y.id===x.id)||x;e.target.reset();$('ms_mat').value='PLA';await meshyStart(xx,img?'bild':'text');msRender()}catch(er){toast('Meshy: '+er.message)}};
  $('kk_show').onchange=()=>{KISHOW=$('kk_show').checked;ls.set('hub-kishow',KISHOW?'1':'0');cfgSet({kosten_zeigen:KISHOW}).catch(()=>{});kkRender();try{finanzen()}catch(e){}};
  $('aboform').onsubmit=e=>{e.preventDefault();add('abos',{id:'ab'+Date.now().toString(36),name:$('ab_name').value.trim(),ki:$('ab_ki').value,chf:+$('ab_chf').value||0,seit:$('ab_seit').value||today().slice(0,7),bis:$('ab_bis').value||null},'Abo gespeichert');e.target.reset();setTimeout(kkRender,50)};
- $('kk_abos').addEventListener('click',e=>{const b=e.target.closest('[data-abdel],[data-abend]');if(!b)return;const a=S.abo.find(x=>x.id===(b.dataset.abdel||b.dataset.abend));if(!a)return;
-  if(b.dataset.abdel){if(confirm('Abo «'+a.name+'» löschen? Es verschwindet auch aus den Ausgaben. Zum Beenden besser «Beenden».'))save('abos',a.id,{geloescht:true},'Abo gelöscht')}
-  else{const m=prompt('Abo beendet im Monat (JJJJ-MM):',today().slice(0,7));if(m&&/^\d{4}-\d{2}$/.test(m))save('abos',a.id,{bis:m},'Abo beendet')}setTimeout(kkRender,50)});
+ $('kk_abos').addEventListener('click',async e=>{const b=e.target.closest('[data-abdel],[data-abend]');if(!b)return;const a=S.abo.find(x=>x.id===(b.dataset.abdel||b.dataset.abend));if(!a)return;
+  if(b.dataset.abdel){if(await uiConfirm('Abo «'+a.name+'» löschen? Es verschwindet auch aus den Ausgaben. Zum Beenden besser «Beenden».'))save('abos',a.id,{geloescht:true},'Abo gelöscht')}
+  else{const m=await uiPrompt('Abo beendet im Monat (JJJJ-MM):',today().slice(0,7));if(m&&/^\d{4}-\d{2}$/.test(m))save('abos',a.id,{bis:m},'Abo beendet')}setTimeout(kkRender,50)});
  kiTab(kiCur);
 })();
 let msBal=null,msBalT=0;
