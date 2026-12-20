@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>/* App-Installation der Web-App (Edge/Chrome/Handy) */(function(){if(!/\.github\.io$/.test(location.hostname))return;var a=function(r,h,x){var l=document.createElement('link');l.rel=r;l.href=h;if(x)l.sizes=x;document.head.appendChild(l)};a('manifest','manifest.webmanifest');a('apple-touch-icon','icon-192.png');var m=document.createElement('meta');m.name='theme-color';m.content='#102d54';document.head.appendChild(m);window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__pwa=e;var b=document.getElementById('b-pwa');if(b)b.hidden=false});if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})})();</script>
-<script>/* Web-App: neuere Version von OneDrive verwenden */(function(){try{var own='202612201614';if(!/(\.github\.io|^localhost)$/.test(location.hostname))return;var v=localStorage.getItem('hub-od-ver'),h=localStorage.getItem('hub-od-html');if(h&&v&&v>own&&sessionStorage.getItem('hub-od-try')!==v){sessionStorage.setItem('hub-od-try',v);document.write('<plaintext hidden>');setTimeout(function(){document.open();document.write(h);document.close()},0)}}catch(e){}})();</script>
+<script>/* Web-App: neuere Version von OneDrive verwenden */(function(){try{var own='202612201622';if(!/(\.github\.io|^localhost)$/.test(location.hostname))return;var v=localStorage.getItem('hub-od-ver'),h=localStorage.getItem('hub-od-html');if(h&&v&&v>own&&sessionStorage.getItem('hub-od-try')!==v){sessionStorage.setItem('hub-od-try',v);document.write('<plaintext hidden>');setTimeout(function(){document.open();document.write(h);document.close()},0)}}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kurz Konstruktion · Konstruktions-Hub</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 1024 1024%27%3E%3Crect width=%271024%27 height=%271024%27 rx=%27200%27 fill=%27%23102d54%27/%3E%3Cpolygon points=%27484,216 510,526 225,669%27 fill=%27%238fc4f0%27/%3E%3Cpolygon points=%27540,216 799,669 566,527%27 fill=%27%23fff%27/%3E%3Cpolygon points=%27538,576 772,718 254,718%27 fill=%27%235d9fd4%27/%3E%3C/svg%3E">
@@ -635,11 +635,11 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const S={fil:[],eq:[],pur:[],jobs:[],req:[],proj:[],wart:[],inv:[],st:[],inp:[],chat:[],kiu:[],abo:[],cfg:[],printer:null};
 const C={filaments:'fil',equipment:'eq',purchases:'pur',jobs:'jobs',requests:'req',projects:'proj',maintenance:'wart',invoices:'inv',station:'st',inputs:'inp',chats:'chat',kiusage:'kiu',abos:'abo',einstellungen:'cfg'};
 let ready=false;const READY=()=>ready;
-const BASE_PARENT='C:\\Users\\d-kur\\OneDrive\\Dokumente\\Privat\\Dokumente\\Hobby\\';const BASE_NAMES=['Konstruktions-Hub','3d druck'];let BASE_DEFAULT=BASE_PARENT+BASE_NAMES[1];
+const BASE_PARENT='C:\\Users\\d-kur\\OneDrive\\Dokumente\\Privat\\Dokumente\\Hobby\\';const BASE_NAMES=['Konstruktions-Hub','3d druck'];let BASE_DEFAULT=BASE_PARENT+BASE_NAMES[0];
 const DATAFILE='00_HUB\\hub-daten.json';
 const MS_CLIENT_ID='4dff5c63-70fe-48f3-a39b-67a345816937'; // Azure App-Registrierung (Web-App-Modus)
 const GRAPH_CAND=['Konstruktions-Hub','3d druck'].flatMap(n=>{const r='/Privat/Dokumente/Hobby/'+n+'/00_HUB/hub-daten.json';return['/me/drive/special/documents:'+r,'/me/drive/root:/Dokumente'+r,'/me/drive/root:/Documents'+r]});
-const APP_VER='202612201614';
+const APP_VER='202612201622';
 let GRAPH_PATH=null;
 const AREAS=[['06_Slices','Slices'],['04_Konstruktionen','Konstruktionen'],['02_Kundenauftraege','Kundenaufträge'],['05_Modelle','Modelle'],['08_Testdrucke_Kalibrierung','Testdrucke'],['slices','slices (alt)'],['DESIGNS','DESIGNS (alt)'],['Bestellungen','Bestellungen (alt)']];
 const EXT=/\.(3mf|stl|step|stp|obj|gcode)$/i;
@@ -1512,9 +1512,9 @@ function ghIssue(){if(!GH)return null;if(GH.none)return['y','GitHub-Abgleich noc
  const h=new Date().getHours();if(GH.t&&Date.now()-GH.t>3*3600e3&&h>=8&&h<=23)return['y','GitHub-Abgleich lief seit '+ago(GH.t).replace('vor ','')+' nicht','Anmeldung abgelaufen? Einstellungen → GitHub-Abgleich → neu anmelden','#einstellungen'];return null}
 function ghBox(){const b=$('set_gh');if(!b)return;const g=GH;const st=!g?'wird geprüft …':g.none?'⚠ noch nicht eingerichtet':g.ok?'✓ zuletzt '+ago(g.t)+(g.text&&g.text!=='ok'?' ('+esc(g.text)+')':''):'⚠ '+esc(g.text||'Fehler')+' ('+ago(g.t)+')';
  b.innerHTML=`<b>GitHub-Abgleich</b> <span class="meta">· gleicht ca. 06–23 Uhr stündlich OneDrive ab – ohne Claude und ohne Laptop. Status: ${st}</span>
- <ol class="meta" style="margin:8px 0 6px 18px;padding:0"><li>Microsoft-App freischalten: <a href="https://portal.azure.com/#view/Microsoft_AAD_RegisteredApps/ApplicationMenuBlade/~/Authentication/appId/4dff5c63-70fe-48f3-a39b-67a345816937" target="_blank" rel="noopener">App-Registrierung öffnen</a> → «Allow public client flows» = Yes → Save (mit dem Konto anmelden, mit dem die Web-App registriert wurde).</li>
+ <details${g&&g.ok?'':' open'}><summary class="meta">Einrichtung / neu anmelden (nur nötig bei ⚠)</summary><ol class="meta" style="margin:8px 0 6px 18px;padding:0"><li>Microsoft-App freischalten: <a href="https://portal.azure.com/#@dkurzoutlook.onmicrosoft.com/view/Microsoft_AAD_RegisteredApps/ApplicationMenuBlade/~/Authentication/appId/4dff5c63-70fe-48f3-a39b-67a345816937" target="_blank" rel="noopener">App-Registrierung öffnen</a> → «Allow public client flows» = Yes → Save (mit dem Konto anmelden, mit dem die Web-App registriert wurde).</li>
  <li>Anmelden: in <code>00_HUB\Automatik starten</code> «GitHub-Abgleich anmelden.bat» doppelklicken${desk?.childProcess?' oder <button class="btn alt sm" type="button" id="gh_login">hier starten</button>':''} → Code eingeben → auf GitHub Secret <b>MS_REFRESH_TOKEN</b> einfügen.</li>
- <li>Verlängerung: <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Token erstellen</a> (nur Repository «3d-hub», Berechtigung «Secrets: Read and write») und als Secret <b>GH_PAT</b> <a href="https://github.com/DominikK333/3d-hub/settings/secrets/actions/new" target="_blank" rel="noopener">speichern</a>.</li></ol>
+ <li>Verlängerung: <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Token erstellen</a> (nur Repository «3d-hub», Berechtigung «Secrets: Read and write») und als Secret <b>GH_PAT</b> <a href="https://github.com/DominikK333/3d-hub/settings/secrets/actions/new" target="_blank" rel="noopener">speichern</a>.</li></ol></details>
  <a class="btn alt sm" href="https://github.com/DominikK333/3d-hub/actions/workflows/abgleich.yml" target="_blank" rel="noopener">Läufe ansehen / jetzt starten</a> <button class="btn alt sm" type="button" id="gh_ref">Status neu laden</button>`;
  const r=$('gh_ref');if(r)r.onclick=async()=>{ghT=0;await ghStatus();ghBox()};
  const l=$('gh_login');if(l)l.onclick=async()=>{try{await ensureBase();await desk.childProcess.exec(`cmd /c start "" powershell -NoProfile -ExecutionPolicy Bypass -File "${base()}\\00_HUB\\System\\github_abgleich_anmelden.ps1"`,{timeout:15000});toast('Anmeldefenster geöffnet – dort weitermachen')}catch(e){toast('Start fehlgeschlagen: '+e.message)}}}
@@ -1535,7 +1535,7 @@ async function pcSetup(){const out=$('pc_res');const L=[];const show=()=>out.inn
  await step('Lebenszeichen an OneDrive',async()=>{await heartbeat();return{txt:'gesendet'}});
  L.push('Fertig. Rechnungen macht immer nur ein PC gleichzeitig – läuft der bisherige über 20 Std. nicht, übernimmt dieser automatisch (wenn Excel da ist).');show();pcBox().then(()=>{const o2=$('pc_res');if(o2)o2.innerHTML=L.map(x=>esc(x)).join('<br>')})}
 async function heartbeat(){if(!desk?.fs)return;const now=Date.now();try{const d=(S.cfg||[]).find(x=>x.id==='status');if(!d||now-(d.laptop||0)>14*60000)await put('einstellungen',{...(d||{id:'status'}),laptop:now,geraet:'Windows-App'})}catch(e){}
- try{await fsWrite('00_HUB/System/laptop_status.json',JSON.stringify({laptop:now,geraet:'Windows-App',zeit:new Date(now).toISOString()}))}catch(e){}statusLine()}
+ try{await fsWrite('00_HUB/System/laptop_status.json',JSON.stringify({laptop:now,geraet:'Windows-App',zeit:new Date(now).toISOString(),ver:APP_VER,ordner:base()}));ls.set('hub-hb-err','')}catch(e){ls.set('hub-hb-err',String(e.message||e));try{const d=(S.cfg||[]).find(x=>x.id==='status');await put('einstellungen',{...(d||{id:'status'}),laptop:now,geraet:'Windows-App',fehler:'laptop_status.json: '+String(e.message||e).slice(0,120),ordner:base()})}catch(x){}}statusLine()}
 async function autostart(force){ // Windows-App startet mit Windows (Verknüpfung im Autostart-Ordner)
  if(!desk?.childProcess)return null;const on=(cfgKI()?.autostart)!==false;
  const ps=on?"$s=[Environment]::GetFolderPath('Startup');if(Get-ChildItem $s -Filter '*Konstruktions-Hub*.lnk' -EA 0){'ok'}else{$p=Get-ChildItem ([Environment]::GetFolderPath('Programs')),([Environment]::GetFolderPath('CommonPrograms')),([Environment]::GetFolderPath('Desktop')) -Recurse -Filter '*Konstruktions-Hub*.lnk' -EA 0|Select-Object -First 1;if(-not $p){$p=Get-Item -LiteralPath '__HUBLNK__' -EA 0};if($p){Copy-Item $p.FullName (Join-Path $s 'Konstruktions-Hub.lnk');'eingerichtet'}else{'fehlt'}}"
@@ -1548,7 +1548,8 @@ async function graphImgs(){if(ST_IMG.ist||!GRAPH_PATH||window.__gi)return;window
 async function autoGraph(){try{const r=await gfetch(GRAPH_PATH.replace(/hub-daten\.json$/,'System/automatik_log.txt')+':/content');if(!r.ok)return;const l=(await r.text()).trim().split(/\r?\n/);const last=l[l.length-1]||'';$('autostat').textContent=(last?`zuletzt: ${last.slice(0,16).replace('T',' ')}`:'')+' · sofort starten: Windows-App oder 00_HUB\\Automatik starten\\Windows-Automatik jetzt.bat'}catch(e){}}
 
 async function ensureBase(){ // nie einen alten (umbenannten) Ordner neu anlegen
- if(ls.get('hub3d-base'))return true;const ok=async b=>{try{await desk.fs.readFile(b+'\\00_HUB\\hub-daten.json','utf8');return true}catch(e){return false}};
+ const ok=async b=>{try{await desk.fs.readFile(b+'\\00_HUB\\hub-daten.json','utf8');return true}catch(e){return false}};
+ const lb=ls.get('hub3d-base');if(lb){if(await ok(lb))return true;try{localStorage.removeItem('hub3d-base')}catch(e){}}
  if(await ok(BASE_DEFAULT))return true;for(const n of BASE_NAMES){if(await ok(BASE_PARENT+n)){BASE_DEFAULT=BASE_PARENT+n;taskFix().catch(()=>{});return true}}
  // anderer PC / anderer Windows-Benutzer: OneDrive-Ordner im eigenen Benutzerprofil suchen
  let home='';try{home=await desk.os.homedir()}catch(e){}
@@ -1559,7 +1560,7 @@ async function taskFix(){ // Windows-Aufgabe zeigt nach dem Umbenennen des Ordne
  const cmd=`powershell -NoProfile -ExecutionPolicy Bypass -Command "$o=Get-ScheduledTask -TaskName '3D-Druck Hub Automatik' -ErrorAction SilentlyContinue; $t=Get-ScheduledTask -TaskName 'Konstruktions-Hub Automatik' -ErrorAction SilentlyContinue; if($o -or ($t -and ($t.Actions[0].Arguments -notlike '*${b.replace(/'/g,"''")}\\*'))){ & '${ps.replace(/'/g,"''")}' } else { 'ok' }"`;
  const r=await desk.childProcess.exec(cmd,{timeout:60000});if(/eingerichtet/i.test(r.stdout||''))toast('Windows-Automatik auf den neuen Ordner umgestellt')}
 async function afterAccess(){
- if(!ls.get('hub3d-base')){for(const n of BASE_NAMES){try{await desk.fs.readFile(BASE_PARENT+n+'\\00_HUB\\hub-daten.json','utf8');BASE_DEFAULT=BASE_PARENT+n;break}catch(e){}}}
+ await ensureBase().catch(()=>{});if(!ls.get('hub3d-base')){for(const n of BASE_NAMES){try{await desk.fs.readFile(BASE_PARENT+n+'\\00_HUB\\hub-daten.json','utf8');BASE_DEFAULT=BASE_PARENT+n;break}catch(e){}}}
  setTimeout(()=>taskFix().catch(()=>{}),8000);setTimeout(()=>autostart().catch(()=>{}),15000);setTimeout(heartbeat,5000);setInterval(heartbeat,15*60000);
  $('modepill').textContent='Windows-App · Ordner wird gelesen …';
  $('b-studio').hidden=false;$('b-folder').hidden=false;$('b-excel').hidden=false;$('b-excel').onclick=()=>excelSync(false);
