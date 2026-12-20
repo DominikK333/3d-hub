@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>/* App-Installation der Web-App (Edge/Chrome/Handy) */(function(){if(!/\.github\.io$/.test(location.hostname))return;var a=function(r,h,x){var l=document.createElement('link');l.rel=r;l.href=h;if(x)l.sizes=x;document.head.appendChild(l)};a('manifest','manifest.webmanifest');a('apple-touch-icon','icon-192.png');var m=document.createElement('meta');m.name='theme-color';m.content='#102d54';document.head.appendChild(m);window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__pwa=e;var b=document.getElementById('b-pwa');if(b)b.hidden=false});if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})})();</script>
-<script>/* Web-App: neuere Version von OneDrive verwenden */(function(){try{var own='202612201622';if(!/(\.github\.io|^localhost)$/.test(location.hostname))return;var v=localStorage.getItem('hub-od-ver'),h=localStorage.getItem('hub-od-html');if(h&&v&&v>own&&sessionStorage.getItem('hub-od-try')!==v){sessionStorage.setItem('hub-od-try',v);document.write('<plaintext hidden>');setTimeout(function(){document.open();document.write(h);document.close()},0)}}catch(e){}})();</script>
+<script>/* Web-App: neuere Version von OneDrive verwenden */(function(){try{var own='202612201645';if(!/(\.github\.io|^localhost)$/.test(location.hostname))return;var v=localStorage.getItem('hub-od-ver'),h=localStorage.getItem('hub-od-html');if(h&&v&&v>own&&sessionStorage.getItem('hub-od-try')!==v){sessionStorage.setItem('hub-od-try',v);document.write('<plaintext hidden>');setTimeout(function(){document.open();document.write(h);document.close()},0)}}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kurz Konstruktion · Konstruktions-Hub</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 1024 1024%27%3E%3Crect width=%271024%27 height=%271024%27 rx=%27200%27 fill=%27%23102d54%27/%3E%3Cpolygon points=%27484,216 510,526 225,669%27 fill=%27%238fc4f0%27/%3E%3Cpolygon points=%27540,216 799,669 566,527%27 fill=%27%23fff%27/%3E%3Cpolygon points=%27538,576 772,718 254,718%27 fill=%27%235d9fd4%27/%3E%3C/svg%3E">
@@ -471,6 +471,7 @@ form.add textarea{grid-column:1/-1}
 <!--/STATION-SECTION-->
  <section class="view" id="v-einkaeufe">
   <div class="bar"><h2>Einkäufe</h2></div>
+  <div class="note" id="nb_box" hidden style="margin-bottom:12px"></div>
   <div id="wk_box"></div>
   <form class="add" id="pform">
    <input id="p_art" placeholder="Artikel" required aria-label="Artikel">
@@ -568,6 +569,7 @@ form.add textarea{grid-column:1/-1}
   <div class="note" id="in_keys"></div>
   <div class="note" id="set_pc" style="margin-top:12px"></div>
   <div class="note" id="set_gh" style="margin-top:12px"></div>
+  <div class="note" id="set_test" style="margin-top:12px"><b>Selbsttest</b> <span class="meta">· prüft OneDrive, Laptop, Checks, Windows-Automatik, GitHub, Sicherung und Konfliktkopien</span><div style="margin-top:8px"><button class="btn sm" type="button" id="st_run">▶ Selbsttest starten</button></div><div id="st_out" class="meta" style="margin-top:8px"></div></div>
   <p class="meta" style="margin-top:12px">Automatiken von Hand starten und ihren letzten Lauf siehst du unter <a href="#uebersicht">Übersicht → Automatiken</a>. Den Firmennamen änderst du auf der <a href="#start">Startseite</a> ganz unten.</p>
  </section>
 
@@ -639,7 +641,7 @@ const BASE_PARENT='C:\\Users\\d-kur\\OneDrive\\Dokumente\\Privat\\Dokumente\\Hob
 const DATAFILE='00_HUB\\hub-daten.json';
 const MS_CLIENT_ID='4dff5c63-70fe-48f3-a39b-67a345816937'; // Azure App-Registrierung (Web-App-Modus)
 const GRAPH_CAND=['Konstruktions-Hub','3d druck'].flatMap(n=>{const r='/Privat/Dokumente/Hobby/'+n+'/00_HUB/hub-daten.json';return['/me/drive/special/documents:'+r,'/me/drive/root:/Dokumente'+r,'/me/drive/root:/Documents'+r]});
-const APP_VER='202612201622';
+const APP_VER='202612201645';
 let GRAPH_PATH=null;
 const AREAS=[['06_Slices','Slices'],['04_Konstruktionen','Konstruktionen'],['02_Kundenauftraege','Kundenaufträge'],['05_Modelle','Modelle'],['08_Testdrucke_Kalibrierung','Testdrucke'],['slices','slices (alt)'],['DESIGNS','DESIGNS (alt)'],['Bestellungen','Bestellungen (alt)']];
 const EXT=/\.(3mf|stl|step|stp|obj|gcode)$/i;
@@ -736,7 +738,7 @@ let xwt=null;function afterAdd(){addLists();if(typeof desk!=='undefined'&&desk?.
 /* ---------- Ansichten ---------- */
 function route(){const h=(location.hash||'#start').slice(1);const ok=['start','eingabe','dashboard','uebersicht','projekte','filament','dateien','ausstattung','einkaeufe','auftraege','finanzen','ki','assistent','station','einstellungen'];let v=h==='claude'?'ki':h==='auswertung'?'finanzen':ok.includes(h)?h:(h?'dashboard':'start');if(/^f\//.test(h)){v='filament';setTimeout(()=>focusSpool(h.slice(2)),300)}
  document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
- document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));if(v==='einstellungen'){try{pcBox();ghBox();ghStatus().then(ghBox)}catch(e){}try{keyBox();const ss=$('set_status');if(ss)ss.innerHTML='<p class="meta">Status: '+esc($('statusline')?.textContent||'–')+'</p>'}catch(e){}}if(v==='finanzen'&&typeof finanzen==='function')setTimeout(()=>{try{finanzen()}catch(e){}},0);if(v==='station'&&typeof station==='function')setTimeout(()=>{try{station()}catch(e){console.error(e)}},0);if(v==='dashboard'&&typeof dashboard==='function')setTimeout(()=>{try{dashboard()}catch(e){}},0)}
+ document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));if(v==='einstellungen'){try{const b=$('st_run');if(b&&!b.dataset.w){b.dataset.w=1;b.onclick=()=>{b.disabled=true;selfTest().finally(()=>b.disabled=false)}}}catch(e){}try{pcBox();ghBox();ghStatus().then(ghBox)}catch(e){}try{keyBox();const ss=$('set_status');if(ss)ss.innerHTML='<p class="meta">Status: '+esc($('statusline')?.textContent||'–')+'</p>'}catch(e){}}if(v==='finanzen'&&typeof finanzen==='function')setTimeout(()=>{try{finanzen()}catch(e){}},0);if(v==='station'&&typeof station==='function')setTimeout(()=>{try{station()}catch(e){console.error(e)}},0);if(v==='dashboard'&&typeof dashboard==='function')setTimeout(()=>{try{dashboard()}catch(e){}},0)}
 addEventListener('hashchange',()=>{route();startView(false)});route();
 window.__vprev=document.querySelector('section.view.on')?.id;setTimeout(()=>{try{startView(true);if(document.body.classList.contains('is-start'))startFacts()}catch(e){console.error(e)}},0);
 
@@ -806,7 +808,7 @@ function wkRender(){const d=(S.cfg||[]).find(x=>x.id==='warenkorb'&&!x.geloescht
  <div class="scroll"><table class="stack"><thead><tr><th>Shop (Cloud-Browser)</th><th>Status</th><th></th></tr></thead><tbody>${Object.keys(SHOPURL).map(row).join('')}</tbody></table></div>
  ${imwk.length?'<p class="meta"><b>Im Warenkorb:</b> '+imwk.map(p=>esc(p.artikel)+' ('+esc(p.shop||'')+(p.warenkorb_via?', '+esc(p.warenkorb_via):'')+')').join(' · ')+'</p>':''}</details>`;
  box.querySelectorAll('[data-wkl]').forEach(b=>b.onclick=()=>wkLogin(b.dataset.wkl))}
-function purchases(){try{wkRender()}catch(e){console.error(e)}
+function purchases(){try{wkRender()}catch(e){console.error(e)}try{nbRender()}catch(e){console.error(e)}
  const l=live(S.pur).sort((a,b)=>(b.datum||'').localeCompare(a.datum||''));
  $('ptab').innerHTML=l.length?l.map(p=>`<tr><td>${esc(p.datum)}</td><td>${esc(p.artikel)}${p.auto?' <span class="tag">Bedarf</span>':''}${p.bestellnr?'<div class="meta">'+esc(p.bestellnr)+'</div>':''}</td><td>${esc(p.shop)}</td><td>${esc(p.menge)}</td><td>${p.preis!=null&&p.preis!==''?esc(Number(p.preis).toFixed(2)):''}</td><td><select data-p="${esc(p.id)}" aria-label="Status">${PST.map(s=>`<option${s===p.status?' selected':''}>${s}</option>`).join('')}</select></td></tr>`).join(''):'<tr><td colspan="6" class="meta">Noch keine Einkäufe. Der Abend-Check trägt Bestellmails automatisch ein.</td></tr>';
  $('ptab').querySelectorAll('[data-p]').forEach(s=>s.onchange=()=>{const p=S.pur.find(x=>x.id===s.dataset.p);if(p?.auto&&s.value==='Geliefert')onDelivered(p);else save('purchases',s.dataset.p,{status:s.value},'Status gespeichert')});
@@ -1310,7 +1312,9 @@ async function startLocal(){
 
 
 /* ---------- Web-App: OneDrive direkt über Microsoft Graph ---------- */
-let msal=null,etag=null,gbusy=false;
+let msal=null,etag=null,gbusy=false,GLAST=null;
+const stab=v=>Array.isArray(v)?'['+v.map(stab).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+stab(v[k])).join(',')+'}':JSON.stringify(v===undefined?null:v);
+const canon=o=>{o=JSON.parse(JSON.stringify(o||{}));return stab({...Object.fromEntries(Object.keys(C).map(c=>[c,(o[c]||[]).filter(r=>r&&r.id).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0)])),printer:o.printer||null})};
 async function token(){const acc=msal.getAllAccounts()[0];if(!acc)return null;try{return(await msal.acquireTokenSilent({scopes:['Files.ReadWrite'],account:acc})).accessToken}catch(e){await msal.acquireTokenRedirect({scopes:['Files.ReadWrite'],account:acc});return null}}
 async function gfetch(path,opt={}){const tk=await token();if(!tk)throw new Error('nicht angemeldet');return fetch('https://graph.microsoft.com/v1.0'+encodeURI(path),{...opt,headers:{Authorization:'Bearer '+tk,...(opt.headers||{})}})}
 async function graphLoad(){
@@ -1319,7 +1323,7 @@ async function graphLoad(){
   if(!GRAPH_PATH){$('modepill').textContent='Web-App · hub-daten.json in OneDrive nicht gefunden';throw new Error('Datei nicht gefunden')}}
  else meta=await gfetch(GRAPH_PATH);
  if(!meta.ok)throw new Error('HTTP '+meta.status);
- const m=await meta.json();etag=m.eTag;const r=await gfetch(GRAPH_PATH+':/content');const d=await r.json();
+ const m=await meta.json();etag=m.eTag;const r=await gfetch(GRAPH_PATH+':/content');const d=await r.json();GLAST=canon(d);
  const n=mergeInto(S,d);ls.set('hub3d-data',JSON.stringify(snapshot()));ready=true;all();
  $('modepill').textContent='Web-App · OneDrive verbunden · '+new Date().toTimeString().slice(0,5);if(!window.__ag){window.__ag=1;autoGraph();setTimeout(()=>selfUpdate().catch(()=>{}),3000)}graphImgs();return n;
 }
@@ -1331,11 +1335,13 @@ async function selfUpdate(){ // Web-App holt die neueste Version von OneDrive (0
  try{localStorage.setItem('hub-od-html',h);localStorage.setItem('hub-od-ver',m[1])}catch(e){return}
  verBar(m[1],true)}
 async function graphSave(){
- if(!GRAPH_PATH)return;if(gbusy){clearTimeout(wt);wt=setTimeout(graphSave,1500);return}gbusy=true;
+ if(!GRAPH_PATH)return;if(gbusy){clearTimeout(wt);wt=setTimeout(graphSave,1500);return}
+ const snap=snapshot();if(GLAST&&canon(snap)===GLAST)return; // nichts geändert -> nicht schreiben (verhindert OneDrive-Konfliktkopien)
+ gbusy=true;
  try{for(let i=0;i<3;i++){
   const r=await gfetch(GRAPH_PATH+':/content',{method:'PUT',headers:{'Content-Type':'application/json',...(etag?{'If-Match':etag}:{})},body:JSON.stringify(snapshot(),null,1)});
   if(r.status===412||r.status===409){await graphLoad();continue} // jemand anderes hat gespeichert: zusammenführen, nochmal
-  if(!r.ok)throw new Error('HTTP '+r.status);const m=await r.json();etag=m.eTag;$('modepill').textContent='Web-App · in OneDrive gespeichert '+new Date().toTimeString().slice(0,5);break}}
+  if(!r.ok)throw new Error('HTTP '+r.status);const m=await r.json();etag=m.eTag;GLAST=canon(snapshot());$('modepill').textContent='Web-App · in OneDrive gespeichert '+new Date().toTimeString().slice(0,5);break}}
  catch(e){toast('Speichern in OneDrive fehlgeschlagen – bleibt im Browser');$('modepill').textContent='Web-App · nicht gespeichert'}finally{gbusy=false}
 }
 async function startGraph(){
@@ -1474,12 +1480,57 @@ async function autoClaudeInit(){
 let ST_RUN={};
 const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<2?'gerade eben':m<60?'vor '+m+' Min':m<1440?'vor '+Math.round(m/60)+' Std':'vor '+Math.round(m/1440)+' Tg'};
 let LAP=null;
+
+/* ---------- Dateien lesen/auflisten in jedem Modus (Hauptapp, Web-App, Online-Hub) ---------- */
+async function rdTxt(rel){if(canFiles()){if(desk?.fs)await ensureBase();return await fsRead(rel,true)}if(canOD())return new TextDecoder().decode(await odRead(rel));throw new Error('kein Dateizugriff')}
+async function lsDir(rel){
+ if(desk?.fs){await ensureBase();return(await desk.fs.readdir(join(base(),...rel.split('/')))).map(e=>({name:e.name,dir:!!e.isDirectory}))}
+ if(MODE==='graph'&&GRAPH_PATH){const r=await gfetch(graphRoot()+rel+':/children?$top=200');if(!r.ok)throw new Error('nicht gefunden ('+r.status+')');return((await r.json()).value||[]).map(e=>({name:e.name,dir:!!e.folder}))}
+ if(canOD())return(await odList(OD_BASE+rel)).map(e=>({name:e.name,dir:e.typ==='folder'}));throw new Error('kein Dateizugriff')}
+/* ---------- Windows-Automatik: letzter Lauf aus 00_HUB/System/automatik_log.txt ---------- */
+let AUTO=null,autoT=0;
+async function autoStatus(force){if(!force&&AUTO&&Date.now()-autoT<10*60000)return AUTO;autoT=Date.now();
+ try{const t=await rdTxt('00_HUB/System/automatik_log.txt');const L=t.replace(/^\uFEFF/,'').split(/\r?\n/).map(l=>l.match(/^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d) (.*)$/)).filter(Boolean);
+  let i=-1;L.forEach((m,k)=>{if(m[2].startsWith('--- Start'))i=k});if(i<0){AUTO={none:true};return AUTO}
+  const run=L.slice(i);AUTO={t:Date.parse(run[0][1]),errs:run.filter(m=>/FEHLER/.test(m[2])).map(m=>m[2]),ende:run.some(m=>m[2].startsWith('--- Ende')),zeilen:run.map(m=>m[2])}}
+ catch(e){AUTO=AUTO&&!AUTO.none?AUTO:{none:true,err:String(e.message||e)}}return AUTO}
+/* ---------- Nachbestell-Vorschläge für fast leere Spulen ---------- */
+function nbCand(){const pend=live(S.pur).filter(p=>p.auto&&(p.status==='Geplant'||INC.includes(p.status))).map(p=>p.key||'');
+ return live(S.fil).filter(f=>f.status!=='Leer'&&isLow(f)&&f.nachbestellen==null&&!f.genutzt).filter(f=>{const k=keyOf(f.material,baseCol(f.farbe));if(pend.some(x=>x.startsWith(k)))return false;
+  return live(S.fil).filter(g=>g.status!=='Leer'&&keyOf(g.material,baseCol(g.farbe))===k).reduce((a,g)=>a+restOf(g),0)<250})}
+function nbRender(){const box=$('nb_box');if(!box)return;const l=nbCand();box.hidden=!l.length;if(!l.length)return;
+ box.innerHTML=`<b>Nachbestell-Vorschläge</b> <span class="meta">· ${l.length} fast leere Spule${l.length>1?'n':''} ohne Ersatz. «Nachbestellen» setzt sie als «Geplant» in die Einkäufe, der Laptop-Check legt sie dann in den Warenkorb.</span>`+
+  l.map(f=>`<div class="row" style="margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:180px"><b>${esc(f.material)} ${esc(baseCol(f.farbe))}</b> <span class="meta">${esc(f.hersteller||'')} · ${f.rest??'?'} g übrig</span></span><button class="btn sm" type="button" data-nbok="${esc(f.id)}">✓ Nachbestellen</button><button class="btn alt sm" type="button" data-nbno="${esc(f.id)}">✗ Nein</button></div>`).join('')+
+  (l.length>1?`<div style="margin-top:8px"><button class="btn alt sm" type="button" id="nb_all">Alle nachbestellen</button></div>`:'');
+ const go=async(ids,v)=>{for(const id of ids)await save('filaments',id,{nachbestellen:v},v?'Wird nachbestellt':'Wird nicht nachbestellt');try{scheduleRecon()}catch(e){}nbRender()};
+ box.querySelectorAll('[data-nbok]').forEach(b=>b.onclick=()=>go([b.dataset.nbok],true));box.querySelectorAll('[data-nbno]').forEach(b=>b.onclick=()=>go([b.dataset.nbno],false));
+ const a=$('nb_all');if(a)a.onclick=()=>go(l.map(f=>f.id),true)}
+/* ---------- Selbsttest (Einstellungen) ---------- */
+async function selfTest(){const out=$('st_out');if(!out)return;const R=[];const add=(ok,t,h)=>{R.push([ok,t,h]);out.innerHTML=R.map(([o,t,h])=>`<div style="margin:3px 0">${o===true?'✅':o===false?'❌':'⚠️'} <b>${esc(t)}</b>${h?` <span class="meta">– ${esc(h)}</span>`:''}</div>`).join('')+'<div class="meta">läuft …</div>'};
+ const now=Date.now();const ageH=t=>(now-t)/3600e3;
+ add(null,'Version',`diese App ${APP_VER}`+((()=>{const d=(S.cfg||[]).find(x=>x.id==='version');return d?` · neueste ${d.ver}`+(String(d.ver)>APP_VER?' – bitte neu laden':''):''})()));R[0][0]=true;
+ try{const t=await rdTxt('00_HUB/hub-daten.json');const d=JSON.parse(t);add(true,'OneDrive lesbar',`hub-daten.json mit ${Object.keys(C).reduce((a,c)=>a+((d[c]||[]).length),0)} Einträgen`)}catch(e){add(false,'OneDrive lesbar',String(e.message||e))}
+ try{const l=await lsDir('00_HUB');const k=l.filter(e=>/^hub-daten-.+\.json$/i.test(e.name));add(k.length?null:true,'Konfliktkopien',k.length?k.length+' Stück ('+k.map(e=>e.name).join(', ')+') – der nächste Abgleich räumt sie auf':'keine')}catch(e){add(null,'Konfliktkopien','nicht prüfbar: '+(e.message||e))}
+ const lap=desk?.fs?now:Math.max(LAP||0,(S.cfg||[]).find(x=>x.id==='status')?.laptop||0);add(lap?ageH(lap)<48:null,'Laptop',lap?(now-lap<20*60000?'an':'zuletzt '+ago(lap)):'noch keine Meldung');
+ const st=(S.cfg||[]).find(x=>x.id==='status');if(st&&st.fehler)add(false,'Laptop-Meldung',st.fehler);
+ try{const A=await autoStatus(true);if(A.none)add(null,'Windows-Automatik','kein Protokoll gefunden');else add(A.errs.length?false:ageH(A.t)<26,'Windows-Automatik','letzter Lauf '+ago(A.t)+(A.errs.length?' – '+A.errs[0]:A.ende?' – ok':' – läuft oder abgebrochen'))}catch(e){add(null,'Windows-Automatik',String(e.message||e))}
+ try{let j=null;try{j=JSON.parse(await rdTxt('00_HUB/System/cloud/cloud_log.json'))}catch(e){}const z=Array.isArray(j)?j.slice().sort((a,b)=>String(a.zeit).localeCompare(String(b.zeit))).pop():null;
+  if(!z)add(null,'Cloud-Check','kein Protokoll');else{const t=Date.parse(String(z.zeit).length<=16?z.zeit+':00':z.zeit);add((z.fehler||[]).length?null:ageH(t)<30,'Cloud-Check','letzter Lauf '+ago(t)+((z.fehler||[]).length?' – Hinweis: '+z.fehler[0]:' – ok'))}}catch(e){add(null,'Cloud-Check',String(e.message||e))}
+ try{GH=null;ghT=0;const g=await ghStatus();if(!g||g.none)add(null,'GitHub-Abgleich','noch kein Lauf');else add(g.ok&&ageH(g.t)<6,'GitHub-Abgleich','letzter Lauf '+ago(g.t)+(g.ok?' – ok':' – '+g.text)+(g.backup?' · '+g.backup:''))}catch(e){add(null,'GitHub-Abgleich',String(e.message||e))}
+ try{const l=(await lsDir('00_HUB/System/backup')).filter(e=>e.dir&&/^\d{4}-\d\d-\d\d$/.test(e.name)).map(e=>e.name).sort();const last=l[l.length-1];add(last?(now-Date.parse(last+'T00:00:00'))<3*86400e3:null,'Tägliche Sicherung',last?`${l.length} Sicherung${l.length>1?'en':''}, neueste ${last.split('-').reverse().join('.')}`:'noch keine (macht der GitHub-Abgleich einmal am Tag)')}catch(e){add(null,'Tägliche Sicherung','noch keine (macht der GitHub-Abgleich einmal am Tag)')}
+ const db=MODE==='db'?!!window.claude?.db:null;if(MODE==='db')add(db,'Claude-Datenbank',db?'verbunden':'nicht verbunden');
+ const io=live(S.inv).filter(i=>invSt(i)==='überfällig');add(io.length?null:true,'Rechnungen',io.length?io.length+' überfällig':'keine überfällig');
+ const wd=live(S.wart).filter(m=>mdue(m)<=0);add(wd.length?null:true,'Wartung',wd.length?wd.length+' fällig':'nichts fällig');
+ const nb=nbCand();add(nb.length?null:true,'Fast leere Spulen',nb.length?nb.length+' warten auf «nachbestellen?»':'nichts offen');
+ const bad=R.filter(x=>x[0]===false).length,warn=R.filter(x=>x[0]===null).length;out.innerHTML=R.map(([o,t,h])=>`<div style="margin:3px 0">${o===true?'✅':o===false?'❌':'⚠️'} <b>${esc(t)}</b>${h?` <span class="meta">– ${esc(h)}</span>`:''}</div>`).join('')+`<div style="margin-top:6px"><b>${bad?bad+' Problem(e)':warn?'Läuft – '+warn+' Hinweis(e)':'Alles in Ordnung'}</b> <span class="meta">· ${new Date().toTimeString().slice(0,5)}</span></div>`;try{ampel()}catch(e){}}
 async function statusLine(){const el=$('statusline');if(!el)return;const parts=[];let lap=null;
  const d=(S.cfg||[]).find(x=>x.id==='status');if(d&&d.laptop)lap=d.laptop;
  if(MODE==='graph'&&GRAPH_PATH){try{const r=await gfetch(graphRoot()+'00_HUB/System/laptop_status.json:/content');if(r.ok){const j=await r.json();if(j.laptop&&(!lap||j.laptop>lap))lap=j.laptop}}catch(e){}
   if(!ST_RUN.cloud){try{const r=await gfetch(graphRoot()+'00_HUB/System/cloud/cloud_log.json:/content');if(r.ok){const j=await r.json();const a=Array.isArray(j)?j:(j.eintraege||j.log||[]);const z=a.length&&a[a.length-1];if(z&&z.zeit)ST_RUN.cloud={t:Date.parse(z.zeit)||null,ok:!(z.fehler||[]).length,txt:z.zeit}}}catch(e){}}}
  if(!lap&&canOD()){try{const j=JSON.parse(new TextDecoder().decode(await odRead('00_HUB/System/laptop_status.json')));if(j.laptop)lap=j.laptop}catch(e){}}
  if(desk?.fs)lap=Date.now();LAP=lap;
+ if(canFiles()||canOD())autoStatus().then(()=>{try{ampel()}catch(e){}}).catch(()=>{});
+ if(!desk?.fs&&lap&&Date.now()-lap<20*60000&&/Windows/i.test(navigator.userAgent)&&!window.__hauptHint){window.__hauptHint=1;toast('Am Laptop läuft die Hauptapp – dort bitte nur sie benutzen (sonst entstehen Doppel-Dateien).')}
  parts.push(lap?(Date.now()-lap<20*60000?'💻 Laptop an':'💻 Laptop zuletzt '+ago(lap)):'💻 Laptop: noch keine Meldung');
  const c=ST_RUN.cloud;if(c)parts.push('☁️ Cloud-Check '+(c.t?ago(c.t):c.txt)+(c.ok===false?' ⚠':' ✓'));
  const l=ST_RUN.laptop;if(l)parts.push('🖥 Laptop-Check '+(l.t?ago(l.t):'')+(l.ok===false?' ⚠':' ✓'));
@@ -1498,6 +1549,10 @@ function ampel(){const el=$('s_ampel');if(!el)return;const R=[],Y=[];const now=D
  const ka=live(S.inp||[]).filter(x=>x.ki_auftrag&&now-(x.ki_auftrag.t||now)>24*3600e3).length;if(ka)Y.push([ka+' KI-Auftrag/Aufträge warten seit über einem Tag','Windows-App oder Web-App öffnen (Schlüssel nötig)','#eingabe']);
  const fr=live(S.inp||[]).filter(x=>x.stufe==='freigabe').length;if(fr)Y.push([fr+' Modell(e) warten auf deine Freigabe','Eingabe öffnen und prüfen','#eingabe']);
  const gi=ghIssue();if(gi)(gi[0]==='r'?R:Y).push(gi.slice(1));
+ const A=AUTO;if(A&&A.t){if(A.errs.length)R.push(['Windows-Automatik: Fehler im letzten Lauf ('+ago(A.t)+')',A.errs[0].slice(0,160),'#einstellungen']);else if(now-A.t>26*3600e3)Y.push(['Windows-Automatik lief seit '+ago(A.t).replace('vor ','')+' nicht','Laptop einschalten – sonst entstehen keine Rechnungen (läuft täglich 19:30 und 20:30)','#einstellungen'])}
+ for(const i of live(S.inv).filter(i=>invSt(i)==='überfällig')){const d=Math.round((Date.parse(today())-Date.parse(i.faellig))/864e5);(d>30?R:Y).push([`Rechnung ${i.nr||''} ${i.kunde||''} seit ${d} Tag${d===1?'':'en'} überfällig`,`CHF ${(+i.betrag||0).toFixed(2)} – Zahlung prüfen oder mahnen`,'#auftraege'])}
+ {const wd=live(S.wart).filter(m=>mdue(m)<=0);if(wd.length)Y.push([wd.length+' Wartung'+(wd.length>1?'en':'')+' fällig',wd.slice(0,3).map(m=>m.aufgabe||m.id).join(', '),'#ausstattung'])}
+ {const nb=nbCand();if(nb.length)Y.push([nb.length+' fast leere Spule'+(nb.length>1?'n':'')+': nachbestellen?','Einkäufe → Nachbestell-Vorschläge bestätigen oder ablehnen','#einkaeufe'])}
  const lvl=R.length?'r':Y.length?'y':'g';const col={r:'#e5484d',y:'#f6c86b',g:'#46a758'}[lvl];const txt={r:'Achtung – etwas braucht dich',y:'Läuft – ein paar Dinge warten',g:'Alles in Ordnung'}[lvl];
  el.innerHTML=`<details class="ampel"${lvl!=="g"?" open":""}><summary><span class="adot" style="background:${col}"></span><b>Ampel · Systemstatus:</b> ${txt}${R.length+Y.length?` <span class="meta">(${R.length+Y.length})</span>`:''}</summary>${[...R.map(x=>['🔴',...x]),...Y.map(x=>['🟡',...x])].map(([d,t,h,a])=>`<div class="arow">${d} <a href="${a}">${esc(t)}</a><div class="meta">${esc(h)}</div></div>`).join('')||'<div class="meta">Checks, Laptop, Daten und Warenkorb sind in Ordnung.</div>'}<div class="meta" style="margin-top:6px">${esc($('statusline')?.textContent||'')}</div></details>`}
 // ---------- GitHub-Abgleich: Status aus 00_HUB/System/github_abgleich_log.json ----------
@@ -1505,7 +1560,7 @@ let GH=null,ghT=0;
 async function ghStatus(){if(Date.now()-ghT<5*60000&&GH)return GH;ghT=Date.now();const rel='00_HUB/System/github_abgleich_log.json';let txt=null;
  try{if(canFiles())txt=await fsRead(rel,true);else if(canOD())txt=new TextDecoder().decode(await odRead(rel))}catch(e){txt=null}
  if(txt===null){GH=GH||{none:true};return GH}
- try{const a=JSON.parse(txt);const z=Array.isArray(a)&&a[a.length-1];GH=z?{t:Date.parse(z.zeit),ok:z.ok!==false,text:z.text||'',hoch:z.hochgeladen||0}:{none:true}}catch(e){GH={none:true}}
+ try{const a=JSON.parse(txt);const z=Array.isArray(a)&&a[a.length-1];GH=z?{t:Date.parse(z.zeit),ok:z.ok!==false,text:z.text||'',hoch:z.hochgeladen||0,backup:(a.slice().reverse().find(e=>e&&e.backup)||{}).backup||''}:{none:true}}catch(e){GH={none:true}}
  try{statusLine()}catch(e){}return GH}
 function ghIssue(){if(!GH)return null;if(GH.none)return['y','GitHub-Abgleich noch nicht eingerichtet','Einstellungen → GitHub-Abgleich: drei einmalige Schritte','#einstellungen'];
  if(!GH.ok)return['r','GitHub-Abgleich: '+(GH.text||'Fehler'),'Einstellungen → GitHub-Abgleich','#einstellungen'];
