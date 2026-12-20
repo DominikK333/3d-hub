@@ -282,7 +282,7 @@ form.add textarea{grid-column:1/-1}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 
 <nav><div class="wrap" id="nav">
- <a href="#start">Start</a><a href="#eingabe">Eingabe</a><a href="#dashboard">Dashboard</a><a href="#uebersicht">Übersicht</a><a href="#projekte">Projekte</a><a href="#filament">Filament</a><a href="#dateien">Dateien &amp; Slicer</a><a href="#ausstattung">Werkstatt</a><a href="#station">Station</a><a href="#einkaeufe">Einkäufe</a><a href="#auftraege">Aufträge</a><a href="#finanzen">Finanzen</a><a href="#ki">KI</a>
+ <a href="#start">Start</a><a href="#eingabe">Eingabe</a><a href="#dashboard">Dashboard</a><a href="#uebersicht">Übersicht</a><a href="#projekte">Projekte</a><a href="#filament">Filament</a><a href="#dateien">Dateien &amp; Slicer</a><a href="#ausstattung">Werkstatt</a><a href="#station">Station</a><a href="#einkaeufe">Einkäufe</a><a href="#auftraege">Aufträge</a><a href="#finanzen">Auswertung</a><a href="#ki">KI</a><a href="#assistent">Assistent</a>
 </div></nav>
 
 <main class="wrap">
@@ -297,7 +297,7 @@ form.add textarea{grid-column:1/-1}
  <section class="view" id="v-dashboard">
   <div class="dgrid">
    <div class="dcard dwide"><div class="dh"><h3>Als Nächstes drucken</h3><a href="#projekte">Alle Projekte →</a></div><div id="d_next"></div></div>
-   <div class="dcard"><div class="dh"><h3>Geld diesen Monat</h3><a href="#finanzen">Finanzen →</a></div><div class="dnums" id="d_money"></div><div id="d_spark"></div><div id="d_moneynote"></div></div>
+   <div class="dcard"><div class="dh"><h3>Geld diesen Monat</h3><a href="#finanzen">Auswertung →</a></div><div class="dnums" id="d_money"></div><div id="d_spark"></div><div id="d_moneynote"></div></div>
    <div class="dcard dwide"><div class="dh"><h3>Laufende Aufträge</h3><a href="#auftraege">Aufträge →</a></div><div id="d_jobs"></div></div>
    <div class="dcard"><div class="dh"><h3>Drucker &amp; Wartung</h3><a href="#ausstattung">Werkstatt →</a></div><div id="d_printer"></div></div>
    <div class="dcard"><div class="dh"><h3>Material</h3><a href="#filament">Filament →</a></div><div id="d_mat"></div></div>
@@ -490,7 +490,7 @@ form.add textarea{grid-column:1/-1}
  </section>
 
  <section class="view fin" id="v-finanzen">
-  <div class="bar"><h2>Finanzen &amp; Auswertung</h2><div class="fctl"><select id="fyear" aria-label="Zeitraum"></select><div class="seg" role="group" aria-label="Ansicht"><button type="button" data-fv="m" class="on">Monate</button><button type="button" data-fv="w">Wochen</button></div></div></div>
+  <div class="bar"><h2>Auswertung</h2><div class="fctl"><select id="fyear" aria-label="Zeitraum"></select><div class="seg" role="group" aria-label="Ansicht"><button type="button" data-fv="m" class="on">Monate</button><button type="button" data-fv="w">Wochen</button></div></div></div>
   <div class="grp">Geld</div>
   <div class="kpis fkpis" id="fkpis"></div>
   <div class="grp">Produktion</div>
@@ -553,8 +553,8 @@ form.add textarea{grid-column:1/-1}
  </section>
 
  <section class="view" id="v-ki">
-  <div class="bar"><h2>KI</h2><span class="meta">Claude, ChatGPT und Gemini fragen, Meshy-Modelle erzeugen, Bestand-Assistent und KI-Kosten – alle Verläufe liegen auf OneDrive.</span></div>
-  <div class="seg kitabs" role="tablist" aria-label="KI wählen"><button type="button" data-kt="claude">Claude</button><button type="button" data-kt="chatgpt">ChatGPT</button><button type="button" data-kt="gemini">Gemini</button><button type="button" data-kt="meshy">Meshy</button><button type="button" data-kt="assistent">Assistent</button><button type="button" data-kt="kosten">Kosten</button></div>
+  <div class="bar"><h2>KI</h2><span class="meta">Claude, ChatGPT und Gemini fragen, Meshy-Modelle erzeugen und KI-Kosten – alle Verläufe liegen auf OneDrive.</span></div>
+  <div class="seg kitabs" role="tablist" aria-label="KI wählen"><button type="button" data-kt="claude">Claude</button><button type="button" data-kt="chatgpt">ChatGPT</button><button type="button" data-kt="gemini">Gemini</button><button type="button" data-kt="meshy">Meshy</button><button type="button" data-kt="kosten">Kosten</button></div>
   <div class="kipane" id="kp-chat">
    <div class="kichat">
     <aside class="kihist"><button class="btn sm" type="button" id="ki_new">+ Neues Gespräch</button><div class="grp" style="margin-top:10px">Verlauf</div><div id="ki_hlist"></div></aside>
@@ -578,7 +578,16 @@ form.add textarea{grid-column:1/-1}
    </form>
    <div class="grp">Meshy-Aufträge</div><div class="list" id="ms_list"></div>
   </div>
-  <div class="kipane" id="kp-assistent" hidden>
+  <div class="kipane" id="kp-kosten" hidden>
+   <div class="note"><label class="meta" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="kk_show" style="min-height:auto;width:auto;flex:none"> Token- und Credit-Kosten anzeigen (Schätzung – eigentlich zahlst du die Abos)</label></div>
+   <div id="kk_use"></div>
+   <div class="grp">KI-Abos (zählen in der Auswertung als Ausgaben)</div>
+   <div class="list" id="kk_abos"></div>
+   <form class="add" id="aboform"><input id="ab_name" placeholder="Name, z. B. Meshy Pro" aria-label="Abo-Name" required><select id="ab_ki" aria-label="KI"><option>Claude</option><option>ChatGPT</option><option>Gemini</option><option>Meshy</option><option>Andere</option></select><input id="ab_chf" type="number" step="0.05" min="0" placeholder="CHF pro Monat" aria-label="CHF pro Monat" required><label class="meta">seit<input id="ab_seit" type="month" aria-label="seit"></label><label class="meta">bis<input id="ab_bis" type="month" aria-label="bis (leer = läuft)"></label><button class="btn" type="submit">Abo hinzufügen</button></form>
+   <details class="addbox"><summary>Preise für die Schätzung</summary><form class="add" id="kk_pform"></form></details>
+  </div>
+ </section>
+ <section class="view" id="v-assistent">
 
   <div class="bar"><h2>Assistent</h2></div>
   <p class="meta" id="anote">Fragt Claude mit deinem aktuellen Bestand als Grundlage.</p>
@@ -590,15 +599,6 @@ form.add textarea{grid-column:1/-1}
   </form>
   <div class="ans" id="ans">Noch keine Frage gestellt.</div>
   <div id="src" class="meta"></div>
-  </div>
-  <div class="kipane" id="kp-kosten" hidden>
-   <div class="note"><label class="meta" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="kk_show" style="min-height:auto;width:auto;flex:none"> Token- und Credit-Kosten anzeigen (Schätzung – eigentlich zahlst du die Abos)</label></div>
-   <div id="kk_use"></div>
-   <div class="grp">KI-Abos (zählen in Finanzen als Ausgaben)</div>
-   <div class="list" id="kk_abos"></div>
-   <form class="add" id="aboform"><input id="ab_name" placeholder="Name, z. B. Meshy Pro" aria-label="Abo-Name" required><select id="ab_ki" aria-label="KI"><option>Claude</option><option>ChatGPT</option><option>Gemini</option><option>Meshy</option><option>Andere</option></select><input id="ab_chf" type="number" step="0.05" min="0" placeholder="CHF pro Monat" aria-label="CHF pro Monat" required><label class="meta">seit<input id="ab_seit" type="month" aria-label="seit"></label><label class="meta">bis<input id="ab_bis" type="month" aria-label="bis (leer = läuft)"></label><button class="btn" type="submit">Abo hinzufügen</button></form>
-   <details class="addbox"><summary>Preise für die Schätzung</summary><form class="add" id="kk_pform"></form></details>
-  </div>
  </section>
 </main>
 <div class="toast" id="toast" role="status"></div>
@@ -708,7 +708,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-fdel],[dat
  if(!confirm('Wirklich '+what+' löschen? (Wird auch aus den Excel-Listen entfernt.)'))return;save(c,id,{geloescht:true},'Gelöscht');afterAdd()},true);
 let xwt=null;function afterAdd(){addLists();if(typeof desk!=='undefined'&&desk?.fs&&typeof excelSync==='function'){clearTimeout(xwt);xwt=setTimeout(()=>excelSync(true),8000)}}
 /* ---------- Ansichten ---------- */
-function route(){const h=(location.hash||'#start').slice(1);const ok=['start','eingabe','dashboard','uebersicht','projekte','filament','dateien','ausstattung','einkaeufe','auftraege','finanzen','ki','station'];let v=(h==='assistent'||h==='claude')?'ki':ok.includes(h)?h:(h?'dashboard':'start');if(/^f\//.test(h)){v='filament';setTimeout(()=>focusSpool(h.slice(2)),300)}
+function route(){const h=(location.hash||'#start').slice(1);const ok=['start','eingabe','dashboard','uebersicht','projekte','filament','dateien','ausstattung','einkaeufe','auftraege','finanzen','ki','assistent','station'];let v=h==='claude'?'ki':h==='auswertung'?'finanzen':ok.includes(h)?h:(h?'dashboard':'start');if(/^f\//.test(h)){v='filament';setTimeout(()=>focusSpool(h.slice(2)),300)}
  document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));if(v==='finanzen'&&typeof finanzen==='function')setTimeout(()=>{try{finanzen()}catch(e){}},0);if(v==='station'&&typeof station==='function')setTimeout(()=>{try{station()}catch(e){console.error(e)}},0);if(v==='dashboard'&&typeof dashboard==='function')setTimeout(()=>{try{dashboard()}catch(e){}},0)}
 addEventListener('hashchange',()=>{route();startView(false)});route();
@@ -1403,8 +1403,13 @@ async function graphImgs(){if(ST_IMG.ist||!GRAPH_PATH||window.__gi)return;window
  if(!n)return;['st_img_ist','st_img_opt','st_img_now'].forEach(i=>{const e=$(i);if(e){e.removeAttribute('src');e.hidden=false}});$('st_now')?.classList.remove('noimg');if($('st_bilder'))delete $('st_bilder').dataset.done;try{station()}catch(e){}try{startView(true)}catch(e){}}
 async function autoGraph(){try{const r=await gfetch(GRAPH_PATH.replace(/hub-daten\.json$/,'System/automatik_log.txt')+':/content');if(!r.ok)return;const l=(await r.text()).trim().split(/\r?\n/);const last=l[l.length-1]||'';$('autostat').textContent=(last?`zuletzt: ${last.slice(0,16).replace('T',' ')}`:'')+' · sofort starten: Windows-App oder 00_HUB\\Automatik starten\\Windows-Automatik jetzt.bat'}catch(e){}}
 
+async function taskFix(){ // Windows-Aufgabe zeigt nach dem Umbenennen des Ordners auf den neuen Pfad
+ const b=base(),ps=b+'\\00_HUB\\System\\hub_automatik_einrichten.ps1';
+ const cmd=`powershell -NoProfile -ExecutionPolicy Bypass -Command "$t=Get-ScheduledTask -TaskName '3D-Druck Hub Automatik' -ErrorAction SilentlyContinue; if($t -and ($t.Actions[0].Arguments -notlike '*${b.replace(/'/g,"''")}\\*')){ & '${ps.replace(/'/g,"''")}' } else { 'ok' }"`;
+ const r=await desk.childProcess.exec(cmd,{timeout:60000});if(/eingerichtet/i.test(r.stdout||''))toast('Windows-Automatik auf den neuen Ordner umgestellt')}
 async function afterAccess(){
  if(!ls.get('hub3d-base')){for(const n of BASE_NAMES){try{await desk.fs.readFile(BASE_PARENT+n+'\\00_HUB\\hub-daten.json','utf8');BASE_DEFAULT=BASE_PARENT+n;break}catch(e){}}}
+ setTimeout(()=>taskFix().catch(()=>{}),8000);
  $('modepill').textContent='Windows-App · Ordner wird gelesen …';
  $('b-studio').hidden=false;$('b-folder').hidden=false;$('b-excel').hidden=false;$('b-excel').onclick=()=>excelSync(false);
  $('b-studio').onclick=()=>{const s=slicers.find(x=>x[0]==='Bambu Studio');if(!s)return toast('Bambu Studio nicht gefunden');const c=desk.childProcess.spawn(s[1],[]);c.on('error',e=>toast(e.message))};
@@ -1830,7 +1835,7 @@ async function gemText(x){toast('Gemini formuliert aus …');
 let clCtx=null,kiCur=ls.get('hub-kitab')||'claude',chatCur={},clImgs=[];
 const CHAT_KI=['claude','chatgpt','gemini'];
 function kiTab(t){kiCur=t;ls.set('hub-kitab',t);document.querySelectorAll('[data-kt]').forEach(b=>b.classList.toggle('on',b.dataset.kt===t));
- $('kp-chat').hidden=!CHAT_KI.includes(t);$('kp-meshy').hidden=t!=='meshy';$('kp-assistent').hidden=t!=='assistent';$('kp-kosten').hidden=t!=='kosten';
+ if(t==='assistent'){t='claude';kiCur=t}$('kp-chat').hidden=!CHAT_KI.includes(t);$('kp-meshy').hidden=t!=='meshy';$('kp-kosten').hidden=t!=='kosten';
  if(CHAT_KI.includes(t))clRender();if(t==='meshy')msRender();if(t==='kosten')kkRender()}
 function chatList(ki){return live(S.chat||[]).filter(c=>c.ki===ki).sort((a,b)=>(b.geaendert||0)-(a.geaendert||0))}
 function chatGet(){const id=chatCur[kiCur];return id?(S.chat||[]).find(c=>c.id===id&&!c.geloescht):null}
@@ -1909,7 +1914,7 @@ function kkRender(){if(!$('kk_use'))return;$('kk_show').checked=kiShow();
  if(!$('kk_pform').children.length){const P=kiP();$('kk_pform').innerHTML=Object.keys(KIP_DEF).map(k=>`<label class="meta">${esc(KIP_L[k])}<input type="number" step="0.001" min="0" data-kp="${k}" value="${P[k]}"></label>`).join('')+'<button class="btn" type="submit">Preise speichern</button><button class="btn alt" type="button" id="kk_preset">Standard</button>';
   $('kk_pform').onsubmit=e=>{e.preventDefault();const o={};$('kk_pform').querySelectorAll('[data-kp]').forEach(i=>o[i.dataset.kp]=+i.value||0);ls.set('hub-kipreise',JSON.stringify(o));toast('Preise gespeichert');kkRender()};
   $('kk_preset').onclick=()=>{ls.set('hub-kipreise','{}');$('kk_pform').innerHTML='';kkRender()}}
- if(!kiShow()){$('kk_use').innerHTML='<p class="meta">Token- und Credit-Kosten sind ausgeblendet. Die Abos zählen weiter in Finanzen.</p>';return}
+ if(!kiShow()){$('kk_use').innerHTML='<p class="meta">Token- und Credit-Kosten sind ausgeblendet. Die Abos zählen weiter in der Auswertung.</p>';return}
  const U=live(S.kiu||[]);const M=U.filter(u=>String(u.datum||'').startsWith(curM));
  const row=k=>{const l=M.filter(u=>u.ki===k);return`<tr><td><b>${KI_N[k]}</b></td><td>${l.length}</td><td>${l.reduce((a,u)=>a+(+u.tin||0)+(+u.tout||0),0).toLocaleString('de-CH')}</td><td>${l.reduce((a,u)=>a+(+u.credits||0),0)||''}${l.some(u=>u.bilder)?' · '+l.reduce((a,u)=>a+(+u.bilder||0),0)+' Bilder':''}</td><td>${chf2(l.reduce((a,u)=>a+kiCost(u),0))}${l.some(u=>u.abo)?' <span class="meta">(Abo-Anteil gratis)</span>':''}</td></tr>`};
  const proj=live(S.proj).map(p=>[p,kiProjCost(p.id)]).filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]);
