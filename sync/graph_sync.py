@@ -116,7 +116,6 @@ def backup():
 
 def push_step():
     # Mitteilungen aufs Handy/PC senden – nur wenn der Laptop aus ist (sonst sendet die Hauptapp selbst)
-    if not os.environ.get("VAPID_PRIVATE_KEY", "").strip(): return
     b = tempfile.mkdtemp(); sysd = os.path.join(b, "00_HUB", "System")
     for d in ("cloud", "mitteilungen", "push"): os.makedirs(os.path.join(sysd, d), exist_ok=True)
     hb = os.path.join(b, "hb.json")
@@ -133,7 +132,13 @@ def push_step():
     ps = os.path.join(b, "push_senden.py")
     if not get("00_HUB/System/push_senden.py", ps): return
     alt = {n: open(os.path.join(sysd, "push", n), "rb").read() if os.path.exists(os.path.join(sysd, "push", n)) else None for n in ("gesendet.json", "geraete.json")}
-    r = subprocess.run([sys.executable, ps, "--basis", b], capture_output=True, text=True)
+    key = None  # Sende-Schlüssel: Secret VAPID_PRIVATE_KEY oder direkt aus OneDrive (00_HUB/System/schluessel) – wird nie ausgegeben
+    if not os.environ.get("VAPID_PRIVATE_KEY", "").strip():
+        key = os.path.join(tempfile.mkdtemp(), "k.pem")
+        if not get("00_HUB/System/schluessel/push_vapid_privat.pem", key): return
+    try: r = subprocess.run([sys.executable, ps, "--basis", b] + (["--key", key] if key else []), capture_output=True, text=True)
+    finally:
+        if key and os.path.exists(key): os.remove(key)
     out = (r.stdout or "").strip().splitlines()
     for n in ("gesendet.json", "geraete.json"):
         f = os.path.join(sysd, "push", n)
