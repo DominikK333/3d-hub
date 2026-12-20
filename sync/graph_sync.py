@@ -147,6 +147,96 @@ def push_step():
             except Exception: pass
     return out[-1] if out else ("Mitteilungen: Fehler" if r.returncode else None)
 
+# --- Offerte + Rechnung aus der Cloud anstossen (gleiche Rechnung wie die App: invPositions) ---
+import re, math
+RG_AB = 1797796800000  # 2026-12-20 20:00 UTC: nur Aufträge, die ab dann angelegt wurden
+FS = dict(strom=0.32, kw=0.15, masch=0.2, fehl=0.1, freunde=15, gewerbe=30, marge=0.2, nach=10, einr=15, gph=15, rund=0.05)
+def _jr(x): return math.floor(x + 0.5)  # wie Math.round
+def _n(v):
+    try: f = float(v)
+    except (TypeError, ValueError): return 0.0
+    return 0.0 if f != f else f
+def _nm(m): return re.sub(r"[\s\-_+]", "", re.sub(r"\bBASIC\b", "", str(m or "").upper()))
+def _kg(fil, mat, farbe):
+    for f in fil:
+        if f.get("preis") and _nm(f.get("material")) == _nm(mat) and (not farbe or str(f.get("farbe") or "").lower() == str(farbe).lower()):
+            return _n(f["preis"]) / ((_n(f.get("netto")) or 1000) / 1000)
+    m = str(mat or "").lower()
+    return 35 if "tpu" in m else 30 if "asa" in m else 28 if ("silk" in m or "matt" in m) else 25 if ("petg" in m or "pla" in m) else 30
+def ptyp(p): return p.get("preistyp") or ("Nur Filament" if re.search("nur filament", str(p.get("abrechnung") or ""), re.I) else "Freunde")
+def ceil05(v): return math.ceil(_jr(v * 1000) / 1000 / FS["rund"]) * FS["rund"]
+def ready(p):
+    pos = [x for x in (p.get("positionen") or []) if (_n(x.get("anzahl")) or 1) > 0]
+    return 0 < len(pos) <= 12 and all(_n(x.get("gramm")) > 0 for x in pos)
+def positionen(p, fil):
+    pos = [x for x in (p.get("positionen") or []) if (_n(x.get("anzahl")) or 1) > 0]
+    t = ptyp(p); stk = sum((_n(x.get("anzahl")) or 1) for x in pos); rows = []
+    for x in pos:
+        n = _n(x.get("anzahl")) or 1; g = _n(x.get("gramm")); kg = _kg(fil, x.get("material"), x.get("farbe"))
+        h = _n(x.get("minuten")) / 60 if _n(x.get("minuten")) else g / FS["gph"]
+        filk = g / 1000 * kg; mat = g * (1 + FS["fehl"]) / 1000 * kg; kost = mat + h * FS["kw"] * FS["strom"] + h * FS["masch"]; arb = (FS["nach"] + FS["einr"] / stk) / 60
+        u = filk if t == "Nur Filament" else kost if t == "Material (ohne Lohn)" else kost + arb * FS["freunde"] if t == "Freunde" else kost + arb * FS["gewerbe"]
+        if t == "Gewerblich + Marge": u *= 1 + FS["marge"]
+        suf = " (" + " ".join(v for v in [x.get("material"), x.get("farbe")] if v) + (", %d g" % _jr(g) if t == "Nur Filament" else "") + ")"
+        tl = str(x.get("teil") or "Teil")
+        rows.append({"beschreibung": (tl[:max(20, 89 - len(suf))] + "…" if len(tl) + len(suf) > 90 else tl) + suf, "menge": n, "u": u})
+    vk = p.get("verkaufspreis"); fix = _n(vk) if vk not in (None, "") else None
+    if fix:
+        su = sum(r["u"] * r["menge"] for r in rows) or 1
+        for r in rows: r["preis"] = _jr(r["u"] * fix / su * 20) / 20
+        diff = _jr((fix - sum(r["preis"] * r["menge"] for r in rows)) * 100) / 100
+        if diff:
+            last = rows[-1]
+            if last["menge"] == 1: last["preis"] = _jr((last["preis"] + diff) * 100) / 100
+            else: rows.append({"beschreibung": "Rundungsausgleich", "menge": 1, "preis": diff})
+    else:
+        for r in rows: r["preis"] = ceil05(r["u"])
+    def num(v): return int(v) if float(v).is_integer() else v
+    return [{"beschreibung": r["beschreibung"], "menge": num(r["menge"]), "preis": num(_jr(r["preis"] * 100) / 100)} for r in rows]
+def sig(p):
+    def num(v): v = _n(v); return int(v) if v.is_integer() else v
+    a = [[[x.get("teil"), x.get("material"), x.get("farbe"), num(x.get("gramm")), num(_n(x.get("anzahl")) or 1), num(x.get("minuten"))] for x in (p.get("positionen") or [])], ptyp(p), p.get("verkaufspreis")]
+    return json.dumps(a, ensure_ascii=False, separators=(",", ":"))
+def _erst(p):
+    m = re.match(r"^pr([0-9a-z]{6,})$", str(p.get("id") or ""))
+    return int(m.group(1), 36) if m else 0
+def rg_step(w, hubfile):
+    """Liest hub-daten (Ergebnis von hub_sync), trägt fertige Offerten/Rechnungen ein und legt Aufträge fürs Rechnungstool ab.
+    Die Windows-Automatik am Laptop erstellt daraus Offerte + Rechnung im Excel. Gibt (geändert, Anzahl neue Aufträge, Anzahl übernommen) zurück."""
+    d = json.load(open(hubfile, encoding="utf-8")); now = int(time.time() * 1000); fil = d.get("filaments") or []
+    neu = uebern = 0; changed = False
+    for p in d.get("projects") or []:
+        if p.get("geloescht") or not (p.get("typ") == "Kundenauftrag" or p.get("kunde")) or not str(p.get("kunde") or "").strip(): continue
+        # 1. Ergebnis eines Cloud-Auftrags übernehmen
+        if p.get("rg_anfrage") and not p.get("offerte_nr") and not p.get("rechnung_nr"):
+            f = os.path.join(w, "rg_%s.json" % re.sub(r"[^\w\-]", "_", p["id"]))
+            if get("00_HUB/System/rechnungen/erledigt/%s.ergebnis.json" % p["id"], f):
+                try: e = json.loads(open(f, encoding="utf-8-sig").read())
+                except Exception: e = None
+                if e and (e.get("anfrage") is None or int(e.get("anfrage") or 0) >= int(p["rg_anfrage"])):
+                    if e.get("offerte"):
+                        o = e["offerte"]; p.update(offerte_nr=o.get("nr"), offerte_betrag=o.get("total"), offerte_pdf=o.get("pdf"), offerte_datum=o.get("datum"), offerte_gueltig=o.get("gueltig"), rg_sig=sig(p))
+                    if e.get("ok") and e.get("nr"):
+                        p.update(rechnung="erstellt", rechnung_nr=e.get("nr"), rechnung_betrag=e.get("total"), rechnung_pdf=e.get("pdf"), rechnung_datum=e.get("datum"), rg_sig=sig(p))
+                    if not (e.get("ok") or e.get("offerte")): p["rg_fehler"] = str(e.get("fehler") or e.get("offerte_fehler") or "Fehler")[:200]
+                    p["rg_anfrage"] = None; p["geaendert"] = now; changed = True; uebern += 1
+            continue
+        # 2. Neuer Kundenauftrag, alle Teile geslict -> Auftrag Offerte + Rechnung
+        if p.get("offerte_nr") or p.get("rechnung_nr") or p.get("rg_auto_aus") or _erst(p) < RG_AB or not ready(p): continue
+        if now - int(p.get("geaendert") or 0) < 120000: continue
+        if p.get("rg_laeuft") and now - int(p["rg_laeuft"]) < 20 * 60000: continue
+        if p.get("rg_auto_versuch") and now - int(p["rg_auto_versuch"]) < 6 * 3600000: continue
+        if meta("00_HUB/System/rechnungen/%s.json" % p["id"]): continue
+        adr = p.get("kunde_adresse") or {}
+        auftrag = {"job_id": p["id"], "art": "beide", "anfrage": now, "quelle": "cloud", "kunde": {"name": str(p["kunde"]).strip(), **({k: adr[k] for k in ("strasse", "plzort") if adr.get(k)})},
+                   "betreff": p.get("name"), "positionen": positionen(p, fil), "rabatt": None, **({} if adr.get("strasse") else {"nur_bekannt": True})}
+        f = os.path.join(w, "auftrag_%d.json" % neu)
+        json.dump(auftrag, open(f, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        put("00_HUB/System/rechnungen/%s.json" % p["id"], f)
+        p["rg_anfrage"] = now; p["rg_auto_versuch"] = now; p["geaendert"] = now; changed = True; neu += 1
+    if changed: json.dump(d, open(hubfile, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    return changed, neu, uebern
+
 def main():
     token()
     try: BK = backup()
@@ -156,7 +246,8 @@ def main():
     hb = os.path.join(w, "hb.json")
     if get("00_HUB/System/laptop_status.json", hb):
         try:
-            if time.time() * 1000 - json.load(open(hb, encoding="utf-8")).get("laptop", 0) < 20 * 60000:
+            hbj = json.load(open(hb, encoding="utf-8-sig"))
+            if str(hbj.get("geraet", "")).startswith("Windows-App") and time.time() * 1000 - hbj.get("laptop", 0) < 20 * 60000:
                 log({"zeit": datetime.now(timezone.utc).isoformat(), "ok": True, "text": "übersprungen – Windows-App aktiv", **({"backup": BK} if BK else {})}); print("OK (Windows-App aktiv, übersprungen)"); return
         except Exception: pass
     files = {"hub": ("00_HUB/hub-daten.json", "hub-daten.json"), "xlsx": ("01_Material/Materialbestand.xlsx", "Materialbestand.xlsx"),
@@ -185,6 +276,8 @@ def main():
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode != 0: die("hub_sync.py Fehler")
     bericht = open(os.path.join(out, "bericht.txt"), encoding="utf-8").read() if os.path.exists(os.path.join(out, "bericht.txt")) else ""
+    try: _, rg_neu, rg_ue = rg_step(w, os.path.join(out, "hub-daten.json"))
+    except Exception as e: rg_neu = rg_ue = 0; print("Hinweis: Offerte/Rechnung übersprungen (%s)" % type(e).__name__)
     up = 0
     def up1(rel, src, local, m):
         nonlocal up
@@ -229,7 +322,7 @@ def main():
             for nm, iid, _ in extra:
                 S.patch("https://graph.microsoft.com/v1.0/me/drive/items/" + iid, json={"parentReference": {"id": dz["id"]}, "name": nm.replace(".json", "_%d.json" % int(time.time()))}, timeout=30)
     fehler = "Listen-Abgleich FEHLER" in bericht
-    log({"zeit": datetime.now(timezone.utc).isoformat(), "ok": not fehler, "hochgeladen": up, "konfliktkopien": len(extra), "text": "Listen-Abgleich mit Fehler" if fehler else "ok", **({"backup": BK} if BK else {})})
+    log({"zeit": datetime.now(timezone.utc).isoformat(), "ok": not fehler, "hochgeladen": up, "konfliktkopien": len(extra), **({"rechnungsauftraege": rg_neu} if rg_neu else {}), **({"rechnungen_uebernommen": rg_ue} if rg_ue else {}), "text": "Listen-Abgleich mit Fehler" if fehler else "ok", **({"backup": BK} if BK else {})})
     try: pm = push_step()
     except Exception: pm = "Mitteilungen: Fehler"
     print("OK – %d Datei(en) aktualisiert" % up + (" · Mitteilungen gesendet" if pm and "gesendet" in pm else ""))
