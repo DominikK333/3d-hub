@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>/* App-Installation der Web-App (Edge/Chrome/Handy) */(function(){if(!/\.github\.io$/.test(location.hostname))return;var a=function(r,h,x){var l=document.createElement('link');l.rel=r;l.href=h;if(x)l.sizes=x;document.head.appendChild(l)};a('manifest','manifest.webmanifest');a('apple-touch-icon','icon-192.png');var m=document.createElement('meta');m.name='theme-color';m.content='#102d54';document.head.appendChild(m);window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__pwa=e;var b=document.getElementById('b-pwa');if(b)b.hidden=false});if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})})();</script>
-<script>/* Web-App: neuere Version von OneDrive verwenden */(function(){try{var own='202612201747';if(!/(\.github\.io|^localhost)$/.test(location.hostname))return;var v=localStorage.getItem('hub-od-ver'),h=localStorage.getItem('hub-od-html');if(h&&v&&v>own&&sessionStorage.getItem('hub-od-try')!==v){sessionStorage.setItem('hub-od-try',v);document.write('<plaintext hidden>');setTimeout(function(){document.open();document.write(h);document.close()},0)}}catch(e){}})();</script>
+<script>/* Web-App: neuere Version von OneDrive verwenden */(function(){try{var own='202612201751';if(!/(\.github\.io|^localhost)$/.test(location.hostname))return;var v=localStorage.getItem('hub-od-ver'),h=localStorage.getItem('hub-od-html');if(h&&v&&v>own&&sessionStorage.getItem('hub-od-try')!==v){sessionStorage.setItem('hub-od-try',v);document.write('<plaintext hidden>');setTimeout(function(){document.open();document.write(h);document.close()},0)}}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kurz Konstruktion · Konstruktions-Hub</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 1024 1024%27%3E%3Crect width=%271024%27 height=%271024%27 rx=%27200%27 fill=%27%23102d54%27/%3E%3Cpolygon points=%27484,216 510,526 225,669%27 fill=%27%238fc4f0%27/%3E%3Cpolygon points=%27540,216 799,669 566,527%27 fill=%27%23fff%27/%3E%3Cpolygon points=%27538,576 772,718 254,718%27 fill=%27%235d9fd4%27/%3E%3C/svg%3E">
@@ -648,7 +648,7 @@ const BASE_PARENT='C:\\Users\\d-kur\\OneDrive\\Dokumente\\Privat\\Dokumente\\Hob
 const DATAFILE='00_HUB\\hub-daten.json';
 const MS_CLIENT_ID='4dff5c63-70fe-48f3-a39b-67a345816937'; // Azure App-Registrierung (Web-App-Modus)
 const GRAPH_CAND=['Konstruktions-Hub','3d druck'].flatMap(n=>{const r='/Privat/Dokumente/Hobby/'+n+'/00_HUB/hub-daten.json';return['/me/drive/special/documents:'+r,'/me/drive/root:/Dokumente'+r,'/me/drive/root:/Documents'+r]});
-const APP_VER='202612201747';
+const APP_VER='202612201751';
 let GRAPH_PATH=null;
 const AREAS=[['06_Slices','Slices'],['04_Konstruktionen','Konstruktionen'],['02_Kundenauftraege','Kundenaufträge'],['05_Modelle','Modelle'],['08_Testdrucke_Kalibrierung','Testdrucke'],['slices','slices (alt)'],['DESIGNS','DESIGNS (alt)'],['Bestellungen','Bestellungen (alt)']];
 const EXT=/\.(3mf|stl|step|stp|obj|gcode)$/i;
@@ -1566,7 +1566,10 @@ async function mtWatch(){if(!(canFiles()||canOD()))return;try{const l=await msgA
 setTimeout(()=>mtWatch(),20000);setInterval(()=>{if(!document.hidden||desk?.fs)mtWatch()},150000);
 let pushPy=null,pushBusy=false;
 async function pushRun(test){if(!desk?.childProcess||pushBusy)return'';pushBusy=true;try{await ensureBase();const sys=join(base(),'00_HUB','System');const key=join(sys,'schluessel','push_vapid_privat.pem');
-  if(!(await desk.fs.exists?.(key).catch(()=>false)))return'Mitteilungen noch nicht eingerichtet (Mitteilungen einrichten.bat)';
+  if(!(await desk.fs.exists?.(key).catch(()=>false))){if(window.__pushSetup)return'Mitteilungen noch nicht eingerichtet';window.__pushSetup=1; // einmal automatisch einrichten (Schlüssel bleibt auf dem Laptop)
+   const py0=(await desk.childProcess.exec('py -3 -c "import sys"',{timeout:30000}).catch(()=>({code:1}))).code===0?'py -3':'python';
+   await desk.childProcess.exec(`${py0} "${join(sys,'push_einrichten.py')}"`,{timeout:300000}).catch(()=>{});
+   if(!(await desk.fs.exists?.(key).catch(()=>false)))return'Einrichten fehlgeschlagen – «Mitteilungen einrichten.bat» doppelklicken';notify('🔔 Mitteilungen eingerichtet','Jetzt auf Handy und PC in der Web-App einschalten (Tab «Mitteilungen»)','ok','#mitteilungen')}
   if(!pushPy)pushPy=(await desk.childProcess.exec('py -3 -c "import pywebpush"',{timeout:60000}).catch(()=>({code:1}))).code===0?'py -3':(await desk.childProcess.exec('python -c "import pywebpush"',{timeout:60000}).catch(()=>({code:1}))).code===0?'python':'';
   if(!pushPy)return'Sende-Werkzeug fehlt – «Mitteilungen einrichten.bat» nochmals ausführen';
   const r=await desk.childProcess.exec(`${pushPy} "${join(sys,'push_senden.py')}" --basis "${base()}" --key "${key}"${test?' --test':''}`,{timeout:120000});return((r.stdout||'')+(r.stderr||'')).trim().split('\n').pop()}
