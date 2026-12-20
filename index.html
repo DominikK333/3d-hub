@@ -1373,8 +1373,8 @@ async function autoDesk(){
  if(!(await next())&&await desk.fs.exists(join(sys,'hub_automatik_einrichten.ps1')).catch(()=>false)){if(await setup(true))toast('Automatik eingerichtet – läuft jetzt täglich 19:30 und 20:30')}
  await show();
 }
-const TRIG={cloud:'trig_01C9du8KuX8Ks332W7Gt4UmB',laptop:'trig_015nkrNKFB6SHrQxbYWb3p8J'},CCR='Claude Code Remote';
-const TRIG_Q={cloud:'Starte bitte jetzt die geplante Aufgabe «3D-Druck Hub – Cloud-Check».',laptop:'Starte bitte jetzt die geplante Aufgabe «3D-Druck Hub – täglicher Check» (Laptop-Check).'};
+const TRIG={cloud:'trig_01C9du8KuX8Ks332W7Gt4UmB',laptop:'trig_01TzGcWsbrqkKBqD4uWK46v4'},CCR='Claude Code Remote';
+const TRIG_Q={cloud:'Starte bitte jetzt die geplante Aufgabe «Konstruktions-Hub – Cloud-Check».',laptop:'Starte bitte jetzt die geplante Aufgabe «Konstruktions-Hub – Laptop-Check».'};
 let mcpN=null;
 const fmtT=t=>{try{return new Date(t).toLocaleString('de-CH',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}catch(e){return''}};
 const RUNST={ROUTINE_RUN_STATUS_SUCCEEDED:'fertig',ROUTINE_RUN_STATUS_PENDING:'läuft',ROUTINE_RUN_STATUS_RUNNING:'läuft',ROUTINE_RUN_STATUS_FAILED:'fehlgeschlagen'};
