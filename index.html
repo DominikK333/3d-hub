@@ -1310,7 +1310,7 @@ async function startGraph(){
 /* ---------- Online / Desktop-App ---------- */
 let loaded=0,deskSynced=false,dwt=null;
 async function deskReadFile(){try{return JSON.parse(await desk.fs.readFile(join(base(),DATAFILE),'utf8'))}catch(e){return null}}
-async function deskWriteFile(){try{await desk.fs.mkdir(join(base(),'00_HUB'),{recursive:true}).catch(()=>{});await desk.fs.writeFile(join(base(),DATAFILE),JSON.stringify(snapshot(),null,1),'utf8');$('modepill').textContent='Windows-App · Ordner synchron '+new Date().toTimeString().slice(0,5)}catch(e){$('modepill').textContent='Windows-App · Ordner nicht erreichbar'}}
+async function deskWriteFile(){try{if(!await ensureBase())return;await desk.fs.mkdir(join(base(),'00_HUB'),{recursive:true}).catch(()=>{});await desk.fs.writeFile(join(base(),DATAFILE),JSON.stringify(snapshot(),null,1),'utf8');$('modepill').textContent='Windows-App · Ordner synchron '+new Date().toTimeString().slice(0,5)}catch(e){$('modepill').textContent='Windows-App · Ordner nicht erreichbar'}}
 async function deskSync(){ // Datei-Änderungen (z. B. offline gemacht) in die Online-Datenbank übernehmen
  deskSynced=true;const f=await deskReadFile();let n=0;
  if(f){for(const[c,k]of Object.entries(C))for(const r of f[c]||[]){if(!r?.id)continue;const cur=S[k].find(x=>x.id===r.id);if(!cur||(r.geaendert||0)>(cur.geaendert||0)){await db.doc(c+'/'+r.id).set(r).catch(()=>{});n++}}
@@ -1333,6 +1333,7 @@ async function setupDesktop(){
 }
 
 async function excelSync(silent){
+ if(!await ensureBase())return;
  const b=base(),sys=join(b,'00_HUB','System'),out=join(sys,'tmp_sync'),x=join(b,'01_Material','Materialbestand.xlsx');
  try{
   const py=(await desk.childProcess.exec('py -3 -c "import openpyxl"',{timeout:60000}).catch(()=>({code:1}))).code===0?'py -3':((await desk.childProcess.exec('python -c "import openpyxl"',{timeout:60000}).catch(()=>({code:1}))).code===0?'python':null);
@@ -1403,6 +1404,9 @@ async function graphImgs(){if(ST_IMG.ist||!GRAPH_PATH||window.__gi)return;window
  if(!n)return;['st_img_ist','st_img_opt','st_img_now'].forEach(i=>{const e=$(i);if(e){e.removeAttribute('src');e.hidden=false}});$('st_now')?.classList.remove('noimg');if($('st_bilder'))delete $('st_bilder').dataset.done;try{station()}catch(e){}try{startView(true)}catch(e){}}
 async function autoGraph(){try{const r=await gfetch(GRAPH_PATH.replace(/hub-daten\.json$/,'System/automatik_log.txt')+':/content');if(!r.ok)return;const l=(await r.text()).trim().split(/\r?\n/);const last=l[l.length-1]||'';$('autostat').textContent=(last?`zuletzt: ${last.slice(0,16).replace('T',' ')}`:'')+' · sofort starten: Windows-App oder 00_HUB\\Automatik starten\\Windows-Automatik jetzt.bat'}catch(e){}}
 
+async function ensureBase(){ // nie einen alten (umbenannten) Ordner neu anlegen
+ if(ls.get('hub3d-base'))return true;const ok=async b=>{try{await desk.fs.readFile(b+'\\00_HUB\\hub-daten.json','utf8');return true}catch(e){return false}};
+ if(await ok(BASE_DEFAULT))return true;for(const n of BASE_NAMES){if(await ok(BASE_PARENT+n)){BASE_DEFAULT=BASE_PARENT+n;taskFix().catch(()=>{});return true}}return false}
 async function taskFix(){ // Windows-Aufgabe zeigt nach dem Umbenennen des Ordners auf den neuen Pfad
  const b=base(),ps=b+'\\00_HUB\\System\\hub_automatik_einrichten.ps1';
  const cmd=`powershell -NoProfile -ExecutionPolicy Bypass -Command "$t=Get-ScheduledTask -TaskName '3D-Druck Hub Automatik' -ErrorAction SilentlyContinue; if($t -and ($t.Actions[0].Arguments -notlike '*${b.replace(/'/g,"''")}\\*')){ & '${ps.replace(/'/g,"''")}' } else { 'ok' }"`;
@@ -1565,7 +1569,7 @@ const graphRoot=()=>GRAPH_PATH?GRAPH_PATH.replace(/00_HUB\/hub-daten\.json$/,'')
 
 /* ---------- Datei-Zugriff: Windows-App (lokal) oder Web-App (OneDrive über Microsoft Graph) ---------- */
 async function fsWrite(rel,data){ // data: Uint8Array | Blob | string
- if(desk?.fs){const parts=rel.split('/');const p=join(base(),...parts.slice(0,-1));await desk.fs.mkdir(p,{recursive:true}).catch(()=>{});
+ if(desk?.fs){if(!await ensureBase())throw new Error('Hub-Ordner nicht gefunden');const parts=rel.split('/');const p=join(base(),...parts.slice(0,-1));await desk.fs.mkdir(p,{recursive:true}).catch(()=>{});
   const buf=typeof data==='string'?data:(data instanceof Blob?new Uint8Array(await data.arrayBuffer()):data);await desk.fs.writeFile(join(p,parts[parts.length-1]),buf,typeof data==='string'?'utf8':undefined);return}
  if(MODE==='graph'&&GRAPH_PATH){const blob=data instanceof Blob?data:new Blob([data]);const path=graphRoot()+rel;
   if(blob.size<=3.9e6){const r=await gfetch(path+':/content',{method:'PUT',body:blob});if(!r.ok)throw new Error('OneDrive: '+r.status);return}
@@ -1581,11 +1585,13 @@ async function fsRead(rel,asText){
  throw new Error('kein Dateizugriff');
 }
 /* ---------- Schlüssel (nur in 00_HUB/System/schluessel, nie in hub-daten.json oder auf GitHub) ---------- */
-async function loadKeys(){if(!canFiles())return null;try{KEYS=JSON.parse(await fsRead(KEYFILE,true))}catch(e){KEYS={}}keysLoaded=true;keyBox();return KEYS}
-async function saveKeys(k){await fsWrite(KEYFILE,JSON.stringify(k,null,1));KEYS=k;keyBox();toast('Schlüssel auf OneDrive gespeichert')}
+let keysLoading=false;
+async function loadKeys(){if(!canFiles()||keysLoading)return KEYS;keysLoading=true;if(desk?.fs)await ensureBase();try{KEYS=JSON.parse(await fsRead(KEYFILE,true))||{}}catch(e){KEYS=KEYS||{}}keysLoaded=true;keysLoading=false;keyBox();try{if(CHAT_KI.includes(kiCur))clRender();else if(kiCur==='meshy')msRender()}catch(e){}return KEYS}
+async function saveKeys(k){if(desk?.fs&&!await ensureBase())throw new Error('Hub-Ordner nicht gefunden');let cur={};try{cur=JSON.parse(await fsRead(KEYFILE,true))||{}}catch(e){}k={...cur,...k};await fsWrite(KEYFILE,JSON.stringify(k,null,1));keysLoaded=true;KEYS=k;keyBox();toast('Schlüssel auf OneDrive gespeichert')}
 const hasKey=n=>!!(KEYS&&KEYS[n]&&String(KEYS[n]).length>10);
 function keyBox(){const b=$('in_keys');if(!b)return;
  if(!canFiles()){b.innerHTML='<b>Schnittstellen</b> <span class="meta">· Meshy, ChatGPT, Gemini und Claude-API laufen in der Web-App (Browser) und in der Windows-App. Hier im Online-Hub nicht – Claude-Chat geht trotzdem.</span>';return}
+ if(!keysLoaded){b.innerHTML='<b>Schnittstellen</b> <span class="meta">· Schlüssel werden von OneDrive geladen …</span>';loadKeys();return}
  const st=n=>hasKey(n)?'<span class="tag" style="color:var(--ok)">hinterlegt ✓</span>':'<span class="tag">fehlt</span>';
  b.innerHTML=`<b>Schnittstellen</b> <span class="meta">· Schlüssel liegen in 00_HUB\\System\\schluessel (OneDrive), nie in hub-daten.json oder auf GitHub. Tipp: bei Meshy, OpenAI und Google ein Ausgabenlimit setzen.</span>
  <div class="autorow"><div><b>Meshy</b> ${st('meshy')} <span class="meta">Idee/Skizze → 3D-Modell (STL/3MF)</span></div></div>
