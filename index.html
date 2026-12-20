@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>/* App-Installation der Web-App (Edge/Chrome/Handy) */(function(){if(!/\.github\.io$/.test(location.hostname))return;var a=function(r,h,x){var l=document.createElement('link');l.rel=r;l.href=h;if(x)l.sizes=x;document.head.appendChild(l)};a('manifest','manifest.webmanifest');a('apple-touch-icon','icon-192.png');var m=document.createElement('meta');m.name='theme-color';m.content='#102d54';document.head.appendChild(m);window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__pwa=e;var b=document.getElementById('b-pwa');if(b)b.hidden=false});if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})})();</script>
-<script>/* Web-App: neuere Version von OneDrive verwenden */(function(){try{var own='202612202228';if(!/(\.github\.io|^localhost)$/.test(location.hostname))return;var v=localStorage.getItem('hub-od-ver'),h=localStorage.getItem('hub-od-html');if(h&&v&&v>own&&sessionStorage.getItem('hub-od-try')!==v){sessionStorage.setItem('hub-od-try',v);document.write('<plaintext hidden>');setTimeout(function(){document.open();document.write(h);document.close()},0)}}catch(e){}})();</script>
+<script>/* Web-App: neuere Version von OneDrive verwenden */(function(){try{var own='202612202304';if(!/(\.github\.io|^localhost)$/.test(location.hostname))return;var v=localStorage.getItem('hub-od-ver'),h=localStorage.getItem('hub-od-html');if(h&&v&&v>own&&sessionStorage.getItem('hub-od-try')!==v){sessionStorage.setItem('hub-od-try',v);document.write('<plaintext hidden>');setTimeout(function(){document.open();document.write(h);document.close()},0)}}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kurz Konstruktion · Konstruktions-Hub</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 1024 1024%27%3E%3Crect width=%271024%27 height=%271024%27 rx=%27200%27 fill=%27%23102d54%27/%3E%3Cpolygon points=%27484,216 510,526 225,669%27 fill=%27%238fc4f0%27/%3E%3Cpolygon points=%27540,216 799,669 566,527%27 fill=%27%23fff%27/%3E%3Cpolygon points=%27538,576 772,718 254,718%27 fill=%27%235d9fd4%27/%3E%3C/svg%3E">
@@ -149,7 +149,7 @@ header h1::before{content:"";width:22px;height:22px;border-radius:6px;background
  <div class="wrap">
   <div id="wkbar" hidden style="background:#f6c86b;color:#2a1a00;padding:8px 14px;font-size:14px;text-align:center"></div>
   <div id="verbar" hidden style="position:sticky;top:0;z-index:60;background:var(--baby);color:#071425;padding:8px 14px;font-size:14px;display:flex;gap:10px;align-items:center;justify-content:center"><span id="vertxt">Neue Version verfügbar.</span><button class="btn sm" type="button" id="verbtn" style="background:#071425;color:#fff">Neu laden</button></div>
-  <div class="top"><a href="#start" class="brand" title="Startseite"><svg class="kmark" viewBox="120 120 790 700" aria-hidden="true"><polygon points="474,132 509,547 129,737" fill="#8fc4f0"/><polygon points="549,132 894,738 584,548" fill="#2a5f9e"/><polygon points="547,612 858,802 167,802" fill="#57606a"/></svg><span class="bword"><b class="br1">KURZ</b><small class="br2">KONSTRUKTION</small></span><span class="bapp">Konstruktions-Hub</span></a><button type="button" id="mini" class="mini" hidden title="Zur Startseite"><img alt="Druckerstation"></button><div class="sub" id="sync">Bambi · Bambu Lab P2S + AMS 2 Pro · lädt …</div><button type="button" id="b-refresh" class="btn alt" title="Alles neu laden und abgleichen" style="margin-left:auto">⟳ Aktualisieren</button></div>
+  <div class="top"><a href="#start" class="brand" title="Startseite"><svg class="kmark" viewBox="120 120 790 700" aria-hidden="true"><polygon points="474,132 509,547 129,737" fill="#8fc4f0"/><polygon points="549,132 894,738 584,548" fill="#2a5f9e"/><polygon points="547,612 858,802 167,802" fill="#57606a"/></svg><span class="bword"><b class="br1">KURZ</b><small class="br2">KONSTRUKTION</small></span><span class="bapp">Konstruktions-Hub</span></a><button type="button" id="mini" class="mini" hidden title="Zur Startseite"><img alt="Druckerstation"></button><div class="sub" id="sync">Bambi · Bambu Lab P2S + AMS 2 Pro · lädt …</div><span style="margin-left:auto;display:flex;gap:6px"><button type="button" id="b-search" class="btn alt" title="Suchen (Aufträge, Kunden, Spulen, Rechnungen …)" aria-label="Suchen">🔍 Suchen</button><button type="button" id="b-refresh" class="btn alt" title="Alles neu laden und abgleichen">⟳ Aktualisieren</button></span></div>
   <div class="modebar">
    <span class="pill" id="modepill">…</span><span class="pill" id="statusline" title="Status der Automatik" style="opacity:.9"></span>
    <button class="btn" id="b-connect" hidden>Ordner verbinden</button>
@@ -173,6 +173,9 @@ header h1::before{content:"";width:22px;height:22px;border-radius:6px;background
 <style>
 nav{position:sticky;top:0;z-index:5;background:rgba(27,28,32,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex;gap:4px;overflow-x:auto}
+#navmore{display:none;background:none;border:0;border-top:2px solid transparent;color:var(--mut);font:500 12px Inter,sans-serif;cursor:pointer}#navmore.on{color:var(--fg,#e8edf5);border-top-color:var(--baby)}
+#morenav{position:fixed;left:8px;right:8px;bottom:calc(52px + env(safe-area-inset-bottom));z-index:30;background:var(--card,#1b2230);border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:6px;box-shadow:0 10px 40px rgba(0,0,0,.5)}#morenav[hidden]{display:none}
+#morenav a{display:block;padding:12px 10px;border:1px solid var(--line);border-radius:10px;color:var(--fg,#e8edf5);text-decoration:none;font-size:14px}#morenav a.on{border-color:var(--baby);color:var(--baby)}
 nav a{flex:none;padding:12px 14px 10px;color:var(--mut);text-decoration:none;font-weight:500;font-size:14px;border-bottom:2px solid transparent}
 nav a:hover{color:var(--ink)}
 nav a.on{color:var(--baby);border-bottom-color:var(--baby)}
@@ -268,7 +271,7 @@ body.is-start header .hero,body.is-start header .kpis,body.is-start header #sync
 .mscard img{width:72px;height:72px;object-fit:contain;background:#fff;border-radius:6px}
 details.addbox{margin:0 0 12px}details.addbox>summary{display:inline-block;color:var(--baby);font-weight:600;font-size:14px;padding:4px 0}details.addbox[open]>summary{margin-bottom:8px}
 .note{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--baby);padding:10px 14px;border-radius:6px;margin-bottom:14px;font-size:13.5px}
-@media(max-width:600px){.slots{gap:4px}.slot{font-size:10px;padding:6px 2px;overflow-wrap:anywhere}nav{position:fixed;top:auto;bottom:0;left:0;right:0;border-bottom:0;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}nav a{padding:12px 12px 10px;border-bottom:0;border-top:2px solid transparent}nav a.on{border-top-color:var(--baby)}main{padding-bottom:90px}.toast{bottom:70px}}
+@media(max-width:600px){.slots{gap:4px}.slot{font-size:10px;padding:6px 2px;overflow-wrap:anywhere}nav{position:fixed;top:auto;bottom:0;left:0;right:0;border-bottom:0;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}nav a{padding:12px 12px 10px;border-bottom:0;border-top:2px solid transparent}nav a.on{border-top-color:var(--baby)}main{padding-bottom:90px}#nav{overflow:hidden;gap:0}#nav a:not(.pri){display:none}#nav a.pri,#navmore{flex:1 1 0;min-width:0;padding:11px 2px 9px;font-size:12px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#navmore{display:block}#nav a[href="#mitteilungen"]{font-size:0!important}#nav a[href="#mitteilungen"]::after{content:"🔔 " attr(data-n);font-size:13px}.toast{bottom:70px}}
 .pcard{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px}
 .phead{display:flex;gap:10px;justify-content:space-between;align-items:flex-start}.phead h4{margin:0;font-size:15px}
 .ptab{display:grid;gap:4px;margin-top:10px}
@@ -289,8 +292,9 @@ form.add textarea{grid-column:1/-1}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 
 <nav><div class="wrap" id="nav">
- <a href="#start">Start</a><a href="#dashboard">Dashboard</a><a href="#mitteilungen">🔔 Mitteilungen</a><a href="#eingabe">Eingabe</a><a href="#uebersicht">Übersicht</a><a href="#projekte">Projekte</a><a href="#filament">Filament</a><a href="#dateien">Dateien &amp; Slicer</a><a href="#ausstattung">Werkstatt</a><a href="#station">Station</a><a href="#einkaeufe">Einkäufe</a><a href="#auftraege">Aufträge</a><a href="#finanzen">Auswertung</a><a href="#ki">KI</a><a href="#assistent">Assistent</a><a href="#einstellungen">⚙ Einstellungen</a>
-</div></nav>
+ <a href="#start" class="pri">Start</a><a href="#dashboard">Dashboard</a><a href="#mitteilungen" class="pri">🔔 Mitteilungen</a><a href="#eingabe" class="pri">Eingabe</a><a href="#uebersicht">Übersicht</a><a href="#projekte">Projekte</a><a href="#filament" class="pri">Filament</a><a href="#dateien">Dateien &amp; Slicer</a><a href="#ausstattung">Werkstatt</a><a href="#station">Station</a><a href="#einkaeufe">Einkäufe</a><a href="#auftraege" class="pri">Aufträge</a><a href="#finanzen">Auswertung</a><a href="#ki">KI</a><a href="#assistent">Assistent</a><a href="#einstellungen">⚙ Einstellungen</a>
+<button type="button" id="navmore" aria-expanded="false" aria-controls="morenav">☰ Mehr</button>
+</div><div id="morenav" hidden></div></nav>
 
 <main class="wrap">
  <section class="view" id="v-start">
@@ -406,6 +410,7 @@ form.add textarea{grid-column:1/-1}
   <form class="add" id="wadd">
    <input id="wa_auf" placeholder="Aufgabe, z. B. Düse reinigen" required aria-label="Aufgabe">
    <input id="wa_int" type="number" min="1" value="30" required aria-label="Intervall in Tagen" title="Intervall in Tagen">
+   <input id="wa_h" type="number" min="1" placeholder="oder Druckstunden (optional)" aria-label="Intervall in Druckstunden" title="Zusätzlich fällig nach so vielen Druckstunden">
    <input type="date" id="wa_last" aria-label="Zuletzt erledigt" title="Zuletzt erledigt (leer = noch nie)">
    <input id="wa_hin" placeholder="Hinweis (optional)" aria-label="Hinweis">
    <button class="btn" type="submit">Wartung anlegen</button>
@@ -503,7 +508,7 @@ form.add textarea{grid-column:1/-1}
  </section>
 
  <section class="view fin" id="v-finanzen">
-  <div class="bar"><h2>Auswertung</h2><div class="fctl"><select id="fyear" aria-label="Zeitraum"></select><div class="seg" role="group" aria-label="Ansicht"><button type="button" data-fv="m" class="on">Monate</button><button type="button" data-fv="w">Wochen</button></div></div></div>
+  <div class="bar"><h2>Auswertung</h2><button type="button" class="btn alt sm" id="b-monat" title="Monatsübersicht drucken oder als PDF speichern">📄 Monatsübersicht</button><div class="fctl"><select id="fyear" aria-label="Zeitraum"></select><div class="seg" role="group" aria-label="Ansicht"><button type="button" data-fv="m" class="on">Monate</button><button type="button" data-fv="w">Wochen</button></div></div></div>
   <div class="grp">Geld</div>
   <div class="kpis fkpis" id="fkpis"></div>
   <div class="grp">Produktion</div>
@@ -578,6 +583,7 @@ form.add textarea{grid-column:1/-1}
   <div id="set_status"></div>
   <div class="note" id="in_keys"></div>
   <div class="note" id="set_pc" style="margin-top:12px"></div>
+  <div class="note" id="set_live" style="margin-top:12px"></div>
   <div class="note" id="set_gh" style="margin-top:12px"></div>
   <div class="note" id="set_test" style="margin-top:12px"><b>Selbsttest</b> <span class="meta">· prüft OneDrive, Laptop, Checks, Windows-Automatik, GitHub, Sicherung und Konfliktkopien</span><div style="margin-top:8px"><button class="btn sm" type="button" id="st_run">▶ Selbsttest starten</button></div><div id="st_out" class="meta" style="margin-top:8px"></div></div>
   <p class="meta" style="margin-top:12px">Automatiken von Hand starten und ihren letzten Lauf siehst du unter <a href="#uebersicht">Übersicht → Automatiken</a>. Den Firmennamen änderst du auf der <a href="#start">Startseite</a> ganz unten.</p>
@@ -651,7 +657,7 @@ const BASE_PARENT='C:\\Users\\d-kur\\OneDrive\\Dokumente\\Privat\\Dokumente\\Hob
 const DATAFILE='00_HUB\\hub-daten.json';
 const MS_CLIENT_ID='4dff5c63-70fe-48f3-a39b-67a345816937'; // Azure App-Registrierung (Web-App-Modus)
 const GRAPH_CAND=['Konstruktions-Hub','3d druck'].flatMap(n=>{const r='/Privat/Dokumente/Hobby/'+n+'/00_HUB/hub-daten.json';return['/me/drive/special/documents:'+r,'/me/drive/root:/Dokumente'+r,'/me/drive/root:/Documents'+r]});
-const APP_VER='202612202228';
+const APP_VER='202612202304';
 let GRAPH_PATH=null;
 const AREAS=[['06_Slices','Slices'],['04_Konstruktionen','Konstruktionen'],['02_Kundenauftraege','Kundenaufträge'],['05_Modelle','Modelle'],['08_Testdrucke_Kalibrierung','Testdrucke'],['slices','slices (alt)'],['DESIGNS','DESIGNS (alt)'],['Bestellungen','Bestellungen (alt)']];
 const EXT=/\.(3mf|stl|step|stp|obj|gcode)$/i;
@@ -662,7 +668,7 @@ const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const COL=[['schwarz|black|#161616','#151515'],['anthra','#3a3d42'],['weiss|white|jade','#f4f4f2'],['navy','#1d2b5a'],['light blue|hellblau|babyblau','#a8c6ee'],['cyan','#22a8dc'],['blau|blue|indigo','#2850e0'],['lila|purple','#5b3a8c'],['beige|creme','#efe0c4'],['cocoa|kakao|braun','#6f5034'],['gelb|yellow','#f4ee2a'],['orange|kürbis','#ff9016'],['red|rot','#c12e1f'],['grün|green|wald','#2f6b2f'],['zucker','#e7c1d5'],['grey|grau','#b8bcc2']];
-const hex=n=>{n=(n||'').toLowerCase();for(const[k,v]of COL)if(new RegExp(k).test(n))return v;return '#cfd6de'};
+const hex=n=>{n=(n||'').toLowerCase();if(/^#[0-9a-f]{6}$/.test(n.trim()))return n.trim();for(const[k,v]of COL)if(new RegExp(k).test(n))return v;return '#cfd6de'};
 const isLow=f=>f.status==='Fast leer'||f.status==='Leer'||(f.rest!=null&&f.netto&&f.rest/f.netto<.25);
 const base=()=>ls.get('hub3d-base')||BASE_DEFAULT;
 const join=(...p)=>p.join('\\');
@@ -698,7 +704,8 @@ function startFacts(){
  const pr=live(S.proj||[]).filter(x=>!x.archiviert&&x.status!=='fertig'&&x.status!=='Fertig');const ka=pr.filter(x=>x.typ==='Kundenauftrag'||x.kunde).length;const aktiv=pr.filter(x=>x.status==='aktiv').length;
  const io=live(S.inv||[]).filter(i=>invSt(i)!=='bezahlt');const chf=io.reduce((a,i)=>a+(+i.betrag||0),0);const od=io.some(i=>invSt(i)==='überfällig');
  const ok=!hints.length&&!wd;const dots=(p.ams||[]).filter(a=>a.slot!=='Ext').map(a=>`<i title="${esc(a.slot+' '+(a.empty?'leer':(a.material||'')+' '+(a.color||'')))}" style="background:${a.empty?'transparent':esc(hex(a.color))}"></i>`).join('');
- const F=[['ausstattung','Drucker',ok?'Bereit':(wd?'Wartung':'Hinweis'),ok?'Bambi · P2S':(wd?wd+' Wartung fällig':hints[0]||''),!ok],
+ const dr=p.druck&&p.live_t&&Date.now()-p.live_t<15*60000&&['RUNNING','PREPARE','PAUSE'].includes(p.druck.status)?p.druck:null;
+ const F=[['ausstattung','Drucker',dr?(dr.status==='PAUSE'?'Pausiert':'Druckt '+Math.round(+dr.prozent||0)+' %'):ok?'Bereit':(wd?'Wartung':'Hinweis'),dr?(dr.auftrag||'')+(dr.rest_min?' · noch '+minTxt(dr.rest_min):''):ok?'Bambi · P2S':(wd?wd+' Wartung fällig':hints[0]||''),!ok&&!dr],
   ['station','AMS 2 Pro','',`<span class="amsd">${dots||'–'}</span><small data-humedit title="Feuchte ändern" style="cursor:pointer;text-decoration:underline dotted">💧 ${p.humidity!=null&&p.humidity!==''?esc(p.humidity)+' % Feuchte':'Feuchte eintragen'} ✎</small>`,+p.humidity>=40],
   ['filament','Filament',kg.toFixed(1)+' kg',low?low+' fast leer':'alles genug',low>0],
   ['auftraege','Aufträge',String(pr.length),ka+' Kunde · '+aktiv+' in Arbeit',false],
@@ -734,7 +741,7 @@ function addLists(){const h=[...new Set((S.fil||[]).map(f=>f.hersteller).filter(
 $('fadd').onsubmit=async e=>{e.preventDefault();const netto=+$('fa_netto').value||1000;const r=$('fa_rest').value;const rest=r===''?netto:+r;
  await add('filaments',{id:nextId(S.fil,'f'),material:$('fa_mat').value,farbe:$('fa_farbe').value.trim(),hersteller:$('fa_her').value.trim()||null,netto,rest,status:$('fa_st').value,lagerort:$('fa_ort').value.trim()||null,notiz:$('fa_not').value.trim()||null,angelegt:today()},'Spule angelegt');
  e.target.reset();$('fa_netto').value=1000;afterAdd()};
-$('wadd').onsubmit=async e=>{e.preventDefault();await add('maintenance',{id:nextId(S.wart,'m'),aufgabe:$('wa_auf').value.trim(),intervall:+$('wa_int').value||30,letzte:$('wa_last').value||null,hinweis:$('wa_hin').value.trim()||null,log:[]},'Wartung angelegt');e.target.reset();$('wa_int').value=30;afterAdd()};
+$('wadd').onsubmit=async e=>{e.preventDefault();await add('maintenance',{id:nextId(S.wart,'m'),aufgabe:$('wa_auf').value.trim(),intervall:+$('wa_int').value||30,intervall_h:+$('wa_h').value>0?+$('wa_h').value:null,letzte:$('wa_last').value||null,hinweis:$('wa_hin').value.trim()||null,log:[]},'Wartung angelegt');e.target.reset();$('wa_int').value=30;afterAdd()};
 $('eadd').onsubmit=async e=>{e.preventDefault();await add('equipment',{id:nextId(S.eq,'e'),artikel:$('ea_art').value.trim(),kategorie:$('ea_kat').value.trim()||'Sonstiges',vorhanden:$('ea_vor').value,prio:$('ea_pri').value||null,wofuer:$('ea_wof').value.trim()||null},'Ausstattung hinzugefügt');e.target.reset();afterAdd()};
 $('stadd').onsubmit=async e=>{e.preventDefault();const t=$('sa_typ').value,tit=$('sa_tit').value.trim(),txt=$('sa_txt').value.trim();
  const doc={id:'c'+t+Date.now().toString(36),custom:t,titel:tit};
@@ -748,10 +755,15 @@ let xwt=null;function afterAdd(){addLists();if(typeof desk!=='undefined'&&desk?.
 /* ---------- Ansichten ---------- */
 function route(){const h=(location.hash||'#start').slice(1);const ok=['start','eingabe','dashboard','mitteilungen','uebersicht','projekte','filament','dateien','ausstattung','einkaeufe','auftraege','finanzen','ki','assistent','station','einstellungen'];let v=h==='claude'?'ki':h==='auswertung'?'finanzen':ok.includes(h)?h:(h?'dashboard':'start');if(/^f\//.test(h)){v='filament';setTimeout(()=>focusSpool(h.slice(2)),300)}
  document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
- document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));if(v==='mitteilungen'){try{mtRender();const a=document.querySelector('#nav a[href="#mitteilungen"]');if(a)a.textContent='🔔 Mitteilungen'}catch(e){console.error(e)}}if(v==='einstellungen'){try{const b=$('st_run');if(b&&!b.dataset.w){b.dataset.w=1;b.onclick=()=>{b.disabled=true;selfTest().finally(()=>b.disabled=false)}}}catch(e){}try{pcBox();ghBox();ghStatus().then(ghBox)}catch(e){}try{keyBox();const ss=$('set_status');if(ss)ss.innerHTML='<p class="meta">Status: '+esc($('statusline')?.textContent||'–')+'</p>'}catch(e){}}if(v==='finanzen'&&typeof finanzen==='function')setTimeout(()=>{try{finanzen()}catch(e){}},0);if(v==='station'&&typeof station==='function')setTimeout(()=>{try{station()}catch(e){console.error(e)}},0);if(v==='dashboard'&&typeof dashboard==='function')setTimeout(()=>{try{dashboard()}catch(e){}},0)}
+ document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));if(v==='mitteilungen'){try{mtRender();const a=document.querySelector('#nav a[href="#mitteilungen"]');if(a){a.textContent='🔔 Mitteilungen';a.dataset.n=''}}catch(e){console.error(e)}}if(v==='einstellungen'){try{const b=$('st_run');if(b&&!b.dataset.w){b.dataset.w=1;b.onclick=()=>{b.disabled=true;selfTest().finally(()=>b.disabled=false)}}}catch(e){}try{pcBox();ghBox();ghStatus().then(ghBox)}catch(e){}try{liveBox()}catch(e){}try{keyBox();const ss=$('set_status');if(ss)ss.innerHTML='<p class="meta">Status: '+esc($('statusline')?.textContent||'–')+'</p>'}catch(e){}}if(v==='finanzen'&&typeof finanzen==='function')setTimeout(()=>{try{finanzen()}catch(e){}},0);if(v==='station'&&typeof station==='function')setTimeout(()=>{try{station()}catch(e){console.error(e)}},0);if(v==='dashboard'&&typeof dashboard==='function')setTimeout(()=>{try{dashboard()}catch(e){}},0)}
 addEventListener('hashchange',()=>{route();startView(false)});route();
 window.__vprev=document.querySelector('section.view.on')?.id;setTimeout(()=>{try{startView(true);if(document.body.classList.contains('is-start'))startFacts()}catch(e){console.error(e)}},0);
 
+function navMore(){const m=$('morenav'),b=$('navmore');if(!m||!b)return;const cur=location.hash||'#start';
+ m.innerHTML=[...document.querySelectorAll('#nav a:not(.pri)')].map(a=>`<a href="${a.getAttribute('href')}"${a.getAttribute('href')===cur?' class="on"':''}>${esc(a.textContent)}</a>`).join('');
+ b.classList.toggle('on',!document.querySelector(`#nav a.pri[href="${CSS.escape(cur)}"]`));}
+document.addEventListener('click',e=>{const b=e.target.closest('#navmore');const m=$('morenav');if(!m)return;if(b){navMore();m.hidden=!m.hidden;b.setAttribute('aria-expanded',String(!m.hidden));return}if(!m.hidden&&!e.target.closest('#morenav'))m.hidden=true;if(e.target.closest('#morenav a'))m.hidden=true});
+addEventListener('hashchange',()=>{try{navMore();const m=$('morenav');if(m)m.hidden=true}catch(e){}});setTimeout(()=>{try{navMore()}catch(e){}},0);
 function head(){
  const p=S.printer||{};
  $('slots').innerHTML=(p.ams||[]).map((s,i)=>`<button type="button" class="slot" data-ams="${i}" title="Tippen zum Ändern"><div class="spool" style="background:${s.empty?'transparent':esc(hex(s.color))}"></div>${esc(s.slot)} · ${esc(s.empty?'leer':(s.material||'?'))}<br><span style="opacity:.85">${esc(s.empty?'':(s.color||''))}</span></button>`).join('')||'<span class="meta" style="grid-column:1/-1">Noch keine AMS-Daten</span>';
@@ -759,7 +771,7 @@ function head(){
  {const h=$('hum');h.innerHTML=`<button type="button" class="humbtn" title="Feuchte im AMS 2 Pro ändern" style="background:none;border:1px dashed var(--line,#3a4558);border-radius:8px;color:inherit;font:inherit;padding:1px 8px;cursor:pointer">💧 ${p.humidity!=null&&p.humidity!==''?'Feuchte '+esc(p.humidity)+' %':'Feuchte eintragen'} ✎</button>`;h.querySelector('button').onclick=humEdit}
  const al=$('alert');const msgs=p.hints||[];al.classList.toggle('okay',!msgs.length);
  al.innerHTML='<b>'+(msgs.length?'Drucker-Hinweise':'Drucker: alles ok')+'</b>'+msgs.map(m=>'<span>• '+esc(m)+'</span>').join('')+(p.nozzle?'<span style="opacity:.9">Düse: '+esc(p.nozzle)+'</span>':'');
- $('sync').textContent='Bambi · Bambu Lab P2S + AMS 2 Pro'+(p.updated?' · Druckerstand '+p.updated:'');
+ $('sync').textContent='Bambi · Bambu Lab P2S + AMS 2 Pro'+(druckTxt(p)?' · '+druckTxt(p):'')+(p.live_t&&Date.now()-p.live_t<15*60000?' · live '+new Date(p.live_t).toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'}):p.updated?' · Druckerstand '+p.updated:'');
  const avail=live(S.fil).filter(f=>f.status!=='Leer');const kg=avail.reduce((a,f)=>a+(+f.rest||0),0)/1000;
  const low=live(S.fil).filter(isLow).length,need=live(S.pur).filter(p=>p.auto&&(p.status==='Geplant'||p.status==='Im Warenkorb')).reduce((a,p)=>a+(+p.menge||0),0),wd=live(S.wart).filter(m=>mdue(m)<=0).length,io=live(S.inv).filter(i=>invSt(i)!=='bezahlt');
  $('kpis').innerHTML=[['Spulen',avail.length],['Filament (kg)',kg.toFixed(1)],['Fast leer',low,low>0],['Zu bestellen (Spulen)',need,need>0],['Wartung fällig',wd,wd>0],['Rechnungen offen',io.length,io.some(i=>invSt(i)==='überfällig')]].map(([l,v,h])=>`<div class="kpi${h?' hot':''}"><span>${l}</span><b>${esc(v)}</b></div>`).join('');
@@ -1184,6 +1196,15 @@ async function plusOne(pid,idx){const p=S.proj.find(x=>x.id===pid);if(!p)return;
 // 🧾 Rechnung mit einem Klick (Hauptapp): Positionen pro Teil, Preise wie die Kalkulation, Rechnung entsteht im Excel-Rechnungstool
 function rgSig(p){return JSON.stringify([(p.positionen||[]).map(x=>[x.teil,x.material,x.farbe,+x.gramm||0,+x.anzahl||1,+x.minuten||0]),ptyp(p),p.verkaufspreis??null])}
 function rgReady(p){const pos=(p.positionen||[]).filter(x=>(+x.anzahl||1)>0);return pos.length>0&&pos.length<=12&&pos.every(x=>+x.gramm>0)}
+// Filament-Check pro Auftrag/Projekt (gleiche Rechnung wie der Bestellvorschlag)
+function filCheck(p){const pos=(p.positionen||[]).filter(x=>(+x.gramm||0)*Math.max(0,(+x.anzahl||1)-(+x.gedruckt||0))>0);if(!pos.length||!(p.status==='geplant'||p.status==='aktiv'))return'';
+ let D;try{D=demand()}catch(e){return''}const mine=D.filter(d=>d.projekte.includes(p.name));if(!mine.length)return`<div class="meta" style="margin:4px 0">🧵 Filament: alles vom Lager vorgesehen</div>`;
+ const pur=k=>live(S.pur).filter(x=>x.auto&&x.key===k&&!['Geliefert'].includes(x.status));
+ const rows=mine.map(d=>{const pp=pur(d.key),st=pp.map(x=>x.status).join(', ');const lab=`${esc(d.material)} ${esc(d.farbe)}`;
+  if(d.miss<=0)return`<span title="Lager ${d.stock} g${d.inc?' + unterwegs '+d.inc+' g':''} · Bedarf ${d.g} g">✅ ${lab}${d.inc&&d.stock<d.g?' (kommt)':''}</span>`;
+  return`<span title="Lager ${d.stock} g · Bedarf ${d.g} g (+10 % Reserve)" style="color:var(--warn)">⚠ ${lab}: fehlt ~${d.miss} g${st?' · '+esc(st):''}</span>`}).join(' · ');
+ const miss=mine.filter(d=>d.miss>0).length;
+ return`<div class="meta" style="margin:4px 0;display:flex;gap:6px;flex-wrap:wrap;align-items:center">🧵 Filament: ${rows}${miss?` <a href="#einkaeufe" class="btn alt sm" style="padding:2px 8px">🛒 Nachbestellen (${miss})</a>`:''}</div>`}
 function invBtn(p){if(!(p.typ==='Kundenauftrag'||p.kunde))return '';const id=esc(p.id),pdf=f=>f&&desk?.shell?` · <a href="#" data-rgpdf="${esc(f)}">PDF öffnen</a>`:'';
  const geaendert=(p.offerte_nr||p.rechnung_nr)&&p.rg_sig&&p.rg_sig!==rgSig(p);
  const row='style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"';
@@ -1273,6 +1294,49 @@ async function autoRg(){if(AUTO_RG_LAEUFT||!(desk?.childProcess&&desk?.fs)||!loa
  const p=live(S.proj).find(p=>(p.typ==='Kundenauftrag'||p.kunde)&&String(p.kunde||'').trim()&&!p.offerte_nr&&!p.rechnung_nr&&!p.rg_auto_aus&&erst(p)>=AUTO_RG_AB&&rgReady(p)&&now-(p.geaendert||0)>120000&&!(p.rg_laeuft&&now-p.rg_laeuft<20*60000)&&!(p.rg_anfrage&&now-p.rg_anfrage<6*3600000)&&!(p.rg_auto_versuch&&now-p.rg_auto_versuch<6*3600000));
  if(!p)return;AUTO_RG_LAEUFT=true;try{await save('projects',p.id,{rg_auto_versuch:now},'');const r=await invNow(p.id,null,'beide',true);void r;}catch(e){console.warn('autoRg',e)}finally{AUTO_RG_LAEUFT=false}}
 setInterval(autoRg,60000);
+// 📄 Monatsübersicht (drucken / als PDF speichern)
+async function monatsReport(){const d=new Date();const def=new Date(d.getFullYear(),d.getMonth()-(d.getDate()<8?1:0),1);const mv=await uiPrompt('Monat (JJJJ-MM):',def.getFullYear()+'-'+String(def.getMonth()+1).padStart(2,'0'));if(!mv)return;const m=String(mv).trim();if(!/^\d{4}-\d{2}$/.test(m))return toast('Format JJJJ-MM, z. B. 2026-12');
+ const sum=(l,k)=>l.reduce((a,x)=>a+(+x[k]||0),0),BUY=['Bestellt','Unterwegs','Geliefert'],inM=v=>String(v||'').startsWith(m);
+ const ein=live(S.inv).filter(i=>inM(i.bezahlt_am)),neu=live(S.inv).filter(i=>inM(i.datum)),aus=live(S.pur).filter(p=>BUY.includes(p.status)&&inM(p.datum)),ab=live(S.abo||[]).filter(a=>String(a.von||'')<=m&&(!a.bis||a.bis>=m));
+ const kat={};aus.forEach(p=>{const k=purKat(p);kat[k]=(kat[k]||0)+(+p.preis||0)});const abo=ab.reduce((a,x)=>a+(+x.chf||0),0);
+ let g=0,h=0;const proj=new Map();for(const p of live(S.proj))for(const x of p.positionen||[]){const n=(x.druck_daten||[]).filter(inM).length;if(!n)continue;const gg=(+x.gramm||0)*n,hh=(+x.minuten?(+x.minuten)/60:(+x.gramm||0)/FS.gph)*n;g+=gg;h+=hh;proj.set(p.name,(proj.get(p.name)||0)+gg)}
+ const E=sum(ein,'betrag'),A=sum(aus,'preis')+abo,offen=live(S.inv).filter(i=>!i.bezahlt_am);const [y,mo]=m.split('-');const MNm=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'][+mo-1]+' '+y;
+ const f=v=>'CHF '+(+v||0).toFixed(2),tr=(a,b)=>`<tr><td>${a}</td><td style="text-align:right">${b}</td></tr>`;
+ const html=`<h1>Monatsübersicht ${esc(MNm)}</h1><p class="mrsub">${esc(brandGet().a+' '+brandGet().b)} · erstellt ${new Date().toLocaleDateString('de-CH')}</p>
+ <h2>Geld</h2><table>${tr('Einnahmen (bezahlte Rechnungen)',f(E))}${tr('Ausgaben (Einkäufe'+(abo?' + KI-Abos':'')+')',f(A))}${tr('<b>Ergebnis</b>','<b>'+f(E-A)+'</b>')}${tr('Offene Rechnungen (alle)',f(sum(offen,'betrag'))+' ('+offen.length+')')}</table>
+ <h2>Rechnungen im ${esc(MNm)}</h2>${neu.length?`<table>${neu.map(i=>tr(esc((i.nr||'')+' '+(i.kunde||'')+' – '+(i.betreff||'')),f(i.betrag)+(i.bezahlt_am?' ✓':' offen'))).join('')}</table>`:'<p>Keine.</p>'}
+ <h2>Bezahlt im ${esc(MNm)}</h2>${ein.length?`<table>${ein.map(i=>tr(esc((i.nr||'')+' '+(i.kunde||'')+' · '+(i.zahlungsart||'')),f(i.betrag))).join('')}</table>`:'<p>Keine.</p>'}
+ <h2>Ausgaben nach Kategorie</h2>${Object.keys(kat).length||abo?`<table>${Object.entries(kat).sort((a,b)=>b[1]-a[1]).map(([k,v])=>tr(esc(k),f(v))).join('')}${abo?tr('KI-Abos',f(abo)):''}</table>`:'<p>Keine.</p>'}
+ ${aus.length?`<table class="small">${aus.map(p=>tr(esc((p.datum||'')+' · '+(p.artikel||'')+' · '+(p.shop||'')),f(p.preis))).join('')}</table>`:''}
+ <h2>Produktion</h2><table>${tr('Gedrucktes Filament',(g/1000).toFixed(2)+' kg')}${tr('Druckzeit (geschätzt)',h.toFixed(1)+' h')}</table>${proj.size?`<table class="small">${[...proj].sort((a,b)=>b[1]-a[1]).map(([n,v])=>tr(esc(n),Math.round(v)+' g')).join('')}</table>`:''}
+ <h2>Filament-Bestand heute</h2><table>${tr('Verfügbar',(live(S.fil).filter(x=>x.status!=='Leer').reduce((a,x)=>a+(+x.rest||0),0)/1000).toFixed(1)+' kg')}${tr('Fast leere Spulen',String(live(S.fil).filter(x=>x.status!=='Leer'&&isLow(x)).length))}</table>`;
+ let o=document.getElementById('monatsrep');if(o)o.remove();o=document.createElement('div');o.id='monatsrep';
+ o.innerHTML=`<style>#monatsrep{position:fixed;inset:0;z-index:99997;background:#fff;color:#111;overflow:auto;padding:24px;font:14px/1.45 Inter,Arial,sans-serif}#monatsrep *{background:transparent!important;color:#111!important;box-shadow:none!important;border-radius:0!important;font-family:Inter,Arial,sans-serif!important}#monatsrep h1{font-size:22px;margin:0 0 2px}#monatsrep .mrsub{color:#666!important;margin:0 0 14px;font-size:13px}#monatsrep tr{display:table-row!important}#monatsrep td{display:table-cell!important;border:0!important;border-bottom:1px solid #e3e3e3!important}#monatsrep table.small td{color:#555!important}#monatsrep h2{font-size:15px;margin:18px 0 6px;border-bottom:1px solid #ddd;padding-bottom:3px}#monatsrep table{width:100%;border-collapse:collapse;max-width:720px}#monatsrep td{padding:4px 6px;border-bottom:1px solid #eee}#monatsrep table.small td{font-size:12px;color:#444}#monatsrep .bar{display:flex;gap:8px;margin-bottom:14px}#monatsrep .bar button{padding:8px 14px;border:1px solid #bbb!important;background:#f3f5f8!important;cursor:pointer;font:inherit}
+ @media print{body>*:not(#monatsrep){display:none!important}body>#monatsrep{display:block!important;position:static;padding:0}#monatsrep .bar{display:none}}</style><div class="bar"><button type="button" data-mr="print">🖨 Drucken / als PDF speichern</button><button type="button" data-mr="close">✕ Schliessen</button></div>`+html;
+ document.body.appendChild(o);o.onclick=e=>{const b=e.target.closest('[data-mr]');if(!b)return;if(b.dataset.mr==='close')o.remove();else{try{window.print()}catch(x){toast('Drucken geht hier nicht – in der Hauptapp oder Web-App öffnen')}}}}
+{const x=$('b-monat');if(x)x.onclick=monatsReport}
+// 🔍 Suche über alles
+function hubSearchHits(q){q=q.trim().toLowerCase();if(q.length<2)return[];const has=(...v)=>v.some(x=>String(x??'').toLowerCase().includes(q));const H=[];
+ live(S.proj||[]).forEach(p=>{const ka=p.typ==='Kundenauftrag'||p.kunde;if(has(p.name,p.kunde,p.notiz,p.offerte_nr,p.rechnung_nr,...(p.positionen||[]).map(x=>x.teil+' '+x.material+' '+x.farbe)))H.push({t:ka?'Auftrag':'Projekt',n:p.name,s:[p.kunde,p.status,p.rechnung_nr&&'Rechnung '+p.rechnung_nr,p.offerte_nr&&'Offerte '+p.offerte_nr].filter(Boolean).join(' · '),h:ka?'#auftraege':'#projekte'})});
+ live(S.jobs||[]).forEach(j=>{if(has(j.name,j.titel,j.kunde,j.notiz))H.push({t:'Anfrage',n:j.name||j.titel||j.id,s:[j.kunde,j.status].filter(Boolean).join(' · '),h:'#auftraege'})});
+ live(S.inv||[]).forEach(i=>{if(has(i.nr,i.kunde,i.betreff))H.push({t:'Rechnung',n:(i.nr||'')+' '+(i.kunde||''),s:[i.betreff,i.betrag!=null?'CHF '+(+i.betrag).toFixed(2):'',invSt(i)].filter(Boolean).join(' · '),h:'#auftraege',f:i.nr})});
+ const kn=new Set([...(KUNDEN?.liste||[]).map(k=>k.name),...live(S.inv||[]).map(i=>i.kunde),...live(S.proj||[]).map(p=>p.kunde)].filter(Boolean));kn.forEach(k=>{if(has(k))H.push({t:'Kunde',n:k,s:live(S.proj||[]).filter(p=>p.kunde===k).length+' Aufträge · '+live(S.inv||[]).filter(i=>i.kunde===k).length+' Rechnungen',h:'#auftraege'})});
+ live(S.fil||[]).forEach(f=>{if(has(f.hersteller,f.material,f.farbe,f.notiz,f.ort))H.push({t:'Spule',n:[f.hersteller,f.material,f.farbe].filter(Boolean).join(' · '),s:[f.rest!=null?f.rest+' g':'',f.status].filter(Boolean).join(' · '),h:'#filament',f:f.farbe})});
+ live(S.pur||[]).forEach(x=>{if(has(x.artikel,x.shop,x.notiz,x.bestellnr))H.push({t:'Einkauf',n:x.artikel,s:[x.status,x.shop,x.preis?'CHF '+x.preis:''].filter(Boolean).join(' · '),h:'#einkaeufe'})});
+ live(S.inp||[]).forEach(x=>{if(has(x.titel,x.text,x.kunde))H.push({t:'Eingabe',n:x.titel,s:[x.stufe,x.kunde].filter(Boolean).join(' · '),h:'#eingabe'})});
+ live(S.eq||[]).forEach(x=>{if(has(x.name,x.artikel,x.kategorie,x.notiz))H.push({t:'Werkstatt',n:x.name||x.artikel,s:x.kategorie||'',h:'#ausstattung'})});
+ live(S.wart||[]).forEach(m=>{if(has(m.aufgabe,m.notiz))H.push({t:'Wartung',n:m.aufgabe,s:'',h:'#ausstattung'})});
+ return H.slice(0,60)}
+function hubSearch(){let o=document.querySelector('.hubsearch');if(o){o.querySelector('input').focus();return}
+ o=document.createElement('div');o.className='hubsearch';o.setAttribute('role','dialog');o.style.cssText='position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.55);display:flex;justify-content:center;align-items:flex-start;padding:60px 12px 12px';
+ o.innerHTML='<div style="background:var(--card,#1b2230);border:1px solid var(--line);border-radius:14px;width:100%;max-width:640px;max-height:80vh;display:flex;flex-direction:column;overflow:hidden"><div style="display:flex;gap:8px;padding:12px"><input type="search" placeholder="Suchen: Kunde, Auftrag, Rechnung, Farbe …" style="flex:1"><button type="button" class="btn alt">✕</button></div><div class="hsres" style="overflow:auto;padding:0 12px 12px"></div></div>';
+ document.body.appendChild(o);const inp=o.querySelector('input'),res=o.querySelector('.hsres');const close=()=>{o.remove();document.removeEventListener('keydown',key,true)};const key=e=>{if(e.key==='Escape'){e.preventDefault();close()}};document.addEventListener('keydown',key,true);
+ o.querySelector('button').onclick=close;o.onclick=e=>{if(e.target===o)close()};
+ const draw=()=>{const h=hubSearchHits(inp.value);res.innerHTML=inp.value.trim().length<2?'<div class="meta">Mindestens 2 Zeichen eingeben.</div>':h.length?h.map((x,i)=>`<a href="${x.h}" data-hs="${i}" style="display:block;padding:9px 6px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none"><span class="tag" style="margin-right:6px">${esc(x.t)}</span><b>${esc(x.n||'')}</b><div class="meta">${esc(x.s||'')}</div></a>`).join(''):'<div class="meta">Nichts gefunden.</div>';
+  res.querySelectorAll('[data-hs]').forEach(a=>a.onclick=ev=>{const x=h[+a.dataset.hs];close();setTimeout(()=>{const want=String(x.f||x.n||'').trim();const sec=document.querySelector('section.view.on');if(!sec||!want)return;const el=[...sec.querySelectorAll('h4,b,td,tr,.pcard,.row')].find(e=>e.textContent.includes(want));if(el){const c=el.closest('.pcard,tr,.row')||el;c.scrollIntoView({behavior:'smooth',block:'center'});c.style.outline='2px solid var(--baby)';setTimeout(()=>c.style.outline='',2500)}},400)})};
+ inp.oninput=draw;draw();setTimeout(()=>inp.focus(),30)}
+{const x=$('b-search');if(x)x.onclick=hubSearch}
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();hubSearch()}});
 // ⟳ Aktualisieren (oben, in jeder App): lädt und gleicht ab, was diese App kann
 async function hubRefresh(){const x=$('b-refresh');if(!x||x.disabled)return;x.disabled=true;const t0=x.textContent;x.textContent='⏳ Aktualisiere …';const ok=[];
  try{if(desk?.childProcess&&!(window.DESK_PERM&&window.DESK_PERM!=='granted')){x.textContent='⏳ Excel …';await excelSync(true);ok.push('Excel');x.textContent='⏳ Rechnungen …';const z=await procAuto().catch(e=>'⚠ '+e.message);ok.push(String(z||'Rechnungen').startsWith('⚠')?z:'Rechnungen')}
@@ -1303,7 +1367,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-rgnow]')
 function renderCards(R,l,empty){
  R.innerHTML=l.length?l.map(p=>{const pos=p.positionen||[];const tot=pos.reduce((a,x)=>a+(+x.gramm||0)*(+x.anzahl||1),0);const done=pos.reduce((a,x)=>a+(+x.gramm||0)*Math.min(+x.anzahl||1,+x.gedruckt||0),0);
   return `<div class="pcard"><div class="phead"><div><h4>${esc(p.name)}${R.id==='plist'&&p.typ==='Kundenauftrag'?' <a class="tag" href="#auftraege" style="text-decoration:none;background:var(--baby);color:#071425" title="Wird über Aufträge verrechnet">Auftrag</a>':''}</h4><div class="meta">${esc(p.typ||'Projekt')}${p.kunde?' · Kunde '+esc(p.kunde):''}${p.rechnung_nr?' · Rechnung '+esc(p.rechnung_nr)+(p.rechnung_status?' ('+esc(p.rechnung_status)+')':''):''} · ${pos.length} Teile · ${Math.round(tot)} g gesamt · ${tot?Math.round(done/tot*100):0} % gedruckt</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${p.typ==='Kundenauftrag'||p.kunde?`<select data-ppt="${esc(p.id)}" aria-label="Abrechnung" title="So wird die Rechnung berechnet">${PTYP.map(s=>`<option value="${s}"${s===ptyp(p)?' selected':''}>Abrechnung: ${s}</option>`).join('')}</select>`:''}<select data-pst="${esc(p.id)}" aria-label="Status">${PRS.map(s=>`<option${s===p.status?' selected':''}>${s}</option>`).join('')}</select></div></div>
-  <div class="meter"><i style="width:${tot?Math.round(done/tot*100):0}%"></i></div>${invBtn(p)}${finLine(p)}
+  <div class="meter"><i style="width:${tot?Math.round(done/tot*100):0}%"></i></div>${filCheck(p)}${invBtn(p)}${finLine(p)}
   <div class="ptab">${pos.map((x,i)=>`<div class="prow"><span class="chip" style="width:16px;height:16px;background:${esc(hex(x.farbe))}"></span><span><b>${esc(x.teil)}</b> <span class="meta">${esc(x.material)} ${esc(x.farbe)} · ${esc(x.gramm)} g × ${esc(x.anzahl||1)} · Filament <select class="fqs" data-pfq="${esc(p.id)}" data-i="${i}" aria-label="Filament-Quelle">${Object.entries(FQ).map(([k,l])=>`<option value="${k}"${k===fq(x)?' selected':''}>${k==='auto'?'automatisch':k==='lager'?'vom Lager':'neu bestellen'}</option>`).join('')}</select></span></span><span class="meta">${+x.gedruckt||0}/${x.anzahl||1}</span><button class="btn alt sm" data-pp="${esc(p.id)}" data-i="${i}" ${(+x.gedruckt||0)>=(+x.anzahl||1)?'disabled':''}>+1 gedruckt</button>${(+x.gedruckt||0)>0?`<button class="btn alt sm" data-pm="${esc(p.id)}" data-i="${i}" aria-label="Rückgängig">−1</button>`:''}<button class="btn alt sm" data-pd="${esc(p.id)}" data-i="${i}" aria-label="Teil entfernen">✕</button></div>`).join('')||'<div class="meta">Noch keine Teile.</div>'}</div>
   <details><summary>Bearbeiten</summary><form class="edit" data-pef="${esc(p.id)}">
    <div class="r"><label>Name<input name="name" value="${esc(p.name)}"></label><label>Typ<select name="typ">${['Konstruktion','Eigenes','Kundenauftrag','Geschenk'].map(s=>`<option${s===p.typ?' selected':''}>${s}</option>`).join('')}</select></label><label>Kunde (für Rechnung)<input name="kunde" value="${esc(p.kunde||'')}"></label><label>Frist<input name="frist" type="date" value="${esc(p.frist||'')}"></label></div>
@@ -1372,14 +1436,21 @@ $('b-3mf').onclick=()=>$('f-3mf').click();$('b-3mf2').onclick=()=>{location.hash
 /* ---------- Wartung ---------- */
 const MSEED=[['m1','Gewindestangen (Z) schmieren',90,'Bambu-Schmierfett, dünn auftragen, Z einmal ganz hoch/runter fahren'],['m2','Linearstangen X/Y reinigen und ölen',90,'Mit Tuch abwischen, wenig Öl'],['m3','Druckplatte mit Spülmittel waschen',14,'Warmes Wasser + Spülmittel, nicht mit Fingern anfassen'],['m4','Düse, Silikonsocke und Wiper prüfen',30,'Verstopfung, Risse, Reste'],['m5','AMS-Trockenmittel prüfen',30,'Feuchte > 40 % → tauschen/trocknen'],['m6','Riemenspannung prüfen',180,'Bambu-Wiki: Riemenspannung P2S'],['m7','Lüfter und Filter reinigen',90,'Staub absaugen, Aktivkohlefilter prüfen'],['m8','Firmware-Update prüfen',30,'In Bambu Studio / Handy-App']];
 const daysSince=d=>d?Math.floor((Date.now()-new Date(d+'T12:00').getTime())/864e5):Infinity;
-const mdue=m=>{const left=(+m.intervall||30)-daysSince(m.letzte);return left};
+// Druckstunden seit einem Datum (aus den gebuchten Drucken: Druckzeit pro Stück, sonst aus Gramm geschätzt)
+let PH_C=null;function printHoursSince(d){const k=(d||'')+'|'+(S.proj||[]).length+'|'+(S.proj||[]).reduce((a,p)=>a+(p.geaendert||0),0);if(PH_C&&PH_C.k===k)return PH_C.v;let h=0;
+ for(const p of (S.proj||[]).filter(x=>!x.geloescht))for(const x of p.positionen||[]){const h1=+x.minuten?(+x.minuten)/60:(+x.gramm||0)/FS.gph;const dd=x.druck_daten||[];if(dd.length)dd.forEach(t=>{if(!d||String(t).slice(0,10)>=d)h+=h1});else if(!d)h+=h1*Math.min(+x.anzahl||1,+x.gedruckt||0)}
+ PH_C={k,v:h};return h}
+const mHours=m=>+m.intervall_h>0?{soll:+m.intervall_h,ist:printHoursSince(m.letzte)}:null;
+const mdue=m=>{const left=(+m.intervall||30)-daysSince(m.letzte);const H=mHours(m);if(H&&H.ist>=H.soll)return Math.min(left,0);return left};
 function maintenance(){
  const l=live(S.wart).sort((a,b)=>mdue(a)-mdue(b));
  const row=m=>{const left=mdue(m);const cls=left<0?'var(--hot)':left<=7?'var(--warn)':'var(--ok)';const t=m.letzte?(left<0?`seit ${-left} Tagen fällig`:left===0?'heute fällig':`in ${left} Tagen`):'noch nie erledigt';
-  return `<div class="row"><div class="chip" style="background:${cls}"></div><div><h4>${esc(m.aufgabe)}</h4><div class="meta">alle ${esc(m.intervall)} Tage · ${t}${m.letzte?' · zuletzt '+esc(m.letzte):''}${m.hinweis?' · '+esc(m.hinweis):''}</div></div><div class="acts"><button class="btn alt" data-mdone="${esc(m.id)}">Erledigt</button><button class="btn alt sm" data-wdel="${esc(m.id)}" title="Wartung löschen" aria-label="Wartung löschen">✕</button></div></div>`};
+  const H=mHours(m);return `<div class="row"><div class="chip" style="background:${cls}"></div><div><h4>${esc(m.aufgabe)}</h4><div class="meta">alle ${esc(m.intervall)} Tage${H?` oder ${esc(H.soll)} Druckstunden (seither ${H.ist.toFixed(1)} h${H.ist>=H.soll?' – fällig':''})`:''} · ${t}${m.letzte?' · zuletzt '+esc(m.letzte):''}${m.hinweis?' · '+esc(m.hinweis):''}</div></div><div class="acts"><button class="btn alt" data-mdone="${esc(m.id)}">Erledigt</button><button class="btn alt sm" data-mhedit="${esc(m.id)}" title="Intervall in Tagen und Druckstunden ändern">✎</button><button class="btn alt sm" data-wdel="${esc(m.id)}" title="Wartung löschen" aria-label="Wartung löschen">✕</button></div></div>`};
  $('wlist').innerHTML=l.map(row).join('')||'<div class="empty">Kein Wartungsplan.</div>';
  const due=l.filter(m=>mdue(m)<=7);
  $('wdue').innerHTML=due.length?due.slice(0,4).map(row).join(''):'<div class="empty">Keine Wartung fällig.</div>';
+ document.querySelectorAll('[data-mhedit]').forEach(b=>b.onclick=async()=>{const m=S.wart.find(x=>x.id===b.dataset.mhedit);if(!m)return;const d=await uiPrompt(`«${m.aufgabe}» – Intervall in Tagen:`,m.intervall||30);if(d===null)return;const h=await uiPrompt('Zusätzlich nach Druckstunden fällig (z. B. 200). Leer = nur nach Tagen:',m.intervall_h||'');if(h===null)return;
+  save('maintenance',m.id,{intervall:Math.max(1,+d||+m.intervall||30),intervall_h:+h>0?+h:null},'Intervall gespeichert')});
  document.querySelectorAll('[data-mdone]').forEach(b=>b.onclick=()=>{const m=S.wart.find(x=>x.id===b.dataset.mdone);save('maintenance',m.id,{letzte:today(),log:[...(m.log||[]),today()].slice(-20)},'Wartung eingetragen')});
 }
 async function seedMaint(){if(S.wart.length||!READY())return;for(const[id,aufgabe,intervall,hinweis]of MSEED)await put('maintenance',{id,aufgabe,intervall,hinweis,letzte:id==='m1'?null:today(),log:[]});if(MODE!=='db')all()}
@@ -1537,7 +1608,7 @@ async function setupDesktop(){
  const ps=await desk.permissions.state('full-access').catch(()=>'unavailable');
  const go=async()=>{const r=await desk.permissions.request(['full-access']).catch(()=>({}));if(r['full-access']==='granted'){$('b-connect').hidden=true;afterAccess()}else toast('Ohne Zugriff kein Ordner und kein Slicer')};
  window.DESK_PERM=ps;{const f=$('b-folder');f.hidden=false;f.onclick=async()=>{if(window.DESK_PERM!=='granted'){const r=await desk.permissions.request(['full-access']).catch(()=>({}));if(r['full-access']!=='granted')return toast('Ohne Zugriff kann die App den Ordner nicht öffnen');window.DESK_PERM='granted';$('b-connect').hidden=true;afterAccess()}desk.shell.openPath(base()).catch(e=>toast(e.message))};odBtn()} // Ordner-Knöpfe immer sichtbar
- setTimeout(heartbeat,5000);setInterval(heartbeat,15*60000); // Lebenszeichen auch ohne vollen Zugriff
+ setTimeout(heartbeat,5000);setInterval(heartbeat,5*60000); // Lebenszeichen auch ohne vollen Zugriff
  if(ps==='granted')afterAccess();else{const b=$('b-connect');b.hidden=false;b.textContent='⚠ Zugriff auf Ordner und Slicer erlauben';b.onclick=async()=>{await go();window.DESK_PERM=await desk.permissions.state('full-access').catch(()=>ps);heartbeat()};
   setTimeout(()=>{toast('Hauptapp: Bitte oben «Zugriff auf Ordner und Slicer erlauben» klicken – sonst laufen Mitteilungen und Automatik nicht');try{notify('Hauptapp braucht Zugriff','Oben «Zugriff auf Ordner und Slicer erlauben» klicken','warn','#einstellungen')}catch(e){}},4000)}
 }
@@ -1559,7 +1630,9 @@ async function excelSync(silent){
   try{await desk.fs.copyFile(join(out,'Materialbestand.xlsx'),x)}catch(e){toast('Excel ist offen – Abgleich beim nächsten Mal');return}
   await desk.fs.copyFile(join(out,'excel_stand.json'),join(sys,'excel_stand.json'));
   {const ld=join(b,'00_HUB','Listen');await desk.fs.mkdir(ld,{recursive:true}).catch(()=>{});let lok=true;for(const f of ['Projekte.xlsx','Wartung.xlsx','Station.xlsx']){try{await desk.fs.copyFile(join(out,'Listen',f),join(ld,f))}catch(e){lok=false}}if(lok)await desk.fs.copyFile(join(out,'listen_stand.json'),join(sys,'listen_stand.json')).catch(()=>{});else toast('Eine Liste in 00_HUB\\Listen ist offen – Abgleich beim nächsten Mal')}
-  await desk.fs.copyFile(join(out,'hub-daten.json'),join(b,DATAFILE));
+  {const norm=t=>{try{const d=JSON.parse(String(t).replace(/^\uFEFF/,''));delete d.gespeichert;return JSON.stringify(d)}catch(e){return null}};
+   const neu=await desk.fs.readFile(join(out,'hub-daten.json'),'utf8'),alt=await desk.fs.readFile(join(b,DATAFILE),'utf8').catch(()=>null);
+   if(norm(neu)===null||norm(neu)!==norm(alt))await desk.fs.copyFile(join(out,'hub-daten.json'),join(b,DATAFILE))} // nur bei echter Änderung schreiben: weniger OneDrive-Konfliktkopien
   const rep=(await desk.fs.readFile(join(out,'bericht.txt'),'utf8')).trim().split('\n').pop();
   if(!silent||writes.length)toast('Excel abgeglichen: '+rep);if(writes.length)notify('Excel abgeglichen',rep,'ok','#uebersicht');
  }catch(e){if(!silent)toast('Excel-Abgleich: '+e.message);notify('Excel-Abgleich fehlgeschlagen',String(e.message||e),'fehler','#uebersicht')}
@@ -1734,14 +1807,14 @@ async function pushOn(pub){const perm=await Notification.requestPermission();if(
 async function pushOff(){const id=ls.get('hub-push-id');try{const reg=await navigator.serviceWorker.ready;const s=await reg.pushManager.getSubscription();if(s)await s.unsubscribe()}catch(e){}
  let dev=[];try{dev=JSON.parse(await rdTxt(PUSH_DIR+'/geraete.json'))||[]}catch(e){}await fsWrite(PUSH_DIR+'/geraete.json',JSON.stringify(dev.filter(d=>d.id!==id),null,1));ls.set('hub-push-id','');toast('Mitteilungen auf diesem Gerät aus')}
 
-async function mtWatch(){if(!(canFiles()||canOD()))return;try{const l=await msgAll();MT_CACHE={t:Date.now(),l};
+async function mtWatch(){if(!(canFiles()||canOD()))return;try{const l=await msgAll();MT_CACHE={t:Date.now(),l};try{ampel()}catch(e){}
  const seen=+(ls.get('hub-mt-seen')||0),read=+(ls.get('hub-mt-read')||0);const cfg=await pushCfg().catch(()=>({quellen:{}}));
  const neu=l.filter(e=>e.t>seen&&e.stufe!=='still'&&(cfg.quellen||{})[e.quelle]!==false&&Date.now()-e.t<6*3600e3);
  if(!seen){ls.set('hub-mt-seen',String(Date.now()))}else if(neu.length){ls.set('hub-mt-seen',String(Math.max(...neu.map(e=>e.t))));
   const e=neu[0];const ic={fehler:'🔴 ',warn:'🟡 ',ok:'✅ '}[e.stufe]||'🔔 ';toast(ic+e.titel+(neu.length>1?` (+${neu.length-1} weitere)`:''));
   const pushed=MODE==='graph'&&ls.get('hub-push-id');
   if(!pushed&&'Notification' in window&&Notification.permission==='granted'&&document.hidden){try{new Notification(ic+e.titel,{body:e.text||'',icon:'icon-192.png',tag:e.id})}catch(x){}}}
- const unread=l.filter(e=>e.t>read&&e.stufe!=='still').length;const a=document.querySelector('#nav a[href="#mitteilungen"]');if(a)a.textContent='🔔 Mitteilungen'+(unread&&location.hash!=='#mitteilungen'?` (${unread>99?'99+':unread})`:'');
+ const unread=l.filter(e=>e.t>read&&e.stufe!=='still').length;const a=document.querySelector('#nav a[href="#mitteilungen"]');if(a){const nn=unread&&location.hash!=='#mitteilungen'?(unread>99?'99+':String(unread)):'';a.textContent='🔔 Mitteilungen'+(nn?` (${nn})`:'');a.dataset.n=nn}
  if(location.hash==='#mitteilungen')mtRender()}catch(e){}}
 setTimeout(()=>mtWatch(),20000);setInterval(()=>{if(!document.hidden||desk?.fs)mtWatch()},150000);
 let pushPy=null,pushBusy=false;
@@ -1829,7 +1902,17 @@ function ampel(){const el=$('s_ampel');if(!el)return;const R=[],Y=[];const now=D
  {const wd=live(S.wart).filter(m=>mdue(m)<=0);if(wd.length)Y.push([wd.length+' Wartung'+(wd.length>1?'en':'')+' fällig',wd.slice(0,3).map(m=>m.aufgabe||m.id).join(', '),'#ausstattung'])}
  {const nb=nbCand();if(nb.length)Y.push([nb.length+' fast leere Spule'+(nb.length>1?'n':'')+': nachbestellen?','Einkäufe → Nachbestell-Vorschläge bestätigen oder ablehnen','#einkaeufe'])}
  const lvl=R.length?'r':Y.length?'y':'g';const col={r:'#e5484d',y:'#f6c86b',g:'#46a758'}[lvl];const txt={r:'Achtung – etwas braucht dich',y:'Läuft – ein paar Dinge warten',g:'Alles in Ordnung'}[lvl];
- el.innerHTML=`<details class="ampel"${lvl!=="g"?" open":""}><summary><span class="adot" style="background:${col}"></span><b>Ampel · Systemstatus:</b> ${txt}${R.length+Y.length?` <span class="meta">(${R.length+Y.length})</span>`:''}</summary>${[...R.map(x=>['🔴',...x]),...Y.map(x=>['🟡',...x])].map(([d,t,h,a])=>`<div class="arow">${d} <a href="${a}">${esc(t)}</a><div class="meta">${esc(h)}</div></div>`).join('')||'<div class="meta">Checks, Laptop, Daten und Warenkorb sind in Ordnung.</div>'}${(()=>{const br=(S.cfg||[]).find(x=>x.id==='bericht'&&!x.geloescht);if(!br||!br.t)return'';const e={gruen:'🟢',gelb:'🟡',rot:'🔴'}[br.ampel]||'📋';return`<details style="margin-top:8px"><summary class="meta">📋 ${esc(br.art||'')}bericht ${ago(br.t)} ${e} ${esc(br.text||'')}</summary>${(br.punkte||[]).map(p=>`<div class="meta">${esc(p)}</div>`).join('')}</details>`})()}<div class="meta" style="margin-top:6px">${esc($('statusline')?.textContent||'')}</div></details>`}
+ const tk='hub-todo-'+today();let hid=new Set();try{hid=new Set(JSON.parse(ls.get(tk)||'[]'))}catch(e){}
+ const A2=[...R.map(x=>['🔴',...x]),...Y.map(x=>['🟡',...x])],vis=A2.filter(x=>!hid.has(x[1])),mtp=mtOpenProblems(),nHid=A2.length-vis.length;
+ const lv=vis.some(x=>x[0]==='🔴')||mtp.some(e=>e.stufe==='fehler')?'r':vis.length||mtp.length?'y':'g';const col2={r:'#e5484d',y:'#f6c86b',g:'#46a758'}[lv];const txt2={r:'Achtung – etwas braucht dich',y:'Ein paar Dinge warten',g:'Alles erledigt'}[lv];
+ const ck=(a,v)=>`<button type="button" class="btn alt sm" ${a}="${esc(v)}" title="Abhaken" style="padding:2px 8px;margin-left:6px">✓</button>`;
+ el.innerHTML=`<details class="ampel"${lv!=="g"?" open":""}><summary><span class="adot" style="background:${col2}"></span><b>Heute zu tun:</b> ${txt2}${vis.length+mtp.length?` <span class="meta">(${vis.length+mtp.length})</span>`:''}</summary>${vis.map(([d,t,h,a])=>`<div class="arow" style="display:flex;gap:6px;align-items:flex-start"><div style="flex:1">${d} <a href="${a}">${esc(t)}</a><div class="meta">${esc(h)}</div></div>${ck('data-todo',t)}</div>`).join('')}${mtp.map(e=>`<div class="arow" style="display:flex;gap:6px;align-items:flex-start"><div style="flex:1">${e.stufe==='fehler'?'🔴':'🟡'} <a href="#mitteilungen">${esc(e.titel||'Mitteilung')}</a><div class="meta">${esc(String(e.text||'').slice(0,160))} · ${esc(MQ[e.quelle]||e.quelle||'')} · ${ago(e.t)}</div></div>${ck('data-todomt',e.id)}</div>`).join('')||'<div class="meta">Checks, Laptop, Daten und Warenkorb sind in Ordnung – nichts offen.</div>'}${nHid?`<div class="meta" style="margin-top:6px">${nHid} heute abgehakt · <a href="#" data-todoreset>zurückholen</a></div>`:''}${(()=>{const br=(S.cfg||[]).find(x=>x.id==='bericht'&&!x.geloescht);if(!br||!br.t)return'';const e={gruen:'🟢',gelb:'🟡',rot:'🔴'}[br.ampel]||'📋';return`<details style="margin-top:8px"><summary class="meta">📋 ${esc(br.art||'')}bericht ${ago(br.t)} ${e} ${esc(br.text||'')}</summary>${(br.punkte||[]).map(p=>`<div class="meta">${esc(p)}</div>`).join('')}</details>`})()}<div class="meta" style="margin-top:6px">${esc($('statusline')?.textContent||'')} · <a href="#mitteilungen">alle Mitteilungen</a></div></details>`;
+ el.onclick=async ev=>{const a=ev.target.closest('[data-todo]'),m=ev.target.closest('[data-todomt]'),r=ev.target.closest('[data-todoreset]');if(!a&&!m&&!r)return;ev.preventDefault();ev.stopPropagation();
+  if(a){hid.add(a.dataset.todo);ls.set(tk,JSON.stringify([...hid]))}else if(r){ls.set(tk,'[]')}else{const md=(S.cfg||[]).find(x=>x.id==='mt')||{id:'mt',erledigt:[]};const d=new Set(md.erledigt||[]);d.add(m.dataset.todomt);try{await put('einstellungen',{...md,erledigt:[...d].slice(-600),geaendert:Date.now()})}catch(e){toast('Speichern fehlgeschlagen')}}
+  ampel()}}
+function mtOpenProblems(){if(!MT_CACHE||!MT_CACHE.l)return[];const l=MT_CACHE.l;const md=(S.cfg||[]).find(x=>x.id==='mt')||{erledigt:[]};const done=new Set(md.erledigt||[]);
+ const okLater=e=>['automatik','github','cloud','laptopcheck'].includes(e.quelle)&&l.some(x=>x.quelle===e.quelle&&x.t>e.t&&(x.stufe==='ok'||x.stufe==='still'||x.stufe==='info'));
+ return l.filter(e=>(e.stufe==='fehler'||e.stufe==='warn')&&!done.has(e.id)&&!okLater(e)&&Date.now()-e.t<14*864e5).slice(0,8)}
 // ---------- GitHub-Abgleich: Status aus 00_HUB/System/github_abgleich_log.json ----------
 let GH=null,ghT=0;
 async function ghStatus(){if(Date.now()-ghT<5*60000&&GH)return GH;ghT=Date.now();const rel='00_HUB/System/github_abgleich_log.json';let txt=null;
@@ -1936,9 +2019,41 @@ async function startOnline(){
 /* ---------- AMS-Belegung von Hand ändern ---------- */
 async function savePrinter(p,msg){
  const d=new Date();p={...p,geaendert:Date.now(),updated:d.toLocaleDateString('de-CH')+' '+d.toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'})};
- if(MODE==='db'){if(!db)return toast('Datenbank nicht verbunden');try{await db.doc('printer/status').set(p);toast(msg)}catch(e){toast('Speichern fehlgeschlagen')}}
- else{S.printer=p;persistLocal();all();toast(msg)}
+ if(MODE==='db'){if(!db)return msg&&toast('Datenbank nicht verbunden');try{await db.doc('printer/status').set(p);if(msg)toast(msg)}catch(e){if(msg)toast('Speichern fehlgeschlagen')}}
+ else{S.printer=p;persistLocal();all();if(msg)toast(msg)}
 }
+const minTxt=m=>{m=Math.round(+m||0);return m>=60?Math.floor(m/60)+' h '+(m%60)+' min':m+' min'};
+function druckTxt(p){const d=p&&p.druck;if(!d||!p.live_t||Date.now()-p.live_t>15*60000)return'';if(d.status==='RUNNING'||d.status==='PREPARE')return`🖨 druckt «${d.auftrag||'?'}» ${Math.round(+d.prozent||0)} %${d.rest_min?' · noch '+minTxt(d.rest_min):''}`;if(d.status==='PAUSE')return'⏸ Druck pausiert';if(d.status==='FAILED')return'⚠ Druck abgebrochen';return''}
+// Druckerstand live aus dem Heimnetz (nur Hauptapp am Laptop): 00_HUB/System/drucker_status.py → drucker_live.json
+let LIVE_BUSY=false,LIVE_LAST=null;
+async function liveRun(manual){if(LIVE_BUSY||!(desk?.childProcess&&desk?.fs)||(window.DESK_PERM&&window.DESK_PERM!=='granted'))return null;const sys=join(base(),'00_HUB','System');
+ if(!await desk.fs.stat(join(sys,'schluessel','drucker.json')).catch(()=>null)){if(manual)toast('Zuerst «Zugangsdaten eintragen»');return null}
+ LIVE_BUSY=true;try{const py=(await desk.childProcess.exec('py -3 -c "import paho.mqtt"',{timeout:30000}).catch(()=>({code:1}))).code===0?'py -3':((await desk.childProcess.exec('python -c "import paho.mqtt"',{timeout:30000}).catch(()=>({code:1}))).code===0?'python':null);
+  if(!py){const r=await desk.childProcess.exec('py -3 -m pip install --user paho-mqtt',{timeout:240000}).catch(e=>({code:1}));if(r.code!==0){LIVE_LAST={ok:false,fehler:'Python-Paket paho-mqtt konnte nicht installiert werden'};return LIVE_LAST}return (LIVE_BUSY=false,liveRun(manual))}
+  await desk.childProcess.exec(`${py} "${join(sys,'drucker_status.py')}"`,{cwd:sys,timeout:45000}).catch(()=>null);
+  let L=null;try{L=JSON.parse((await desk.fs.readFile(join(sys,'drucker_live.json'),'utf8')).replace(/^\uFEFF/,''))}catch(e){L={ok:false,fehler:'kein Ergebnis'}}
+  LIVE_LAST=L;if(L.ok)await liveApply(L);try{liveBox()}catch(e){}return L}finally{LIVE_BUSY=false}}
+async function liveApply(L){const p=JSON.parse(JSON.stringify(S.printer||{ams:[]})),prev=p.druck||{};const old=p.ams||[];
+ if(Array.isArray(L.ams)&&L.ams.length){p.ams=L.ams.map(s=>{if(s.empty)return{slot:s.slot,empty:true};const o=old.find(x=>x.slot===s.slot);
+  const cd=(a,b)=>{const x=String(hex(a)).replace('#',''),y=String(hex(b)).replace('#','');if(x.length<6||y.length<6)return 999;let d=0;for(let i=0;i<3;i++)d+=Math.abs(parseInt(x.substr(i*2,2),16)-parseInt(y.substr(i*2,2),16));return d};
+  const keep=o&&!o.empty&&nm(o.material)===nm(s.material)&&o.filament_id&&cd(o.hex||o.color,s.color)<90;
+  const fits=live(S.fil).filter(f=>f.status!=='Leer'&&nm(f.material)===nm(s.material)&&cd(f.farbe,s.color)<90).sort((a,b)=>cd(a.farbe,s.color)-cd(b.farbe,s.color));
+  const fid=keep?o.filament_id:(o&&o.filament_id&&fits.some(f=>f.id===o.filament_id)?o.filament_id:(fits.length?fits[0].id:undefined));const f=fid&&S.fil.find(x=>x.id===fid);
+  return{slot:s.slot,material:s.material,color:f?(f.farbe||'').replace(/\s*\(.*\)\s*$/,''):s.color,hex:s.color,...(f?{hersteller:f.hersteller||'',filament_id:f.id,spule:f.id}:{}),...(s.rest_prozent!=null?{rest_prozent:s.rest_prozent}:{})}})}
+ if(L.feuchte!=null){p.humidity=L.feuchte;p.humidity_t=L.t}
+ p.druck={status:L.status||'',prozent:L.prozent??null,rest_min:L.rest_min??null,auftrag:L.auftrag||'',schicht:L.schicht??null,schichten:L.schichten??null,t:L.t};p.live_t=L.t;
+ const sig=o=>JSON.stringify([(o.ams||[]).map(a=>[a.slot,a.empty,a.material,a.color,a.filament_id]),o.humidity,o.druck&&o.druck.status,o.druck&&Math.round((+o.druck.prozent||0)/5)]);
+ if(prev.status&&['RUNNING','PREPARE','PAUSE'].includes(prev.status)&&L.status==='FINISH')notify('✅ Druck fertig: '+(L.auftrag||prev.auftrag||'?'),'Teile buchen: im Auftrag «+1 gedruckt» oder die 3MF nach 00_EINGANG\\gedruckt legen','ok','#projekte');
+ if(prev.status&&prev.status!=='FAILED'&&L.status==='FAILED')notify('⚠ Druck abgebrochen: '+(L.auftrag||prev.auftrag||'?'),'Am Drucker nachsehen','fehler','#ausstattung');
+ if(sig(p)!==sig(S.printer||{})||!S.printer?.live_t||L.t-S.printer.live_t>10*60000){const d=new Date();await savePrinter({...p,updated:d.toLocaleDateString('de-CH')+' '+d.toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'})},'')}}
+async function liveBox(){const b=$('set_live');if(!b)return;const p=S.printer||{};const L=LIVE_LAST;
+ b.innerHTML=`<b>🖨 Druckerstand live (Heimnetz)</b><div class="meta" style="margin:4px 0 8px">Die Hauptapp fragt den P2S alle 2 Minuten im Heimnetz ab (nur lesen): AMS-Belegung, Feuchte, laufender Druck mit Fortschritt und Restzeit; meldet «Druck fertig». Zugangsdaten stehen nur auf dem Laptop in 00_HUB\\System\\schluessel\\drucker.json – IP-Adresse, Seriennummer und LAN-Zugangscode findest du am Drucker unter Einstellungen → Netzwerk/WLAN.</div>
+ <div class="meta">${p.live_t?'Zuletzt live: '+esc(new Date(p.live_t).toLocaleString('de-CH'))+(druckTxt(p)?' · '+esc(druckTxt(p)):''):'Noch keine Live-Daten.'}${L&&!L.ok?'<br><span style="color:var(--warn)">⚠ '+esc(L.fehler||'Fehler')+'</span>':''}</div>
+ ${desk?.childProcess?'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn alt sm" id="live_key">🔑 Zugangsdaten eintragen</button><button type="button" class="btn alt sm" id="live_now">⟳ Jetzt abfragen</button></div>':'<div class="meta">Einrichten und Abfragen geht in der Hauptapp am Laptop.</div>'}`;
+ const k=$('live_key');if(k)k.onclick=async()=>{const f=join(base(),'00_HUB','System','schluessel','drucker.json');if(!await desk.fs.stat(f).catch(()=>null)){await desk.fs.mkdir(join(base(),'00_HUB','System','schluessel'),{recursive:true}).catch(()=>{});await desk.fs.writeFile(f,JSON.stringify({ip:'192.168.x.x',seriennummer:'<Seriennummer>',zugangscode:'<Zugangscode>'},null,1),'utf8')}
+  try{await desk.childProcess.exec(`notepad "${f}"`,{timeout:5000}).catch(()=>desk.shell.openPath(f))}catch(e){desk.shell.openPath(f)}toast('Werte eintragen, speichern, dann «Jetzt abfragen»')};
+ const n=$('live_now');if(n)n.onclick=async()=>{n.disabled=true;n.textContent='⏳ frage ab …';const L2=await liveRun(true);n.disabled=false;n.textContent='⟳ Jetzt abfragen';toast(L2?(L2.ok?'Drucker live: '+(druckTxt(S.printer)||L2.status||'ok'):'⚠ '+(L2.fehler||'Fehler')):'Keine Zugangsdaten')}}
+setTimeout(()=>liveRun(false).catch(()=>{}),20000);setInterval(()=>liveRun(false).catch(()=>{}),120000);
 async function humEdit(){const p=JSON.parse(JSON.stringify(S.printer||{ams:[]}));const v=await uiPrompt('Feuchte im AMS 2 Pro in % (wie in Bambu Studio / Handy-App angezeigt). Leer = entfernen:',p.humidity??'');if(v===null)return;
  const t=String(v).replace('%','').replace(',','.').trim();if(t===''){delete p.humidity;return savePrinter(p,'Feuchte entfernt')}const n=Math.round(+t);if(!isFinite(n)||n<0||n>100)return toast('Bitte eine Zahl zwischen 0 und 100');p.humidity=n;p.humidity_t=Date.now();await savePrinter(p,'Feuchte '+n+' % gespeichert'+(n>=40?' – über 40 %: Trockenmittel wechseln oder Filament trocknen':''))}
 function amsEdit(i){
