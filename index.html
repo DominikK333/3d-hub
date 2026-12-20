@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>/* App-Installation der Web-App (Edge/Chrome/Handy) */(function(){if(!/\.github\.io$/.test(location.hostname))return;var a=function(r,h,x){var l=document.createElement('link');l.rel=r;l.href=h;if(x)l.sizes=x;document.head.appendChild(l)};a('manifest','manifest.webmanifest');a('apple-touch-icon','icon-192.png');var m=document.createElement('meta');m.name='theme-color';m.content='#102d54';document.head.appendChild(m);window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__pwa=e;var b=document.getElementById('b-pwa');if(b)b.hidden=false});if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})})();</script>
-<script>/* Web-App: neuere Version von OneDrive verwenden */(function(){try{var own='202612201544';if(!/(\.github\.io|^localhost)$/.test(location.hostname))return;var v=localStorage.getItem('hub-od-ver'),h=localStorage.getItem('hub-od-html');if(h&&v&&v>own&&sessionStorage.getItem('hub-od-try')!==v){sessionStorage.setItem('hub-od-try',v);document.write('<plaintext hidden>');setTimeout(function(){document.open();document.write(h);document.close()},0)}}catch(e){}})();</script>
+<script>/* Web-App: neuere Version von OneDrive verwenden */(function(){try{var own='202612201600';if(!/(\.github\.io|^localhost)$/.test(location.hostname))return;var v=localStorage.getItem('hub-od-ver'),h=localStorage.getItem('hub-od-html');if(h&&v&&v>own&&sessionStorage.getItem('hub-od-try')!==v){sessionStorage.setItem('hub-od-try',v);document.write('<plaintext hidden>');setTimeout(function(){document.open();document.write(h);document.close()},0)}}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kurz Konstruktion · Konstruktions-Hub</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 1024 1024%27%3E%3Crect width=%271024%27 height=%271024%27 rx=%27200%27 fill=%27%23102d54%27/%3E%3Cpolygon points=%27484,216 510,526 225,669%27 fill=%27%238fc4f0%27/%3E%3Cpolygon points=%27540,216 799,669 566,527%27 fill=%27%23fff%27/%3E%3Cpolygon points=%27538,576 772,718 254,718%27 fill=%27%235d9fd4%27/%3E%3C/svg%3E">
@@ -143,7 +143,7 @@ header h1::before{content:"";width:22px;height:22px;border-radius:6px;background
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin:4px 0 6px}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 #ftip{position:fixed;z-index:50;pointer-events:none;background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:6px 9px;font:12px/1.4 Inter,sans-serif;color:var(--ink);box-shadow:0 4px 14px rgba(0,0,0,.35)}
 .fcalc{display:flex;gap:6px 14px;flex-wrap:wrap;font:500 12px var(--mono);color:var(--mut);margin:8px 0 2px}.fcalc b{color:var(--ink);font-weight:600}.fcalc .pos{color:var(--ok)}.fcalc .neg{color:var(--hot)}
-.ampel{text-align:left;margin:10px 0;padding:10px 14px;border:1px solid var(--line,#2a3442);border-radius:12px;background:rgba(255,255,255,.03)}.ampel summary{cursor:pointer;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.adot{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none}.arow{margin-top:8px}.arow a{color:inherit;font-weight:600}
+.ampel{text-align:left;margin:10px 0;padding:10px 14px;border:1px solid var(--line,#2a3442);border-radius:12px;background:rgba(255,255,255,.03)}.ampel summary{cursor:pointer;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.adot{width:16px;height:16px;box-shadow:0 0 8px currentColor;border-radius:50%;display:inline-block;flex:none}.arow{margin-top:8px}.arow a{color:inherit;font-weight:600}
 </style>
 <header>
  <div class="wrap">
@@ -639,7 +639,7 @@ const BASE_PARENT='C:\\Users\\d-kur\\OneDrive\\Dokumente\\Privat\\Dokumente\\Hob
 const DATAFILE='00_HUB\\hub-daten.json';
 const MS_CLIENT_ID='4dff5c63-70fe-48f3-a39b-67a345816937'; // Azure App-Registrierung (Web-App-Modus)
 const GRAPH_CAND=['Konstruktions-Hub','3d druck'].flatMap(n=>{const r='/Privat/Dokumente/Hobby/'+n+'/00_HUB/hub-daten.json';return['/me/drive/special/documents:'+r,'/me/drive/root:/Dokumente'+r,'/me/drive/root:/Documents'+r]});
-const APP_VER='202612201544';
+const APP_VER='202612201600';
 let GRAPH_PATH=null;
 const AREAS=[['06_Slices','Slices'],['04_Konstruktionen','Konstruktionen'],['02_Kundenauftraege','Kundenaufträge'],['05_Modelle','Modelle'],['08_Testdrucke_Kalibrierung','Testdrucke'],['slices','slices (alt)'],['DESIGNS','DESIGNS (alt)'],['Bestellungen','Bestellungen (alt)']];
 const EXT=/\.(3mf|stl|step|stp|obj|gcode)$/i;
@@ -1348,6 +1348,8 @@ async function startGraph(){
  const b=$('b-ms');
  if(!msal.getAllAccounts().length){b.hidden=false;b.onclick=()=>msal.loginRedirect({scopes:['Files.ReadWrite']});$('modepill').textContent='Web-App · bitte mit Microsoft anmelden';return}
  b.hidden=false;b.textContent='Abmelden';b.onclick=()=>msal.logoutRedirect();
+ {const f=$('b-folder');f.hidden=false;f.textContent='Ordner in OneDrive öffnen';f.onclick=()=>open('https://onedrive.live.com/?cid=B529D4F9662CF3F5&id=B529D4F9662CF3F5!s5bbaaa4d3a7d496cbfd30b99bd12e234','_blank','noopener');
+  const x=$('b-excel');x.hidden=false;x.textContent='🔄 Abgleichen';x.title='Daten neu aus OneDrive laden. Excel gleicht der GitHub-Abgleich stündlich ab, sofort geht es am Laptop in der Hauptapp.';x.onclick=async()=>{x.disabled=true;try{await graphLoad();ghT=0;await ghStatus().catch(()=>{});statusLine();toast('Daten aus OneDrive neu geladen'+(GH&&GH.t?' · Excel-Abgleich (GitHub) '+ago(GH.t):''))}catch(e){toast('OneDrive nicht erreichbar: '+e.message)}x.disabled=false}}
  try{await graphLoad();await graphSave()}catch(e){toast('OneDrive nicht erreichbar: '+e.message)}
  addEventListener('focus',()=>graphLoad().catch(()=>{}));setInterval(()=>{if(!document.hidden)graphLoad().catch(()=>{})},60000);
 }
@@ -1469,12 +1471,14 @@ async function autoClaudeInit(){
 // Status: Laptop (Herzschlag der Windows-App), Cloud-Check, Laptop-Check
 let ST_RUN={};
 const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<2?'gerade eben':m<60?'vor '+m+' Min':m<1440?'vor '+Math.round(m/60)+' Std':'vor '+Math.round(m/1440)+' Tg'};
+let LAP=null;
 async function statusLine(){const el=$('statusline');if(!el)return;const parts=[];let lap=null;
  const d=(S.cfg||[]).find(x=>x.id==='status');if(d&&d.laptop)lap=d.laptop;
  if(MODE==='graph'&&GRAPH_PATH){try{const r=await gfetch(graphRoot()+'00_HUB/System/laptop_status.json:/content');if(r.ok){const j=await r.json();if(j.laptop&&(!lap||j.laptop>lap))lap=j.laptop}}catch(e){}
   if(!ST_RUN.cloud){try{const r=await gfetch(graphRoot()+'00_HUB/System/cloud/cloud_log.json:/content');if(r.ok){const j=await r.json();const a=Array.isArray(j)?j:(j.eintraege||j.log||[]);const z=a.length&&a[a.length-1];if(z&&z.zeit)ST_RUN.cloud={t:Date.parse(z.zeit)||null,ok:!(z.fehler||[]).length,txt:z.zeit}}}catch(e){}}}
- if(desk?.fs)lap=Date.now();
- parts.push(lap?(Date.now()-lap<20*60000?'💻 Laptop aktiv':'💻 Laptop '+ago(lap)):'💻 Laptop ?');
+ if(!lap&&canOD()){try{const j=JSON.parse(new TextDecoder().decode(await odRead('00_HUB/System/laptop_status.json')));if(j.laptop)lap=j.laptop}catch(e){}}
+ if(desk?.fs)lap=Date.now();LAP=lap;
+ parts.push(lap?(Date.now()-lap<20*60000?'💻 Laptop an':'💻 Laptop zuletzt '+ago(lap)):'💻 Laptop: noch keine Meldung');
  const c=ST_RUN.cloud;if(c)parts.push('☁️ Cloud-Check '+(c.t?ago(c.t):c.txt)+(c.ok===false?' ⚠':' ✓'));
  const l=ST_RUN.laptop;if(l)parts.push('🖥 Laptop-Check '+(l.t?ago(l.t):'')+(l.ok===false?' ⚠':' ✓'));
  if(MODE==='db'){if(dsrc()==='db')parts.push('Daten: nur Datenbank');else if(DIFF)parts.push(DIFF.n===0?'Daten: OneDrive = Datenbank ✓':'Daten: ⚠ '+(DIFF.err||'nicht abgeglichen'));else if(!desk?.fs&&!canOD())parts.push('Daten: Datenbank (OneDrive-Verbindung fehlt)')}
@@ -1482,8 +1486,8 @@ async function statusLine(){const el=$('statusline');if(!el)return;const parts=[
  if(GH&&!GH.none)parts.push('🔄 GitHub '+(GH.t?ago(GH.t):'')+(GH.ok?' ✓':' ⚠'));
  el.textContent=parts.filter(Boolean).join(' · ');el.hidden=!parts.length;try{ampel()}catch(e){}}
 function ampel(){const el=$('s_ampel');if(!el)return;const R=[],Y=[];const now=Date.now();
- const lapD=(S.cfg||[]).find(x=>x.id==='status')?.laptop;const lap=desk?.fs?now:lapD;
- if(!lap)Y.push(['Laptop: noch kein Lebenszeichen der Windows-App','Windows-App einmal öffnen (dann startet sie mit Windows)','#uebersicht']);else if(now-lap>48*3600e3)Y.push(['Laptop seit '+ago(lap).replace('vor ','')+' aus','Slicen, Excel-Rechnungen und KI-Aufträge warten, bis er läuft','#uebersicht']);
+ const lapD=(S.cfg||[]).find(x=>x.id==='status')?.laptop;const lap=desk?.fs?now:Math.max(lapD||0,LAP||0)||null;
+ if(!lap)Y.push(['Laptop: noch keine Meldung','Die Windows-App am Laptop einmal öffnen (sie startet danach mit Windows). Die Windows-Automatik meldet den Laptop zusätzlich jeden Abend.','#einstellungen']);else if(now-lap>48*3600e3)Y.push(['Laptop seit '+ago(lap).replace('vor ','')+' aus','Slicen, Excel-Rechnungen und KI-Aufträge warten, bis er läuft','#uebersicht']);
  const c=ST_RUN.cloud;if(c){if(c.ok===false)R.push(['Cloud-Check: letzter Lauf mit Fehler','Push-Meldung lesen oder unter Übersicht → Automatiken neu starten','#uebersicht']);else if(c.t&&now-c.t>30*3600e3)Y.push(['Cloud-Check lief seit '+ago(c.t).replace('vor ','')+' nicht','Übersicht → Automatiken → jetzt starten','#uebersicht'])}
  const l=ST_RUN.laptop;if(l&&l.ok===false)R.push(['Laptop-Check: letzter Lauf mit Fehler','Push-Meldung lesen','#uebersicht']);
  if(DIFF&&DIFF.n<0)R.push(['Daten: '+(DIFF.err||'Abgleich fehlgeschlagen'),'Seite neu laden; bleibt es, unter Einstellungen die Datenquelle auf «Nur Datenbank» stellen','#einstellungen']);
@@ -1493,7 +1497,7 @@ function ampel(){const el=$('s_ampel');if(!el)return;const R=[],Y=[];const now=D
  const fr=live(S.inp||[]).filter(x=>x.stufe==='freigabe').length;if(fr)Y.push([fr+' Modell(e) warten auf deine Freigabe','Eingabe öffnen und prüfen','#eingabe']);
  const gi=ghIssue();if(gi)(gi[0]==='r'?R:Y).push(gi.slice(1));
  const lvl=R.length?'r':Y.length?'y':'g';const col={r:'#e5484d',y:'#f6c86b',g:'#46a758'}[lvl];const txt={r:'Achtung – etwas braucht dich',y:'Läuft – ein paar Dinge warten',g:'Alles in Ordnung'}[lvl];
- el.innerHTML=`<details class="ampel"><summary><span class="adot" style="background:${col}"></span><b>Systemstatus:</b> ${txt}${R.length+Y.length?` <span class="meta">(${R.length+Y.length})</span>`:''}</summary>${[...R.map(x=>['🔴',...x]),...Y.map(x=>['🟡',...x])].map(([d,t,h,a])=>`<div class="arow">${d} <a href="${a}">${esc(t)}</a><div class="meta">${esc(h)}</div></div>`).join('')||'<div class="meta">Checks, Laptop, Daten und Warenkorb sind in Ordnung.</div>'}<div class="meta" style="margin-top:6px">${esc($('statusline')?.textContent||'')}</div></details>`}
+ el.innerHTML=`<details class="ampel"${lvl!=="g"?" open":""}><summary><span class="adot" style="background:${col}"></span><b>Ampel · Systemstatus:</b> ${txt}${R.length+Y.length?` <span class="meta">(${R.length+Y.length})</span>`:''}</summary>${[...R.map(x=>['🔴',...x]),...Y.map(x=>['🟡',...x])].map(([d,t,h,a])=>`<div class="arow">${d} <a href="${a}">${esc(t)}</a><div class="meta">${esc(h)}</div></div>`).join('')||'<div class="meta">Checks, Laptop, Daten und Warenkorb sind in Ordnung.</div>'}<div class="meta" style="margin-top:6px">${esc($('statusline')?.textContent||'')}</div></details>`}
 // ---------- GitHub-Abgleich: Status aus 00_HUB/System/github_abgleich_log.json ----------
 let GH=null,ghT=0;
 async function ghStatus(){if(Date.now()-ghT<5*60000&&GH)return GH;ghT=Date.now();const rel='00_HUB/System/github_abgleich_log.json';let txt=null;
@@ -1534,7 +1538,7 @@ async function autostart(force){ // Windows-App startet mit Windows (Verknüpfun
  if(!desk?.childProcess)return null;const on=(cfgKI()?.autostart)!==false;
  const ps=on?"$s=[Environment]::GetFolderPath('Startup');if(Get-ChildItem $s -Filter '*Konstruktions-Hub*.lnk' -EA 0){'ok'}else{$p=Get-ChildItem ([Environment]::GetFolderPath('Programs')),([Environment]::GetFolderPath('CommonPrograms')),([Environment]::GetFolderPath('Desktop')) -Recurse -Filter '*Konstruktions-Hub*.lnk' -EA 0|Select-Object -First 1;if(-not $p){$p=Get-Item -LiteralPath '__HUBLNK__' -EA 0};if($p){Copy-Item $p.FullName (Join-Path $s 'Konstruktions-Hub.lnk');'eingerichtet'}else{'fehlt'}}"
   :"$s=[Environment]::GetFolderPath('Startup');$f=Get-ChildItem $s -Filter '*Konstruktions-Hub*.lnk' -EA 0;if($f){$f|Remove-Item;'entfernt'}else{'aus'}";
- try{const r=await desk.childProcess.exec(`powershell -NoProfile -ExecutionPolicy Bypass -Command "${ps.replace('__HUBLNK__',(base()+'\\00_HUB\\Konstruktions-Hub (App).lnk').replace(/'/g,"''"))}"`,{timeout:60000});const o=(r.stdout||'').trim();ls.set('hub-autostart',o);
+ try{const r=await desk.childProcess.exec(`powershell -NoProfile -ExecutionPolicy Bypass -Command "${ps.replace('__HUBLNK__',(base()+'\\00_HUB\\1 Konstruktions-Hub HAUPTAPP (Laptop).lnk').replace(/'/g,"''"))}"`,{timeout:60000});const o=(r.stdout||'').trim();ls.set('hub-autostart',o);
   if(o==='eingerichtet')toast('Windows-App startet jetzt automatisch mit Windows');if(o==='fehlt'&&force)toast('Verknüpfung der App nicht gefunden – im Startmenü «Konstruktions-Hub» rechts klicken → An Start anheften, dann nochmals');return o}catch(e){return null}}
 async function graphImgs(){if(ST_IMG.ist||!GRAPH_PATH||window.__gi)return;window.__gi=1;const base=GRAPH_PATH.replace(/hub-daten\.json$/,'System/bilder/');let n=0;
  for(const k of Object.keys(ST_IMG)){try{const r=await gfetch(base+k+'.webp:/content');if(r.ok){ST_IMG[k]=URL.createObjectURL(await r.blob());n++}}catch(e){}}
