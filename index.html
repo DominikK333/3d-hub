@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>/* App-Installation der Web-App (Edge/Chrome/Handy) */(function(){if(!/\.github\.io$/.test(location.hostname))return;var a=function(r,h,x){var l=document.createElement('link');l.rel=r;l.href=h;if(x)l.sizes=x;document.head.appendChild(l)};a('manifest','manifest.webmanifest');a('apple-touch-icon','icon-192.png');var m=document.createElement('meta');m.name='theme-color';m.content='#102d54';document.head.appendChild(m);window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__pwa=e;var b=document.getElementById('b-pwa');if(b)b.hidden=false});if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})})();</script>
-<script>/* Web-App: neuere Version von OneDrive verwenden */(function(){try{var own='202612201600';if(!/(\.github\.io|^localhost)$/.test(location.hostname))return;var v=localStorage.getItem('hub-od-ver'),h=localStorage.getItem('hub-od-html');if(h&&v&&v>own&&sessionStorage.getItem('hub-od-try')!==v){sessionStorage.setItem('hub-od-try',v);document.write('<plaintext hidden>');setTimeout(function(){document.open();document.write(h);document.close()},0)}}catch(e){}})();</script>
+<script>/* Web-App: neuere Version von OneDrive verwenden */(function(){try{var own='202612201614';if(!/(\.github\.io|^localhost)$/.test(location.hostname))return;var v=localStorage.getItem('hub-od-ver'),h=localStorage.getItem('hub-od-html');if(h&&v&&v>own&&sessionStorage.getItem('hub-od-try')!==v){sessionStorage.setItem('hub-od-try',v);document.write('<plaintext hidden>');setTimeout(function(){document.open();document.write(h);document.close()},0)}}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kurz Konstruktion · Konstruktions-Hub</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 1024 1024%27%3E%3Crect width=%271024%27 height=%271024%27 rx=%27200%27 fill=%27%23102d54%27/%3E%3Cpolygon points=%27484,216 510,526 225,669%27 fill=%27%238fc4f0%27/%3E%3Cpolygon points=%27540,216 799,669 566,527%27 fill=%27%23fff%27/%3E%3Cpolygon points=%27538,576 772,718 254,718%27 fill=%27%235d9fd4%27/%3E%3C/svg%3E">
@@ -160,7 +160,7 @@ header h1::before{content:"";width:22px;height:22px;border-radius:6px;background
    <button class="btn" id="b-studio" hidden>Bambu Studio starten</button>
    <button class="btn" id="b-excel" hidden>Excel abgleichen</button>
    <button class="btn" id="b-ms" hidden>Mit Microsoft anmelden</button>
-   <button class="btn" id="b-folder" hidden>Ordner öffnen</button>
+   <button class="btn" id="b-folder" hidden>📁 Ordner lokal öffnen</button><button class="btn" id="b-folderod" hidden>☁ Ordner in OneDrive</button>
   </div>
   <div class="hero">
    <div class="ams"><h3><span>AMS 2 Pro</span><span id="hum"></span></h3><div class="slots" id="slots"></div></div>
@@ -639,10 +639,12 @@ const BASE_PARENT='C:\\Users\\d-kur\\OneDrive\\Dokumente\\Privat\\Dokumente\\Hob
 const DATAFILE='00_HUB\\hub-daten.json';
 const MS_CLIENT_ID='4dff5c63-70fe-48f3-a39b-67a345816937'; // Azure App-Registrierung (Web-App-Modus)
 const GRAPH_CAND=['Konstruktions-Hub','3d druck'].flatMap(n=>{const r='/Privat/Dokumente/Hobby/'+n+'/00_HUB/hub-daten.json';return['/me/drive/special/documents:'+r,'/me/drive/root:/Dokumente'+r,'/me/drive/root:/Documents'+r]});
-const APP_VER='202612201600';
+const APP_VER='202612201614';
 let GRAPH_PATH=null;
 const AREAS=[['06_Slices','Slices'],['04_Konstruktionen','Konstruktionen'],['02_Kundenauftraege','Kundenaufträge'],['05_Modelle','Modelle'],['08_Testdrucke_Kalibrierung','Testdrucke'],['slices','slices (alt)'],['DESIGNS','DESIGNS (alt)'],['Bestellungen','Bestellungen (alt)']];
 const EXT=/\.(3mf|stl|step|stp|obj|gcode)$/i;
+const OD_WEB='https://onedrive.live.com/?cid=B529D4F9662CF3F5&id=B529D4F9662CF3F5!s5bbaaa4d3a7d496cbfd30b99bd12e234',LOCAL_BASE='C:\\Users\\d-kur\\OneDrive\\Dokumente\\Privat\\Dokumente\\Hobby\\Konstruktions-Hub';
+function odBtn(){const b=$('b-folderod');if(!b)return;b.hidden=false;b.onclick=()=>{if(desk?.shell?.openExternal)return desk.shell.openExternal(OD_WEB).catch(()=>open(OD_WEB,'_blank'));open(OD_WEB,'_blank','noopener')}}
 let shopAll=false,db=null,desk=null,MODE='start',dir=null,files=[],sample=null;
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)};
@@ -1348,7 +1350,7 @@ async function startGraph(){
  const b=$('b-ms');
  if(!msal.getAllAccounts().length){b.hidden=false;b.onclick=()=>msal.loginRedirect({scopes:['Files.ReadWrite']});$('modepill').textContent='Web-App · bitte mit Microsoft anmelden';return}
  b.hidden=false;b.textContent='Abmelden';b.onclick=()=>msal.logoutRedirect();
- {const f=$('b-folder');f.hidden=false;f.textContent='Ordner in OneDrive öffnen';f.onclick=()=>open('https://onedrive.live.com/?cid=B529D4F9662CF3F5&id=B529D4F9662CF3F5!s5bbaaa4d3a7d496cbfd30b99bd12e234','_blank','noopener');
+ {odBtn();const f=$('b-folder');f.hidden=!/Windows/i.test(navigator.userAgent);f.title='Öffnet den Ordner im Windows-Explorer (Windows fragt einmal nach). Nur am Laptop mit diesem OneDrive-Pfad.';f.onclick=()=>{location.href='search-ms:displayname=Konstruktions-Hub&crumb=location:'+encodeURIComponent(LOCAL_BASE)};
   const x=$('b-excel');x.hidden=false;x.textContent='🔄 Abgleichen';x.title='Daten neu aus OneDrive laden. Excel gleicht der GitHub-Abgleich stündlich ab, sofort geht es am Laptop in der Hauptapp.';x.onclick=async()=>{x.disabled=true;try{await graphLoad();ghT=0;await ghStatus().catch(()=>{});statusLine();toast('Daten aus OneDrive neu geladen'+(GH&&GH.t?' · Excel-Abgleich (GitHub) '+ago(GH.t):''))}catch(e){toast('OneDrive nicht erreichbar: '+e.message)}x.disabled=false}}
  try{await graphLoad();await graphSave()}catch(e){toast('OneDrive nicht erreichbar: '+e.message)}
  addEventListener('focus',()=>graphLoad().catch(()=>{}));setInterval(()=>{if(!document.hidden)graphLoad().catch(()=>{})},60000);
@@ -1562,7 +1564,7 @@ async function afterAccess(){
  $('modepill').textContent='Windows-App · Ordner wird gelesen …';
  $('b-studio').hidden=false;$('b-folder').hidden=false;$('b-excel').hidden=false;$('b-excel').onclick=()=>excelSync(false);
  $('b-studio').onclick=()=>{const s=slicers.find(x=>x[0]==='Bambu Studio');if(!s)return toast('Bambu Studio nicht gefunden');const c=desk.childProcess.spawn(s[1],[]);c.on('error',e=>toast(e.message))};
- $('b-folder').onclick=()=>desk.shell.openPath(base()).catch(e=>toast(e.message));
+ $('b-folder').onclick=()=>desk.shell.openPath(base()).catch(e=>toast(e.message));odBtn();
  if(await desk.fs.exists(join(base(),'Ordner_aufraeumen.bat')).catch(()=>false))$('cleanbox').hidden=false;
  $('b-clean').onclick=async()=>{const o=$('cleanout');o.hidden=false;o.textContent='Läuft … (grosse OneDrive-Dateien werden für den Duplikat-Vergleich kurz geladen)';
   try{const r=await desk.childProcess.exec('powershell -NoProfile -ExecutionPolicy Bypass -File "'+join(base(),'Ordner_aufraeumen.ps1')+'"',{cwd:base(),timeout:1800000});o.textContent=(r.stdout+'\n'+r.stderr).trim().split('\n').slice(-40).join('\n');toast('Aufräumen fertig');rescan()}catch(e){o.textContent='Fehler: '+e.message}};
@@ -1575,7 +1577,7 @@ async function afterAccess(){
   setInterval(async()=>{try{const t=await sig();if(last!==null&&t!==last){await excelSync(true);toast('Excel-Änderung übernommen')}last=await sig()}catch(e){}},60000)}
 }
 async function startOnline(){
- MODE='db';$('modepill').textContent='Online · Claude-Datenbank';
+ MODE='db';odBtn();$('modepill').textContent='Online · Claude-Datenbank';
  const timer=setTimeout(()=>{if(!loaded)$('sync').textContent='Datenbank nicht erreichbar – bitte neu laden'},10000);
  sample=await claude.use('sample').catch(()=>null);
  db=await claude.use('db').catch(()=>null);
