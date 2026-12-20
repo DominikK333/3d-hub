@@ -113,6 +113,35 @@ def backup():
                 S.patch("https://graph.microsoft.com/v1.0/me/drive/items/" + c["id"], json={"parentReference": {"id": z["id"]}}, timeout=30)
     return "Sicherung %s: %d Dateien" % (day, n)
 
+
+def push_step():
+    # Mitteilungen aufs Handy/PC senden – nur wenn der Laptop aus ist (sonst sendet die Hauptapp selbst)
+    if not os.environ.get("VAPID_PRIVATE_KEY", "").strip(): return
+    b = tempfile.mkdtemp(); sysd = os.path.join(b, "00_HUB", "System")
+    for d in ("cloud", "mitteilungen", "push"): os.makedirs(os.path.join(sysd, d), exist_ok=True)
+    hb = os.path.join(b, "hb.json")
+    if get("00_HUB/System/laptop_status.json", hb):
+        try:
+            if time.time() * 1000 - json.load(open(hb, encoding="utf-8")).get("laptop", 0) < 20 * 60000: return
+        except Exception: pass
+    if not get("00_HUB/System/push/geraete.json", os.path.join(sysd, "push", "geraete.json")): return
+    for rel in ("00_HUB/hub-daten.json", "00_HUB/System/automatik_log.txt", "00_HUB/System/github_abgleich_log.json", "00_HUB/System/cloud/cloud_log.json",
+                "00_HUB/System/push/einstellungen.json", "00_HUB/System/push/gesendet.json"):
+        get(rel, os.path.join(b, *rel.split("/")))
+    for c in children("00_HUB/System/mitteilungen"):
+        if c.get("name", "").endswith(".json"): get("00_HUB/System/mitteilungen/" + c["name"], os.path.join(sysd, "mitteilungen", c["name"]))
+    ps = os.path.join(b, "push_senden.py")
+    if not get("00_HUB/System/push_senden.py", ps): return
+    alt = {n: open(os.path.join(sysd, "push", n), "rb").read() if os.path.exists(os.path.join(sysd, "push", n)) else None for n in ("gesendet.json", "geraete.json")}
+    r = subprocess.run([sys.executable, ps, "--basis", b], capture_output=True, text=True)
+    out = (r.stdout or "").strip().splitlines()
+    for n in ("gesendet.json", "geraete.json"):
+        f = os.path.join(sysd, "push", n)
+        if os.path.exists(f) and open(f, "rb").read() != alt[n]:
+            try: put("00_HUB/System/push/" + n, f)
+            except Exception: pass
+    return out[-1] if out else ("Mitteilungen: Fehler" if r.returncode else None)
+
 def main():
     token()
     try: BK = backup()
@@ -196,7 +225,9 @@ def main():
                 S.patch("https://graph.microsoft.com/v1.0/me/drive/items/" + iid, json={"parentReference": {"id": dz["id"]}, "name": nm.replace(".json", "_%d.json" % int(time.time()))}, timeout=30)
     fehler = "Listen-Abgleich FEHLER" in bericht
     log({"zeit": datetime.now(timezone.utc).isoformat(), "ok": not fehler, "hochgeladen": up, "konfliktkopien": len(extra), "text": "Listen-Abgleich mit Fehler" if fehler else "ok", **({"backup": BK} if BK else {})})
-    print("OK – %d Datei(en) aktualisiert" % up)
+    try: pm = push_step()
+    except Exception: pm = "Mitteilungen: Fehler"
+    print("OK – %d Datei(en) aktualisiert" % up + (" · Mitteilungen gesendet" if pm and "gesendet" in pm else ""))
 
 if __name__ == "__main__":
     try: main()
