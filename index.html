@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script>/* App-Installation der Web-App (Edge/Chrome/Handy) */(function(){if(!/\.github\.io$/.test(location.hostname))return;var a=function(r,h,x){var l=document.createElement('link');l.rel=r;l.href=h;if(x)l.sizes=x;document.head.appendChild(l)};a('manifest','manifest.webmanifest');a('apple-touch-icon','icon-192.png');var m=document.createElement('meta');m.name='theme-color';m.content='#102d54';document.head.appendChild(m);window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__pwa=e;var b=document.getElementById('b-pwa');if(b)b.hidden=false});if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})})();</script>
 <script>try{var th=localStorage.getItem('hub-theme');if(th==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
-<script>/* Web-App: neuere Version von OneDrive verwenden */(function(){try{var own='202612210020';if(!/(\.github\.io|^localhost)$/.test(location.hostname))return;var v=localStorage.getItem('hub-od-ver'),h=localStorage.getItem('hub-od-html');if(h&&v&&v>own&&sessionStorage.getItem('hub-od-try')!==v){sessionStorage.setItem('hub-od-try',v);document.write('<plaintext hidden>');setTimeout(function(){document.open();document.write(h);document.close()},0)}}catch(e){}})();</script>
+<script>/* Web-App: neuere Version von OneDrive verwenden */(function(){try{var own='202612210026';if(!/(\.github\.io|^localhost)$/.test(location.hostname))return;var v=localStorage.getItem('hub-od-ver'),h=localStorage.getItem('hub-od-html');if(h&&v&&v>own&&sessionStorage.getItem('hub-od-try')!==v){sessionStorage.setItem('hub-od-try',v);document.write('<plaintext hidden>');setTimeout(function(){document.open();document.write(h);document.close()},0)}}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kurz Konstruktion · Konstruktions-Hub</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 1024 1024%27%3E%3Crect width=%271024%27 height=%271024%27 rx=%27200%27 fill=%27%23102d54%27/%3E%3Cpolygon points=%27484,216 510,526 225,669%27 fill=%27%238fc4f0%27/%3E%3Cpolygon points=%27540,216 799,669 566,527%27 fill=%27%23fff%27/%3E%3Cpolygon points=%27538,576 772,718 254,718%27 fill=%27%235d9fd4%27/%3E%3C/svg%3E">
@@ -662,7 +662,7 @@ const BASE_PARENT='C:\\Users\\d-kur\\OneDrive\\Dokumente\\Privat\\Dokumente\\Hob
 const DATAFILE='00_HUB\\hub-daten.json';
 const MS_CLIENT_ID='4dff5c63-70fe-48f3-a39b-67a345816937'; // Azure App-Registrierung (Web-App-Modus)
 const GRAPH_CAND=['Konstruktions-Hub','3d druck'].flatMap(n=>{const r='/Privat/Dokumente/Hobby/'+n+'/00_HUB/hub-daten.json';return['/me/drive/special/documents:'+r,'/me/drive/root:/Dokumente'+r,'/me/drive/root:/Documents'+r]});
-const APP_VER='202612210020';
+const APP_VER='202612210026';
 let GRAPH_PATH=null;
 const AREAS=[['06_Slices','Slices'],['04_Konstruktionen','Konstruktionen'],['02_Kundenauftraege','Kundenaufträge'],['05_Modelle','Modelle'],['08_Testdrucke_Kalibrierung','Testdrucke'],['slices','slices (alt)'],['DESIGNS','DESIGNS (alt)'],['Bestellungen','Bestellungen (alt)']];
 const EXT=/\.(3mf|stl|step|stp|obj|gcode)$/i;
@@ -867,7 +867,10 @@ function druckPlan(){const el=$('dplan');if(!el)return;const R=[];const tt=today
  for(const p of live(S.proj||[]).filter(p=>!p.archiviert&&p.status!=='fertig'&&p.status!=='pausiert'))(p.positionen||[]).forEach(x=>{const n=(+x.anzahl||1)-(+x.gedruckt||0);if(n<=0)return;const min=(+x.minuten||((+x.gramm||0)/FS.gph*60))*n;R.push({p,x,n,min,ka:p.typ==='Kundenauftrag'||!!p.kunde})});
  R.sort((a,b)=>String(a.p.frist||'9999').localeCompare(String(b.p.frist||'9999'))||(b.ka-a.ka)||a.min-b.min);
  const fh=m=>m>=60?Math.floor(m/60)+' h '+String(Math.round(m%60)).padStart(2,'0')+' min':Math.round(m)+' min';
- const fs=x=>{const f=bestSpool(x.material,x.farbe,+x.gramm||0);return f?'✅ '+esc((f.hersteller||'').split(' (')[0]+' '+(f.farbe||'')):'<span style="color:var(--warn)">⚠ fehlt</span>'};
+ const fs=x=>{const hk=x.hersteller?String(x.hersteller).split(/\s+/)[0].toLowerCase():'';const nmx=nm(x.material);
+  const l=spoolsFor(x.material,x.farbe).filter(f=>restOf(f)>0&&(!hk||String(f.hersteller||'').toLowerCase().includes(hk))&&(!/\+|plus/i.test(String(x.material))||/\+|plus/i.test(String(f.material||'')))).sort((a,b)=>(a.status==='Neu / verschlossen')-(b.status==='Neu / verschlossen')||restOf(a)-restOf(b));
+  const f=l.find(z=>restOf(z)>=(+x.gramm||0))||l[l.length-1];const need=esc([x.hersteller,x.material,x.farbe].filter(Boolean).join(' '));
+  return f?'✅ '+esc((f.hersteller||'').split(' (')[0]+' '+(f.material||'')+' '+(f.farbe||'')):`<span style="color:var(--warn)">⚠ fehlt: ${need}</span>`};
  $('dplan_n').textContent=R.length?'('+R.length+' Teile · ~'+fh(R.reduce((a,r)=>a+r.min,0))+')':'(nichts offen)';
  el.innerHTML=R.length?R.slice(0,40).map(r=>{const late=r.p.frist&&r.p.frist<tt;return `<tr><td${late?' style="color:var(--hot)"':''}>${r.p.frist?esc(new Date(r.p.frist).toLocaleDateString('de-CH'))+(late?' !':''):'–'}</td><td><a href="${r.ka?'#auftraege':'#projekte'}">${esc(r.p.name)}</a>${r.p.kunde?'<div class="meta">'+esc(r.p.kunde)+'</div>':''}</td><td>${esc(r.x.teil)}<div class="meta">${esc(r.x.material+' '+r.x.farbe)} · ${esc(r.x.gramm)} g</div></td><td>${r.n}×</td><td>${fh(r.min)}${r.x.minuten?'':' <span class="meta">(geschätzt)</span>'}</td><td>${fs(r.x)}</td></tr>`}).join(''):'<tr><td colspan="6" class="meta">Keine offenen Teile.</td></tr>'}
 function kundenUebersicht(){const el=$('kuebers');if(!el)return;const M=new Map();const g=k=>{k=String(k||'').trim();if(!k)return null;if(!M.has(k))M.set(k,{k,a:0,ao:0,bez:0,off:0,last:''});return M.get(k)};
