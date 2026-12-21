@@ -60,9 +60,22 @@ def put(rel, src, etag=None, neu=False):
         part = data[o:o + CH]
         r = requests.put(url, data=part, headers={"Content-Range": "bytes %d-%d/%d" % (o, o + len(part) - 1, len(data))}, timeout=120)
         if r.status_code not in (200, 201, 202): raise RuntimeError("Upload %d" % r.status_code)
-def children(rel):
-    r = S.get(G + q(rel) + ":/children?$top=200", timeout=30)
-    return r.json().get("value", []) if r.status_code == 200 else []
+def children(rel, streng=False):
+    """Alle Einträge eines Ordners (auch weitere Seiten). streng: Lesefehler als Unklar statt leerer Liste."""
+    out = []; url = G + q(rel) + ":/children?$top=200"
+    for _ in range(50):
+        r = S.get(url, timeout=30)
+        if r.status_code != 200:
+            if streng: raise Unklar("HTTP %d" % r.status_code)
+            return out
+        try: j = r.json()
+        except Exception:
+            if streng: raise Unklar("Ordnerliste unlesbar")
+            return out
+        out += j.get("value", []) or []; url = j.get("@odata.nextLink")
+        if not url: return out
+    if streng: raise Unklar("Ordnerliste zu lang")
+    return out
 def same(a, b):
     if not (os.path.exists(a) and os.path.exists(b)): return False
     if open(a, "rb").read() == open(b, "rb").read(): return True
@@ -107,9 +120,16 @@ def backup():
     if not d: return "FEHLER Sicherungsordner fehlt"
     da = set()
     def inhalt():
-        rr = S.get(G + q(root + "/" + day) + ":/children?$top=200", timeout=30)
-        if rr.status_code != 200: return None
-        return {c.get("name") for c in rr.json().get("value", []) if "folder" not in c and (c.get("size") is not None and c.get("size") >= (100 if str(c.get("name", "")).lower().endswith((".xlsx", ".xlsm")) else 2))}  # nur Dateien (kein gleichnamiger Ordner), nicht leer oder zu klein
+        vv = []; url = G + q(root + "/" + day) + ":/children?$top=200"
+        for _ in range(50):  # alle Seiten (eine Datei kann auf Seite 2 liegen)
+            rr = S.get(url, timeout=30)
+            if rr.status_code != 200: return None
+            try: jj = rr.json()
+            except Exception: return None
+            vv += jj.get("value", []) or []; url = jj.get("@odata.nextLink")
+            if not url: break
+        else: return None
+        return {c.get("name") for c in vv if "folder" not in c and (c.get("size") is not None and c.get("size") >= (100 if str(c.get("name", "")).lower().endswith((".xlsx", ".xlsm")) else 2))}  # nur Dateien (kein gleichnamiger Ordner), nicht leer oder zu klein
     if not neu_tag:
         da = inhalt()
         if da is None: return "FEHLER Sicherung %s: Ordner nicht lesbar – Vollständigkeit unbekannt (nächster Lauf prüft nochmals)" % day
@@ -147,11 +167,14 @@ def put_gesendet(f, gm):
     """Versandliste nur mit passender Version hochladen (keine Konfliktkopien). Wurde sie inzwischen geändert: zusammenführen und nochmals."""
     rel = "00_HUB/System/push/gesendet.json"
     for _ in range(3):
-        try: put(rel, f, gm.get("eTag") if gm else None, neu=not gm); return
+        try:
+            if gm and not gm.get("eTag"): raise RuntimeError("geändert")  # Liste vorhanden, aber ohne Version: zuerst neu lesen und zusammenführen
+            put(rel, f, gm.get("eTag") if gm else None, neu=not gm); return
         except RuntimeError as e:
             if str(e) != "geändert": raise
         cur = tempfile.mktemp(); gm = get(rel, cur)  # Lesefehler -> Ausnahme (nie ohne Versionsschutz schreiben)
         if not gm: raise RuntimeError("Versandliste fehlt nach Konflikt")
+        if not gm.get("eTag"): raise RuntimeError("Versandliste ohne Versionskennung – nicht überschrieben")
         try: a = json.load(open(f, encoding="utf-8")); c = json.load(open(cur, encoding="utf-8"))
         except Exception: raise RuntimeError("Versandliste beschädigt – nicht überschrieben")
         ids = list(dict.fromkeys(list(c.get("ids") or []) + list(a.get("ids") or [])))
@@ -186,8 +209,12 @@ def push_step():
                 "00_HUB/System/push/einstellungen.json", "00_HUB/System/push/gesendet.json"):
         m0 = get(rel, os.path.join(b, *rel.split("/")))
         if rel.endswith("gesendet.json"): gm = m0
-    for c in children("00_HUB/System/mitteilungen"):
-        if c.get("name", "").endswith(".json"): get("00_HUB/System/mitteilungen/" + c["name"], os.path.join(sysd, "mitteilungen", c["name"]))
+    try: mt = children("00_HUB/System/mitteilungen", streng=True)
+    except Unklar: return "Mitteilungen: übersprungen (Meldungsordner nicht lesbar)"  # sonst würden rote Meldungen still fehlen
+    for c in mt:
+        if c.get("name", "").endswith(".json"):
+            try: get("00_HUB/System/mitteilungen/" + c["name"], os.path.join(sysd, "mitteilungen", c["name"]))
+            except Unklar: return "Mitteilungen: übersprungen (Meldung nicht lesbar)"
     ps = os.path.join(b, "push_senden.py")
     if not get("00_HUB/System/push_senden.py", ps): return
     alt = {n: open(os.path.join(sysd, "push", n), "rb").read() if os.path.exists(os.path.join(sysd, "push", n)) else None for n in ("gesendet.json", "geraete.json")}
@@ -287,26 +314,62 @@ def fix_rest(P, M, D):
         if r: return r
     return None
 def fix_vert(P, M, D, st, ok):
-    """Rest gleichmässig auf beliebig viele Positionen verteilen – genau gleich wie fixVert in der App."""
-    n = len(P); SM = sum(M)
-    if not SM or n > 12: return None
-    t0 = max(1, -(-abs(D) // (st * SM)))
-    for t in range(t0, t0 + 41):
-        mp = {0: ([], 0)}
-        for i in range(n):
-            ks = [0]
-            for k in range(1, t + 1): ks += [-k, k]
-            nm = {}
-            for sm, (v, c) in mp.items():
-                for k in ks:
-                    if k and not ok(i, k * st): continue
-                    s2 = sm + M[i] * k * st; c2 = c + abs(k); e = nm.get(s2)
-                    if e is None or c2 < e[1]: nm[s2] = (v + [k], c2)
-            if len(nm) > 200000: return None
+    """Rest auf beliebig viele Positionen verteilen – genau gleich wie fixVert in der App (Gruppen, Binärsuche, gleichmässig)."""
+    n = len(P)
+    if not n or n > 12: return None
+    def lo0(i):
+        k = 0
+        while k > -1000000 and ok(i, (k - 1) * st): k -= 1
+        return k
+    L = [lo0(i) for i in range(n)]
+    grp = []
+    for i in range(n):
+        g = next((x for x in grp if x["m"] == M[i] and x["lo"] == L[i]), None)
+        if g is None: g = {"m": M[i], "lo": L[i], "ix": []}; grp.append(g)
+        g["ix"].append(i)
+    SM = sum(M)
+    if not SM: return None
+    def dp(t):
+        mp = {0: (0, [])}
+        for gk, g in enumerate(grp):
+            c = len(g["ix"]); a = c * max(g["lo"], -t); b = c * t; nm = {}
+            if gk == len(grp) - 1:  # letzte Gruppe direkt ausrechnen
+                bst = None
+                for sm, (cc, KK) in mp.items():
+                    z = D - sm; dv = g["m"] * st
+                    if z % dv != 0: continue
+                    K = z // dv
+                    if K < a or K > b: continue
+                    c2 = cc + abs(K)
+                    if bst is None or c2 < bst[0]: bst = (c2, KK + [K])
+                return bst
+            if len(mp) * (b - a + 1) > 2000000: return "gross"  # Rechenaufwand begrenzen (gleiche Grenze wie die App)
+            for sm, (cc, KK) in mp.items():
+                for K in range(a, b + 1):
+                    s2 = sm + g["m"] * K * st; c2 = cc + abs(K); e = nm.get(s2)
+                    if e is None or c2 < e[0]: nm[s2] = (c2, KK + [K])
+            if len(nm) > 200000: return "gross"
             mp = nm
-        z = mp.get(D)
-        if z: return [k * st for k in z[0]]
-    return None
+        return mp.get(D)
+    lo = max(1, -(-abs(D) // (st * SM))); hi = max(lo, -(-abs(D) // st) + max(M) + 1)
+    if hi > 200000: return None
+    t = lo; prev = lo - 1; best = None
+    while True:  # von unten verdoppeln (wie die App)
+        r = dp(t)
+        if r == "gross": return None
+        if r: best = r; break
+        if t >= hi: return None
+        prev = t; t = min(hi, t * 2)
+    hi = t; lo = prev + 1
+    while lo < hi:
+        mid = (lo + hi) // 2; r = dp(mid)
+        if r and r != "gross": hi = mid; best = r
+        else: lo = mid + 1
+    out = [0] * n
+    for k, g in enumerate(grp):
+        K = best[1][k]; c = len(g["ix"]); q = int(K / c); r = K - q * c; sg = (r > 0) - (r < 0)
+        for j, i in enumerate(g["ix"]): out[i] = (q + (sg if j < abs(r) else 0)) * st
+    return out if all(ok(i, v) for i, v in enumerate(out)) and sum(v * M[i] for i, v in enumerate(out)) == D else None
 def positionen(p, fil):
     pos = [x for x in (p.get("positionen") or []) if (_n(x.get("anzahl")) or 1) > 0]
     if not pos: raise ValueError("Keine Teile im Projekt")  # gleiche Prüfungen wie invPositions in der App
@@ -326,7 +389,7 @@ def positionen(p, fil):
     vk = p.get("verkaufspreis"); fix = _n(vk) if vk not in (None, "") else None
     if fix is not None:
         su = sum(r["u"] * r["menge"] for r in rows) or 1
-        for r in rows: r["preis"] = _jr(r["u"] * fix / su * 20) / 20
+        for r in rows: r["preis"] = _jr(_jr(r["u"] * fix / su * 20 * 1e9) / 1e9) / 20  # wie die App: Rechenungenauigkeit vor dem Runden entfernen
         T = _jr(fix * 100); P = [_jr(r["preis"] * 100) for r in rows]; M = [int(r["menge"]) if float(r["menge"]).is_integer() else r["menge"] for r in rows]
         D = T - sum(P[i] * M[i] for i in range(len(rows)))
         if D:
@@ -376,11 +439,13 @@ def rg_step(w, hubfile):
     """Liest hub-daten (Ergebnis von hub_sync), trägt fertige Offerten/Rechnungen ein und legt Aufträge fürs Rechnungstool ab.
     Die Windows-Automatik am Laptop erstellt daraus Offerte + Rechnung im Excel. Gibt (geändert, Anzahl neue Aufträge, Anzahl übernommen) zurück."""
     d = json.load(open(hubfile, encoding="utf-8")); now = int(time.time() * 1000); fil = d.get("filaments") or []
-    changed = False; RG_UNKLAR.clear(); RG_JOBS.clear(); RG_Z.update(neu=0, uebern=0)
+    changed = False; RG_UNKLAR.clear(); RG_JOBS.clear(); RG_Z.update(neu=0, uebern=0, unlesbar=0)
     for p in d.get("projects") or []:
         if p.get("geloescht") or not rg_faehig(p) or not str(p.get("kunde") or "").strip(): continue
         try: changed = _rg_eins(p, d, w, now, fil) or changed
         except Unklar: RG_UNKLAR.append(p["id"]); continue  # OneDrive gerade nicht lesbar: dieses Projekt nicht anfassen (nie «Datei fehlt» annehmen)
+        except Exception:
+            rg_zurueck(w); raise  # z. B. Upload eines späteren Auftrags gescheitert: schon abgelegte Aufträge dieses Laufs zurückziehen (sonst Datei ohne Anfrage im Hub)
     if changed: json.dump(d, open(hubfile, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     return changed, RG_Z["neu"], RG_Z["uebern"]
 RG_UNKLAR = []; RG_Z = {"neu": 0, "uebern": 0}; RG_JOBS = []
@@ -388,13 +453,19 @@ def rg_zurueck(w):
     """Hub-Stand konnte nicht gespeichert werden: in diesem Lauf abgelegte Aufträge als abgebrochen markieren (sonst Auftrag ohne Anfrage im Hub)."""
     for rel, a in RG_JOBS:
         try:
+            cur = os.path.join(w, "stc_%d.json" % abs(hash(rel))); m = get(rel, cur)
+            if not m: continue
+            try: c = json.load(open(cur, encoding="utf-8-sig"))
+            except Exception: continue
+            if c.get("anfrage") != a.get("anfrage") or c.get("job_id") != a.get("job_id") or c.get("abgebrochen"): continue  # inzwischen ein neuerer Auftrag (anderes Gerät): nicht anfassen
             f = os.path.join(w, "storno_%d.json" % abs(hash(rel))); json.dump({**a, "abgebrochen": True, "grund": "Hub-Stand nicht gespeichert"}, open(f, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-            put(rel, f)  # eben selbst abgelegt: mit Abbruchmarke überschreiben
+            put(rel, f, m.get("eTag"))  # nur genau diese Fassung überschreiben (sonst 412)
         except Exception: pass
     RG_JOBS.clear()
 def hub_voll(alt, neu):
     """Ergebnis des Listen-Abgleichs vollständig? Alle Datenarten als Listen, keine doppelten oder fehlenden IDs, jeder Eintrag ein Objekt."""
-    try: a = json.load(open(alt, encoding="utf-8-sig")); n = json.load(open(neu, encoding="utf-8-sig"))
+    def _streng(c): raise ValueError("ungültige Zahl " + c)  # NaN/Infinity sind kein gültiges JSON (die App lehnt sie ab)
+    try: a = json.load(open(alt, encoding="utf-8-sig"), parse_constant=_streng); n = json.load(open(neu, encoding="utf-8-sig"), parse_constant=_streng)
     except Exception: return "kein gültiges JSON"
     if not isinstance(n, dict): return "kein Objekt"
     for k, v in a.items():
@@ -408,7 +479,10 @@ def hub_voll(alt, neu):
         if weg: return "%s: %d Einträge fehlen" % (k, len(weg))
         leer = [x for x in nv if len([f for f in x if f not in ("id", "geaendert", "_ft")]) == 0 and any(isinstance(y, dict) and str(y.get("id")) == str(x["id"]) and len([f for f in y if f not in ("id", "geaendert", "_ft")]) for y in v)]
         if leer: return "%s: %d Einträge ohne Inhalt" % (k, len(leer))
-    if isinstance(a.get("printer"), dict) and not isinstance(n.get("printer"), dict): return "Druckerstatus fehlt"
+        altids = {str(y.get("id")) for y in v if isinstance(y, dict)}
+        if any(str(x["id"]) not in altids and len([f for f in x if f not in ("id", "geaendert", "_ft")]) == 0 for x in nv): return "%s: neuer Eintrag nur mit ID" % k
+    if n.get("printer") is not None and not isinstance(n.get("printer"), dict): return "Druckerstatus ungültig"
+    if isinstance(a.get("printer"), dict) and a.get("printer") and not (isinstance(n.get("printer"), dict) and n.get("printer")): return "Druckerstatus fehlt"
     return None
 def _rg_eins(p, d, w, now, fil):
     changed = False
@@ -421,12 +495,17 @@ def _rg_eins(p, d, w, now, fil):
     if p.get("rg_anfrage"):
         f = os.path.join(w, "rg_%s.json" % re.sub(r"[^\w\-]", "_", p["id"]))
         if get("00_HUB/System/rechnungen/erledigt/%s.ergebnis.json" % p["id"], f):
-            try: e = json.loads(open(f, encoding="utf-8-sig").read())
+            try: e = json.loads(open(f, encoding="utf-8-sig").read(), parse_constant=lambda c: (_ for _ in ()).throw(ValueError(c)))
             except Exception: e = None
+            if not isinstance(e, dict):  # Rückmeldung vorhanden, aber unlesbar: sichtbar machen statt 48 h still zu warten
+                t = "Rückmeldung des Rechnungstools ist unlesbar (kein gültiges JSON) – nichts übernommen, bitte im Rechnungstool prüfen."
+                if p.get("rg_fehler") != t: p["rg_fehler"] = t; p["rg_fehler_t"] = now; p["geaendert"] = now; changed = True
+                RG_Z["unlesbar"] = RG_Z.get("unlesbar", 0) + 1
+                return changed
             if e and e.get("anfrage") is not None and int(e.get("anfrage") or 0) >= int(p["rg_anfrage"]):
                 ek = e.get("kunde"); ekn = ek.get("name") if isinstance(ek, dict) else ek
                 hat_beleg = bool((e.get("ok") and e.get("nr")) or e.get("offerte"))
-                falsch = int(e.get("anfrage") or 0) != int(p["rg_anfrage"]) or e.get("job_id") != p["id"] or (p.get("rg_art") and e.get("art") and e.get("art") != p.get("rg_art")) or \
+                falsch = int(e.get("anfrage") or 0) != int(p["rg_anfrage"]) or e.get("job_id") != p["id"] or (p.get("rg_art") and e.get("art") != p.get("rg_art")) or (e.get("sig") and p.get("rg_anfrage_sig") and "unbekannt" not in (e.get("sig"), p.get("rg_anfrage_sig")) and e.get("sig") != p.get("rg_anfrage_sig")) or \
                     (hat_beleg and (not str(ekn or "").strip() or _kn(ekn) != _kn(p.get("kunde")))) or (not hat_beleg and str(ekn or "").strip() and _kn(ekn) != _kn(p.get("kunde")))
                 if falsch:  # Ergebnis gehört zu einer anderen Anfrage oder einem anderen Kunden: nichts übernehmen, Hinweis statt fremder Belege
                     p["rg_fehler"] = "Rückmeldung des Rechnungstools passt nicht zu dieser Anfrage oder diesem Kunden – nichts übernommen. Bitte Offerte/Rechnung neu anstossen."; p["rg_fehler_t"] = now
@@ -440,8 +519,9 @@ def _rg_eins(p, d, w, now, fil):
                 art = p.get("rg_art") or e.get("art") or "beide"; w_of, w_rg = art != "rechnung", art != "offerte"  # nur übernehmen, was angefordert war
                 fe_x = []
                 if not w_of and e.get("offerte"): e["offerte"] = None
+                if e.get("offerte") and not (isinstance(e["offerte"], dict) and str(e["offerte"].get("nr") or "").strip()): fe_x.append("Offerte: Rückmeldung ohne Nummer – nicht übernommen"); e["offerte"] = None
                 if not w_rg and e.get("nr"): fe_x.append("Rechnung: angefordert war nur eine Offerte – Rechnung %s nicht übernommen" % e.get("nr")); e["ok"] = False; e["nr"] = None
-                if w_of and not e.get("offerte") and not e.get("offerte_fehler"): fe_x.append("Offerte: Rückmeldung ohne Beleg und ohne Fehlermeldung")
+                if w_of and not e.get("offerte") and not e.get("offerte_fehler") and not any(x.startswith("Offerte:") for x in fe_x): fe_x.append("Offerte: Rückmeldung ohne Beleg und ohne Fehlermeldung")
                 if w_rg and not (e.get("ok") and e.get("nr")) and not e.get("fehler"): fe_x.append("Rechnung: Rückmeldung ohne Beleg und ohne Fehlermeldung")
                 if e.get("offerte"):
                     o = e["offerte"]; p.update(offerte_nr=o.get("nr"), offerte_betrag=o.get("total"), offerte_pdf=o.get("pdf"), offerte_datum=o.get("datum"), offerte_gueltig=o.get("gueltig"), rg_sig_of=sg)
@@ -462,9 +542,14 @@ def _rg_eins(p, d, w, now, fil):
     # Ergebnis eines früheren Auftrags liegt schon vor (Hub-Stand wurde damals nicht gespeichert): übernehmen statt neu bestellen
     fe0 = os.path.join(w, "rgalt_%s.json" % re.sub(r"[^\w\-]", "_", p["id"]))
     if get("00_HUB/System/rechnungen/erledigt/%s.ergebnis.json" % p["id"], fe0):
-        try: e0 = json.loads(open(fe0, encoding="utf-8-sig").read())
+        try: e0 = json.loads(open(fe0, encoding="utf-8-sig").read(), parse_constant=lambda c: (_ for _ in ()).throw(ValueError(c)))
         except Exception: e0 = None
-        alte = {b.get("rechnung_nr") for b in (p.get("belege_alt") or [])} | {b.get("offerte_nr") for b in (p.get("belege_alt") or [])}
+        if not isinstance(e0, dict):  # Rückmeldung da, aber unlesbar: keinen zweiten Auftrag erzeugen, sondern sichtbar machen
+            t = "Rückmeldung des Rechnungstools ist unlesbar (kein gültiges JSON) – kein neuer Auftrag, bitte im Rechnungstool prüfen."
+            RG_Z["unlesbar"] = RG_Z.get("unlesbar", 0) + 1
+            if p.get("rg_fehler") != t: p["rg_fehler"] = t; p["rg_fehler_t"] = now; p["rg_auto_versuch"] = now; p["geaendert"] = now; changed = True
+            return changed
+        alte = ({b.get("rechnung_nr") for b in (p.get("belege_alt") or [])} | {b.get("offerte_nr") for b in (p.get("belege_alt") or [])}) - {None, ""}  # leere Nummern zählen nicht als archivierter Beleg
         k0 = (e0 or {}).get("kunde"); k0 = k0.get("name") if isinstance(k0, dict) else k0
         beleg0 = bool(e0 and ((e0.get("ok") and e0.get("nr")) or e0.get("offerte")))
         if beleg0 and e0.get("anfrage") is not None and e0.get("job_id") == p["id"] and _kn(k0) == _kn(p["kunde"]) \
@@ -482,7 +567,13 @@ def _rg_eins(p, d, w, now, fil):
                "betreff": p.get("name"), "positionen": pos, "rabatt": None, **({} if adr.get("strasse") else {"nur_bekannt": True})}
     f = os.path.join(w, "auftrag_%d.json" % RG_Z["neu"])
     json.dump(auftrag, open(f, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    put("00_HUB/System/rechnungen/%s.json" % p["id"], f); RG_JOBS.append(("00_HUB/System/rechnungen/%s.json" % p["id"], auftrag))
+    rel_j = "00_HUB/System/rechnungen/%s.json" % p["id"]
+    if meta(rel_j): return changed  # inzwischen hat ein anderes Gerät einen Auftrag abgelegt: nie überschreiben
+    try: put(rel_j, f, **({"neu": True} if "neu" in getattr(put, "__code__", put).co_varnames else {}))  # nur anlegen, nie eine vorhandene Datei ersetzen
+    except RuntimeError as x:
+        if str(x) == "geändert": return changed  # gleichzeitig angelegt (409): den fremden Auftrag stehen lassen
+        raise
+    RG_JOBS.append((rel_j, auftrag))
     p["rg_anfrage"] = now; p["rg_art"] = "beide"; p["rg_anfrage_sig"] = sg_now; p["rg_auto_versuch"] = now; p["geaendert"] = now; changed = True; RG_Z["neu"] += 1
     return changed
 
@@ -578,8 +669,8 @@ def main():
             for nm, iid, _ in extra:
                 S.patch("https://graph.microsoft.com/v1.0/me/drive/items/" + iid, json={"parentReference": {"id": dz["id"]}, "name": nm.replace(".json", "_%d.json" % int(time.time()))}, timeout=30)
     fehler = "Listen-Abgleich FEHLER" in bericht
-    txt = "; ".join(t for t in ["Listen-Abgleich mit Fehler" if fehler else "", "" if bk_ok else str(BK), ("Offerte/Rechnung: Fehler (%s) – nächster Lauf versucht es nochmals" % rg_err) if rg_err else "", ("Offerte/Rechnung: OneDrive bei %d Auftrag/Aufträgen nicht lesbar – nächster Lauf" % len(RG_UNKLAR)) if RG_UNKLAR else ""] if t) or "ok"
-    log({"zeit": datetime.now(timezone.utc).isoformat(), "ok": not fehler and bk_ok and not rg_err and not RG_UNKLAR, "hochgeladen": up, "konfliktkopien": len(extra), **({"rechnungsauftraege": rg_neu} if rg_neu else {}), **({"rechnungen_uebernommen": rg_ue} if rg_ue else {}), "text": txt, **({"backup": BK} if BK else {})})
+    txt = "; ".join(t for t in ["Listen-Abgleich mit Fehler" if fehler else "", "" if bk_ok else str(BK), ("Offerte/Rechnung: Fehler (%s) – nächster Lauf versucht es nochmals" % rg_err) if rg_err else "", ("Offerte/Rechnung: OneDrive bei %d Auftrag/Aufträgen nicht lesbar – nächster Lauf" % len(RG_UNKLAR)) if RG_UNKLAR else "", ("Offerte/Rechnung: %d Rückmeldung(en) unlesbar – im Hub als Fehler markiert" % (globals().get("RG_Z") or {}).get("unlesbar", 0)) if (globals().get("RG_Z") or {}).get("unlesbar") else ""] if t) or "ok"
+    log({"zeit": datetime.now(timezone.utc).isoformat(), "ok": not fehler and bk_ok and not rg_err and not RG_UNKLAR and not (globals().get("RG_Z") or {}).get("unlesbar"), "hochgeladen": up, "konfliktkopien": len(extra), **({"rechnungsauftraege": rg_neu} if rg_neu else {}), **({"rechnungen_uebernommen": rg_ue} if rg_ue else {}), "text": txt, **({"backup": BK} if BK else {})})
     try: pm = push_step()
     except Exception: pm = "Mitteilungen: Fehler"
     if pm and (str(pm).startswith("Mitteilungen: Fehler") or str(pm).startswith("Mitteilungen: übersprungen")):  # Versand gescheitert oder unklar: eigener roter Eintrag, damit der Lauf nicht grün erscheint
