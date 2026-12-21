@@ -163,6 +163,11 @@ def _kg(fil, mat, farbe):
             return _n(f["preis"]) / ((_n(f.get("netto")) or 1000) / 1000)
     m = str(mat or "").lower()
     return 35 if "tpu" in m else 30 if "asa" in m else 28 if ("silk" in m or "matt" in m) else 25 if ("petg" in m or "pla" in m) else 30
+def _kgx(fil, x):
+    if x.get("spule"):  # feste Spule: deren Preis zählt (wie die App)
+        for f in fil:
+            if f.get("id") == x["spule"] and f.get("preis"): return _n(f["preis"]) / ((_n(f.get("netto")) or 1000) / 1000)
+    return _kg(fil, x.get("material"), x.get("farbe"))
 def ptyp(p): return p.get("preistyp") or ("Nur Filament" if re.search("nur filament", str(p.get("abrechnung") or ""), re.I) else "Freunde")
 def ceil05(v): return math.ceil(_jr(v * 1000) / 1000 / FS["rund"]) * FS["rund"]
 def ready(p):
@@ -172,7 +177,7 @@ def positionen(p, fil):
     pos = [x for x in (p.get("positionen") or []) if (_n(x.get("anzahl")) or 1) > 0]
     t = ptyp(p); stk = sum((_n(x.get("anzahl")) or 1) for x in pos); rows = []
     for x in pos:
-        n = _n(x.get("anzahl")) or 1; g = _n(x.get("gramm")); kg = _kg(fil, x.get("material"), x.get("farbe"))
+        n = _n(x.get("anzahl")) or 1; g = _n(x.get("gramm")); kg = _kgx(fil, x)
         h = _n(x.get("minuten")) / 60 if _n(x.get("minuten")) else g / FS["gph"]
         filk = g / 1000 * kg; mat = g * (1 + FS["fehl"]) / 1000 * kg; kost = mat + h * FS["kw"] * FS["strom"] + h * FS["masch"]; arb = (FS["nach"] + FS["einr"] / stk) / 60
         u = filk if t == "Nur Filament" else kost if t == "Material (ohne Lohn)" else kost + arb * FS["freunde"] if t == "Freunde" else kost + arb * FS["gewerbe"]
@@ -181,7 +186,7 @@ def positionen(p, fil):
         tl = str(x.get("teil") or "Teil")
         rows.append({"beschreibung": (tl[:max(20, 89 - len(suf))] + "…" if len(tl) + len(suf) > 90 else tl) + suf, "menge": n, "u": u})
     vk = p.get("verkaufspreis"); fix = _n(vk) if vk not in (None, "") else None
-    if fix:
+    if fix is not None:
         su = sum(r["u"] * r["menge"] for r in rows) or 1
         for r in rows: r["preis"] = _jr(r["u"] * fix / su * 20) / 20
         diff = _jr((fix - sum(r["preis"] * r["menge"] for r in rows)) * 100) / 100
@@ -215,12 +220,12 @@ def rg_step(w, hubfile):
                 except Exception: e = None
                 if e and e.get("anfrage") is not None and int(e.get("anfrage") or 0) >= int(p["rg_anfrage"]):
                     if e.get("offerte"):
-                        o = e["offerte"]; p.update(offerte_nr=o.get("nr"), offerte_betrag=o.get("total"), offerte_pdf=o.get("pdf"), offerte_datum=o.get("datum"), offerte_gueltig=o.get("gueltig"), rg_sig=sig(p))
+                        o = e["offerte"]; p.update(offerte_nr=o.get("nr"), offerte_betrag=o.get("total"), offerte_pdf=o.get("pdf"), offerte_datum=o.get("datum"), offerte_gueltig=o.get("gueltig"), rg_sig=p.get("rg_anfrage_sig") or sig(p))
                     if e.get("ok") and e.get("nr"):
-                        p.update(rechnung="erstellt", rechnung_nr=e.get("nr"), rechnung_betrag=e.get("total"), rechnung_pdf=e.get("pdf"), rechnung_datum=e.get("datum"), rg_sig=sig(p))
+                        p.update(rechnung="erstellt", rechnung_nr=e.get("nr"), rechnung_betrag=e.get("total"), rechnung_pdf=e.get("pdf"), rechnung_datum=e.get("datum"), rg_sig=p.get("rg_anfrage_sig") or sig(p))
                     fe = [x for x in (("Offerte: " + str(e["offerte_fehler"])) if e.get("offerte_fehler") else None, ("Rechnung: " + str(e["fehler"])) if (not e.get("ok") and e.get("fehler")) else None) if x]
                     p["rg_fehler"] = " · ".join(fe)[:250] if fe else None
-                    p["rg_anfrage"] = None; p["rg_art"] = None; p["geaendert"] = now; changed = True; uebern += 1
+                    p["rg_anfrage"] = None; p["rg_art"] = None; p["rg_anfrage_sig"] = None; p["geaendert"] = now; changed = True; uebern += 1
             continue
         # 2. Neuer Kundenauftrag, alle Teile geslict -> Auftrag Offerte + Rechnung
         if p.get("offerte_nr") or p.get("rechnung_nr") or p.get("rg_auto_aus") or _erst(p) < RG_AB or not ready(p): continue
@@ -234,7 +239,7 @@ def rg_step(w, hubfile):
         f = os.path.join(w, "auftrag_%d.json" % neu)
         json.dump(auftrag, open(f, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
         put("00_HUB/System/rechnungen/%s.json" % p["id"], f)
-        p["rg_anfrage"] = now; p["rg_auto_versuch"] = now; p["geaendert"] = now; changed = True; neu += 1
+        p["rg_anfrage"] = now; p["rg_anfrage_sig"] = sig(p); p["rg_auto_versuch"] = now; p["geaendert"] = now; changed = True; neu += 1
     if changed: json.dump(d, open(hubfile, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     return changed, neu, uebern
 
