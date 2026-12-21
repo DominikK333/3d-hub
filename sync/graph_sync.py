@@ -37,21 +37,20 @@ def get(rel, dest):
     m = meta(rel)
     if not m: return None
     r = S.get(G + q(rel) + ":/content", timeout=120)
-    if r.status_code == 404: return None
-    if r.status_code != 200: raise Unklar("HTTP %d" % r.status_code)
+    if r.status_code != 200: raise Unklar("HTTP %d" % r.status_code)  # Metadaten da, Inhalt nicht lesbar (auch 404): unklar, nie «fehlt»
     with open(dest, "wb") as f: f.write(r.content)
     ts = datetime.fromisoformat(m["lastModifiedDateTime"].replace("Z", "+00:00")).timestamp()
     os.utime(dest, (ts, ts))
     return m
 class Unklar(RuntimeError):
     """OneDrive hat nicht geantwortet (z. B. HTTP 503): NICHT als «Datei fehlt» behandeln."""
-def put(rel, src, etag=None):
+def put(rel, src, etag=None, neu=False):
     data = open(src, "rb").read()
     h = {"Content-Type": "application/octet-stream"}
     if etag: h["If-Match"] = etag
     if len(data) <= 3_900_000:
-        r = S.put(G + q(rel) + ":/content", data=data, headers=h, timeout=120)
-        if r.status_code == 412: raise RuntimeError("geändert")
+        r = S.put(G + q(rel) + ":/content" + ("?@microsoft.graph.conflictBehavior=fail" if neu and not etag else ""), data=data, headers=h, timeout=120)
+        if r.status_code in (409, 412): raise RuntimeError("geändert")
         if r.status_code not in (200, 201): raise RuntimeError("Upload %d" % r.status_code)
         return
     s = S.post(G + q(rel) + ":/createUploadSession", json={"item": {"@microsoft.graph.conflictBehavior": "replace"}}, headers={"If-Match": etag} if etag else {}, timeout=30)
@@ -110,7 +109,7 @@ def backup():
     def inhalt():
         rr = S.get(G + q(root + "/" + day) + ":/children?$top=200", timeout=30)
         if rr.status_code != 200: return None
-        return {c.get("name") for c in rr.json().get("value", []) if "folder" not in c and (c.get("size") is None or c.get("size") > 0)}  # nur Dateien (kein gleichnamiger Ordner), nicht leer
+        return {c.get("name") for c in rr.json().get("value", []) if "folder" not in c and (c.get("size") is not None and c.get("size") >= (100 if str(c.get("name", "")).lower().endswith((".xlsx", ".xlsm")) else 2))}  # nur Dateien (kein gleichnamiger Ordner), nicht leer oder zu klein
     if not neu_tag:
         da = inhalt()
         if da is None: return "FEHLER Sicherung %s: Ordner nicht lesbar – Vollständigkeit unbekannt (nächster Lauf prüft nochmals)" % day
@@ -132,7 +131,7 @@ def backup():
             ist = inhalt()
             if ist is not None and soll - set(fehlt) <= ist: break
         if ist is None: return "FEHLER Sicherung %s: Ordner nach dem Kopieren nicht lesbar – Vollständigkeit unbekannt" % day
-        fehlt = sorted(soll - ist); n = len(soll) - len(fehlt) - len(da)
+        fehlt = sorted(soll - ist); n = len(soll) - len(fehlt) - len(set(da) & soll)  # fremde Dateien im Ordner zählen nicht
     if neu_tag:
         alt = [c for c in children(root) if "folder" in c and len(c.get("name", "")) == 10 and c["name"] < (now.date() - __import__("datetime").timedelta(days=30)).isoformat()]
         if alt:
@@ -148,7 +147,7 @@ def put_gesendet(f, gm):
     """Versandliste nur mit passender Version hochladen (keine Konfliktkopien). Wurde sie inzwischen geändert: zusammenführen und nochmals."""
     rel = "00_HUB/System/push/gesendet.json"
     for _ in range(3):
-        try: put(rel, f, gm.get("eTag") if gm else None); return
+        try: put(rel, f, gm.get("eTag") if gm else None, neu=not gm); return
         except RuntimeError as e:
             if str(e) != "geändert": raise
         cur = tempfile.mktemp(); gm = get(rel, cur)  # Lesefehler -> Ausnahme (nie ohne Versionsschutz schreiben)
@@ -156,9 +155,11 @@ def put_gesendet(f, gm):
         try: a = json.load(open(f, encoding="utf-8")); c = json.load(open(cur, encoding="utf-8"))
         except Exception: raise RuntimeError("Versandliste beschädigt – nicht überschrieben")
         ids = list(dict.fromkeys(list(c.get("ids") or []) + list(a.get("ids") or [])))
-        zu = {**dict(c.get("zugestellt") or {}), **dict(a.get("zugestellt") or {})}
+        zc, za = dict(c.get("zugestellt") or {}), dict(a.get("zugestellt") or {})
+        zu = {k: (max(zc[k], za[k]) if k in zc and k in za and isinstance(zc[k], (int, float)) and isinstance(za[k], (int, float)) else za.get(k, zc.get(k))) for k in set(zc) | set(za)}  # je Eintrag der neuere Zeitwert
         teil = {k: sorted(set(c.get("teil", {}).get(k, [])) | set(a.get("teil", {}).get(k, []))) for k in set(c.get("teil") or {}) | set(a.get("teil") or {}) if k not in set(ids)}
-        json.dump({**c, **a, "ids": ids[-1000:], "zugestellt": dict(sorted(zu.items(), key=lambda kv: kv[1])[-300:]), "teil": teil}, open(f, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        oben = {k: (max(c[k], a[k]) if k in c and k in a and isinstance(c[k], (int, float)) and isinstance(a[k], (int, float)) and not isinstance(c[k], bool) else a.get(k, c.get(k))) for k in set(c) | set(a) if k not in ("ids", "zugestellt", "teil")}  # z. B. «zuletzt»: nie zurück auf einen älteren Wert
+        json.dump({**oben, "ids": ids[-1000:], "zugestellt": dict(sorted(zu.items(), key=lambda kv: kv[1])[-300:]), "teil": teil}, open(f, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     raise RuntimeError("Versandliste dreimal gleichzeitig geändert")
 
 def push_step():
@@ -171,14 +172,14 @@ def push_step():
     if hbm:
         try:
             if time.time() * 1000 - json.load(open(hb, encoding="utf-8-sig")).get("laptop", 0) < 20 * 60000: return
-        except Exception: pass
+        except Exception: return "Mitteilungen: übersprungen (Laptop-Status nicht lesbar)"
     # Ein Absender: läuft die Windows-Automatik am Laptop (Lauf in den letzten 45 Min), sendet sie selbst – sonst entstehen zwei Versandlisten
     try: am = meta("00_HUB/System/automatik_log.txt")
     except Unklar: return "Mitteilungen: übersprungen (Laptop-Status nicht lesbar)"  # im Zweifel nicht zweiter Absender
     if am:
-        try:
-            if time.time() - datetime.fromisoformat(am["lastModifiedDateTime"].replace("Z", "+00:00")).timestamp() < 45 * 60: return "Laptop sendet selbst"
-        except Exception: pass
+        try: t_am = datetime.fromisoformat(am["lastModifiedDateTime"].replace("Z", "+00:00")).timestamp()
+        except Exception: return "Mitteilungen: übersprungen (Zeit der Windows-Automatik unbekannt)"  # im Zweifel nicht zweiter Absender
+        if time.time() - t_am < 45 * 60: return "Laptop sendet selbst"
     if not get("00_HUB/System/push/geraete.json", os.path.join(sysd, "push", "geraete.json")): return
     gm = None
     for rel in ("00_HUB/hub-daten.json", "00_HUB/System/automatik_log.txt", "00_HUB/System/github_abgleich_log.json", "00_HUB/System/cloud/cloud_log.json",
@@ -229,7 +230,7 @@ def _kg(fil, mat, farbe):
 def _kgx(fil, x):
     if x.get("spule"):  # feste Spule: deren Preis zählt (wie die App)
         for f in fil:
-            if f.get("id") == x["spule"] and f.get("preis"): return _n(f["preis"]) / ((_n(f.get("netto")) or 1000) / 1000)
+            if f.get("id") == x["spule"] and f.get("preis") and not f.get("geloescht"): return _n(f["preis"]) / ((_n(f.get("netto")) or 1000) / 1000)
     return _kg(fil, x.get("material"), x.get("farbe"))
 def ptyp(p): return p.get("preistyp") or ("Nur Filament" if re.search("nur filament", str(p.get("abrechnung") or ""), re.I) else "Freunde")
 def ceil05(v): return math.ceil(_jr(v * 1000) / 1000 / FS["rund"]) * FS["rund"]
@@ -281,6 +282,30 @@ def fix_rest(P, M, D):
                                 if not al or abs(al) > K * st or not ok(i, ai) or not ok(j, aj) or not ok(l, al): continue
                                 take([i, j, l], [ai, aj, al])
         if best[0]: return best[0][1]
+    for st in ([5, 1] if D % 5 == 0 else [1]):
+        r = fix_vert(P, M, D, st, ok)
+        if r: return r
+    return None
+def fix_vert(P, M, D, st, ok):
+    """Rest gleichmässig auf beliebig viele Positionen verteilen – genau gleich wie fixVert in der App."""
+    n = len(P); SM = sum(M)
+    if not SM or n > 12: return None
+    t0 = max(1, -(-abs(D) // (st * SM)))
+    for t in range(t0, t0 + 41):
+        mp = {0: ([], 0)}
+        for i in range(n):
+            ks = [0]
+            for k in range(1, t + 1): ks += [-k, k]
+            nm = {}
+            for sm, (v, c) in mp.items():
+                for k in ks:
+                    if k and not ok(i, k * st): continue
+                    s2 = sm + M[i] * k * st; c2 = c + abs(k); e = nm.get(s2)
+                    if e is None or c2 < e[1]: nm[s2] = (v + [k], c2)
+            if len(nm) > 200000: return None
+            mp = nm
+        z = mp.get(D)
+        if z: return [k * st for k in z[0]]
     return None
 def positionen(p, fil):
     pos = [x for x in (p.get("positionen") or []) if (_n(x.get("anzahl")) or 1) > 0]
@@ -351,14 +376,40 @@ def rg_step(w, hubfile):
     """Liest hub-daten (Ergebnis von hub_sync), trägt fertige Offerten/Rechnungen ein und legt Aufträge fürs Rechnungstool ab.
     Die Windows-Automatik am Laptop erstellt daraus Offerte + Rechnung im Excel. Gibt (geändert, Anzahl neue Aufträge, Anzahl übernommen) zurück."""
     d = json.load(open(hubfile, encoding="utf-8")); now = int(time.time() * 1000); fil = d.get("filaments") or []
-    changed = False; RG_UNKLAR.clear(); RG_Z.update(neu=0, uebern=0)
+    changed = False; RG_UNKLAR.clear(); RG_JOBS.clear(); RG_Z.update(neu=0, uebern=0)
     for p in d.get("projects") or []:
         if p.get("geloescht") or not rg_faehig(p) or not str(p.get("kunde") or "").strip(): continue
         try: changed = _rg_eins(p, d, w, now, fil) or changed
         except Unklar: RG_UNKLAR.append(p["id"]); continue  # OneDrive gerade nicht lesbar: dieses Projekt nicht anfassen (nie «Datei fehlt» annehmen)
     if changed: json.dump(d, open(hubfile, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     return changed, RG_Z["neu"], RG_Z["uebern"]
-RG_UNKLAR = []; RG_Z = {"neu": 0, "uebern": 0}
+RG_UNKLAR = []; RG_Z = {"neu": 0, "uebern": 0}; RG_JOBS = []
+def rg_zurueck(w):
+    """Hub-Stand konnte nicht gespeichert werden: in diesem Lauf abgelegte Aufträge als abgebrochen markieren (sonst Auftrag ohne Anfrage im Hub)."""
+    for rel, a in RG_JOBS:
+        try:
+            f = os.path.join(w, "storno_%d.json" % abs(hash(rel))); json.dump({**a, "abgebrochen": True, "grund": "Hub-Stand nicht gespeichert"}, open(f, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+            put(rel, f)  # eben selbst abgelegt: mit Abbruchmarke überschreiben
+        except Exception: pass
+    RG_JOBS.clear()
+def hub_voll(alt, neu):
+    """Ergebnis des Listen-Abgleichs vollständig? Alle Datenarten als Listen, keine doppelten oder fehlenden IDs, jeder Eintrag ein Objekt."""
+    try: a = json.load(open(alt, encoding="utf-8-sig")); n = json.load(open(neu, encoding="utf-8-sig"))
+    except Exception: return "kein gültiges JSON"
+    if not isinstance(n, dict): return "kein Objekt"
+    for k, v in a.items():
+        if not isinstance(v, list): continue
+        nv = n.get(k)
+        if not isinstance(nv, list): return "%s fehlt" % k
+        if any(not isinstance(x, dict) or x.get("id") in (None, "") for x in nv): return "%s: ungültige Einträge" % k
+        ids = [str(x["id"]) for x in nv]
+        if len(ids) != len(set(ids)): return "%s: doppelte IDs" % k
+        weg = {str(x.get("id")) for x in v if isinstance(x, dict)} - set(ids)
+        if weg: return "%s: %d Einträge fehlen" % (k, len(weg))
+        leer = [x for x in nv if len([f for f in x if f not in ("id", "geaendert", "_ft")]) == 0 and any(isinstance(y, dict) and str(y.get("id")) == str(x["id"]) and len([f for f in y if f not in ("id", "geaendert", "_ft")]) for y in v)]
+        if leer: return "%s: %d Einträge ohne Inhalt" % (k, len(leer))
+    if isinstance(a.get("printer"), dict) and not isinstance(n.get("printer"), dict): return "Druckerstatus fehlt"
+    return None
 def _rg_eins(p, d, w, now, fil):
     changed = False
     # 0. Veraltete Fehlermeldung entfernen: Rechnung existiert schon, kein Auftrag offen
@@ -375,8 +426,8 @@ def _rg_eins(p, d, w, now, fil):
             if e and e.get("anfrage") is not None and int(e.get("anfrage") or 0) >= int(p["rg_anfrage"]):
                 ek = e.get("kunde"); ekn = ek.get("name") if isinstance(ek, dict) else ek
                 hat_beleg = bool((e.get("ok") and e.get("nr")) or e.get("offerte"))
-                falsch = int(e.get("anfrage") or 0) != int(p["rg_anfrage"]) or (e.get("job_id") not in (None, "", p["id"])) or \
-                    (hat_beleg and (not str(ekn or "").strip() or _kn(ekn) != _kn(p.get("kunde"))))
+                falsch = int(e.get("anfrage") or 0) != int(p["rg_anfrage"]) or e.get("job_id") != p["id"] or (p.get("rg_art") and e.get("art") and e.get("art") != p.get("rg_art")) or \
+                    (hat_beleg and (not str(ekn or "").strip() or _kn(ekn) != _kn(p.get("kunde")))) or (not hat_beleg and str(ekn or "").strip() and _kn(ekn) != _kn(p.get("kunde")))
                 if falsch:  # Ergebnis gehört zu einer anderen Anfrage oder einem anderen Kunden: nichts übernehmen, Hinweis statt fremder Belege
                     p["rg_fehler"] = "Rückmeldung des Rechnungstools passt nicht zu dieser Anfrage oder diesem Kunden – nichts übernommen. Bitte Offerte/Rechnung neu anstossen."; p["rg_fehler_t"] = now
                     p["rg_anfrage"] = None; p["rg_art"] = None; p["rg_anfrage_sig"] = None; p["rg_auto_versuch"] = now
@@ -386,13 +437,18 @@ def _rg_eins(p, d, w, now, fil):
                 sg = p.get("rg_anfrage_sig") or e.get("sig") or "unbekannt"  # nie die heutige Signatur: der Beleg zeigt den Stand der Anfrage
                 if p.get("rg_sig") and "rg_sig_of" not in p: p["rg_sig_of"] = p["rg_sig"]
                 if p.get("rg_sig") and "rg_sig_rg" not in p: p["rg_sig_rg"] = p["rg_sig"]
+                art = p.get("rg_art") or e.get("art") or "beide"; w_of, w_rg = art != "rechnung", art != "offerte"  # nur übernehmen, was angefordert war
+                fe_x = []
+                if not w_of and e.get("offerte"): e["offerte"] = None
+                if not w_rg and e.get("nr"): fe_x.append("Rechnung: angefordert war nur eine Offerte – Rechnung %s nicht übernommen" % e.get("nr")); e["ok"] = False; e["nr"] = None
+                if w_of and not e.get("offerte") and not e.get("offerte_fehler"): fe_x.append("Offerte: Rückmeldung ohne Beleg und ohne Fehlermeldung")
+                if w_rg and not (e.get("ok") and e.get("nr")) and not e.get("fehler"): fe_x.append("Rechnung: Rückmeldung ohne Beleg und ohne Fehlermeldung")
                 if e.get("offerte"):
                     o = e["offerte"]; p.update(offerte_nr=o.get("nr"), offerte_betrag=o.get("total"), offerte_pdf=o.get("pdf"), offerte_datum=o.get("datum"), offerte_gueltig=o.get("gueltig"), rg_sig_of=sg)
                 if e.get("ok") and e.get("nr"):
                     p.update(rechnung="erstellt", rechnung_nr=e.get("nr"), rechnung_betrag=e.get("total"), rechnung_pdf=e.get("pdf"), rechnung_datum=e.get("datum"), rg_sig_rg=sg)
                 elif p.get("rechnung") == "angefordert": p["rechnung"] = "erstellt" if p.get("rechnung_nr") else None
-                fe = [x for x in (("Offerte: " + str(e["offerte_fehler"])) if e.get("offerte_fehler") else None, ("Rechnung: " + str(e["fehler"])) if (not e.get("ok") and e.get("fehler")) else None) if x]
-                art = e.get("art") or p.get("rg_art") or "beide"  # nur der angeforderte Beleg kann seinen alten Fehler erledigen
+                fe = [x for x in (("Offerte: " + str(e["offerte_fehler"])) if e.get("offerte_fehler") else None, ("Rechnung: " + str(e["fehler"])) if (not e.get("ok") and e.get("fehler")) else None) if x] + fe_x  # nur der angeforderte Beleg kann seinen alten Fehler erledigen
                 fe += [x for x in str(p.get("rg_fehler") or "").split(" · ") if x and ((art == "offerte" and x.startswith("Rechnung:")) or (art == "rechnung" and x.startswith("Offerte:")))]
                 p["rg_fehler"] = " · ".join(fe)[:250] if fe else None; p["rg_fehler_t"] = now if fe else None
                 p["rg_anfrage"] = None; p["rg_art"] = None; p["rg_anfrage_sig"] = None; p["geaendert"] = now; changed = True; RG_Z["uebern"] += 1
@@ -409,9 +465,13 @@ def _rg_eins(p, d, w, now, fil):
         try: e0 = json.loads(open(fe0, encoding="utf-8-sig").read())
         except Exception: e0 = None
         alte = {b.get("rechnung_nr") for b in (p.get("belege_alt") or [])} | {b.get("offerte_nr") for b in (p.get("belege_alt") or [])}
-        if e0 and (e0.get("ok") or e0.get("offerte")) and e0.get("anfrage") is not None and str(e0.get("kunde") or "").strip() == str(p["kunde"]).strip() \
+        k0 = (e0 or {}).get("kunde"); k0 = k0.get("name") if isinstance(k0, dict) else k0
+        beleg0 = bool(e0 and ((e0.get("ok") and e0.get("nr")) or e0.get("offerte")))
+        if beleg0 and e0.get("anfrage") is not None and e0.get("job_id") == p["id"] and _kn(k0) == _kn(p["kunde"]) \
                 and e0.get("nr") not in alte and (e0.get("offerte") or {}).get("nr") not in alte:
-            p["rg_anfrage"] = int(e0["anfrage"]); p["rg_anfrage_sig"] = e0.get("sig") or "unbekannt"; p["geaendert"] = now; changed = True; return changed  # Stand der damaligen Anfrage unbekannt -> «geändert»-Hinweis statt stiller Übernahme
+            p["rg_anfrage"] = int(e0["anfrage"]); p["rg_art"] = e0.get("art") or "beide"; p["rg_anfrage_sig"] = e0.get("sig") or "unbekannt"; p["geaendert"] = now; changed = True; return changed  # Stand der damaligen Anfrage unbekannt -> «geändert»-Hinweis statt stiller Übernahme
+        if beleg0 and (e0.get("nr") not in alte and (e0.get("offerte") or {}).get("nr") not in alte):  # Beleg vorhanden, aber nicht eindeutig zuzuordnen: keinen zweiten Auftrag erzeugen
+            p["rg_fehler"] = "Rückmeldung des Rechnungstools konnte nicht eindeutig zugeordnet werden (Kunde oder Kennung fehlt) – kein neuer Auftrag, bitte im Rechnungstool prüfen."; p["rg_fehler_t"] = now; p["rg_auto_versuch"] = now; p["geaendert"] = now; changed = True; return changed
     adr = p.get("kunde_adresse") or {}
     if adr.get("fuer") and adr.get("fuer") != str(p["kunde"]).strip(): adr = {}  # Adresse gehört zu einem anderen Kunden
     try: pos = positionen(p, fil)
@@ -422,8 +482,8 @@ def _rg_eins(p, d, w, now, fil):
                "betreff": p.get("name"), "positionen": pos, "rabatt": None, **({} if adr.get("strasse") else {"nur_bekannt": True})}
     f = os.path.join(w, "auftrag_%d.json" % RG_Z["neu"])
     json.dump(auftrag, open(f, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    put("00_HUB/System/rechnungen/%s.json" % p["id"], f)
-    p["rg_anfrage"] = now; p["rg_anfrage_sig"] = sg_now; p["rg_auto_versuch"] = now; p["geaendert"] = now; changed = True; RG_Z["neu"] += 1
+    put("00_HUB/System/rechnungen/%s.json" % p["id"], f); RG_JOBS.append(("00_HUB/System/rechnungen/%s.json" % p["id"], auftrag))
+    p["rg_anfrage"] = now; p["rg_art"] = "beide"; p["rg_anfrage_sig"] = sg_now; p["rg_auto_versuch"] = now; p["geaendert"] = now; changed = True; RG_Z["neu"] += 1
     return changed
 
 
@@ -466,6 +526,9 @@ def main():
     if extra: cmd += ["--extra"] + [p for _, _, p in extra]
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode != 0: die("hub_sync.py Fehler")
+    hv = hub_voll(P("hub-daten.json"), os.path.join(out, "hub-daten.json"))
+    if hv:  # unvollständiges oder kaputtes Ergebnis: nichts hochladen (nie einen vollständigen Stand ersetzen)
+        log({"zeit": datetime.now(timezone.utc).isoformat(), "ok": False, "text": "Listen-Abgleich lieferte ein unvollständiges Ergebnis (%s) – nichts hochgeladen" % hv, **({"backup": BK} if BK else {})}); print("FEHLER: Ergebnis unvollständig – nichts hochgeladen"); return
     bericht = open(os.path.join(out, "bericht.txt"), encoding="utf-8").read() if os.path.exists(os.path.join(out, "bericht.txt")) else ""
     rg_err = None
     try: _, rg_neu, rg_ue = rg_step(w, os.path.join(out, "hub-daten.json"))
@@ -505,6 +568,7 @@ def main():
                     json.dump(merged, open(ju, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
                     put("00_HUB/System/rechnungen/journal_updates.json", ju); up += 1
     except RuntimeError as e:
+        if not up: rg_zurueck(w)  # Hub-Stand nicht gespeichert: neue Rechnungsaufträge dieses Laufs gelten nicht
         log({"zeit": datetime.now(timezone.utc).isoformat(), "ok": False, "text": "Datei wurde während des Abgleichs geändert – nächster Lauf holt es nach" if str(e) == "geändert" else "Upload-Fehler"})
         print("Abgleich verschoben (Datei gerade geändert)"); return
     # verarbeitete Konfliktkopien nach _zu_loeschen verschieben (nie löschen)
@@ -518,7 +582,7 @@ def main():
     log({"zeit": datetime.now(timezone.utc).isoformat(), "ok": not fehler and bk_ok and not rg_err and not RG_UNKLAR, "hochgeladen": up, "konfliktkopien": len(extra), **({"rechnungsauftraege": rg_neu} if rg_neu else {}), **({"rechnungen_uebernommen": rg_ue} if rg_ue else {}), "text": txt, **({"backup": BK} if BK else {})})
     try: pm = push_step()
     except Exception: pm = "Mitteilungen: Fehler"
-    if pm and str(pm).startswith("Mitteilungen: Fehler"):  # Versand gescheitert: als eigener roter Eintrag, damit der Lauf nicht grün erscheint
+    if pm and (str(pm).startswith("Mitteilungen: Fehler") or str(pm).startswith("Mitteilungen: übersprungen")):  # Versand gescheitert oder unklar: eigener roter Eintrag, damit der Lauf nicht grün erscheint
         log({"zeit": datetime.now(timezone.utc).isoformat(), "ok": False, "nur_push": True, "text": str(pm)})
     print("OK – %d Datei(en) aktualisiert" % up + (" · Mitteilungen gesendet" if pm and "gesendet" in pm else ""))
 
