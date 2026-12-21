@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script>/* App-Installation der Web-App (Edge/Chrome/Handy) */(function(){if(!/\.github\.io$/.test(location.hostname))return;var a=function(r,h,x){var l=document.createElement('link');l.rel=r;l.href=h;if(x)l.sizes=x;document.head.appendChild(l)};a('manifest','manifest.webmanifest');a('apple-touch-icon','icon-192.png');var m=document.createElement('meta');m.name='theme-color';m.content='#102d54';document.head.appendChild(m);window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__pwa=e;var b=document.getElementById('b-pwa');if(b)b.hidden=false});if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})})();</script>
 <script>try{var th=localStorage.getItem('hub-theme');if(th==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
-<script>/* Web-App: neuere Version von OneDrive verwenden */(function(){try{var own='202612211836';if(!/(\.github\.io|^localhost)$/.test(location.hostname))return;var v=localStorage.getItem('hub-od-ver'),h=localStorage.getItem('hub-od-html');var tr=sessionStorage.getItem('hub-od-try')||'',ok=sessionStorage.getItem('hub-od-ok');var n=tr.split(':')[0]===v?+(tr.split(':')[1]||0):0;if(h&&v&&v>own&&(ok===v||n<1)){sessionStorage.setItem('hub-od-try',v+':'+(n+1));document.write('<plaintext hidden>');setTimeout(function(){document.open();document.write(h);document.close()},0)}}catch(e){}})();</script>
+<script>/* Web-App: neuere Version von OneDrive verwenden */(function(){try{var own='202612212024';if(!/(\.github\.io|^localhost)$/.test(location.hostname))return;var v=localStorage.getItem('hub-od-ver'),h=localStorage.getItem('hub-od-html');var tr=sessionStorage.getItem('hub-od-try')||'',ok=sessionStorage.getItem('hub-od-ok');var n=tr.split(':')[0]===v?+(tr.split(':')[1]||0):0;if(h&&v&&v>own&&(ok===v||n<1)){sessionStorage.setItem('hub-od-try',v+':'+(n+1));document.write('<plaintext hidden>');setTimeout(function(){document.open();document.write(h);document.close()},0)}}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kurz Konstruktion · Konstruktions-Hub</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 1024 1024%27%3E%3Crect width=%271024%27 height=%271024%27 rx=%27200%27 fill=%27%23102d54%27/%3E%3Cpolygon points=%27484,216 510,526 225,669%27 fill=%27%238fc4f0%27/%3E%3Cpolygon points=%27540,216 799,669 566,527%27 fill=%27%23fff%27/%3E%3Cpolygon points=%27538,576 772,718 254,718%27 fill=%27%235d9fd4%27/%3E%3C/svg%3E">
@@ -673,14 +673,14 @@ const BASE_PARENT='C:\\Users\\d-kur\\OneDrive\\Dokumente\\Privat\\Dokumente\\Hob
 const DATAFILE='00_HUB\\hub-daten.json';
 const MS_CLIENT_ID='4dff5c63-70fe-48f3-a39b-67a345816937'; // Azure App-Registrierung (Web-App-Modus)
 const GRAPH_CAND=['Konstruktions-Hub','3d druck'].flatMap(n=>{const r='/Privat/Dokumente/Hobby/'+n+'/00_HUB/hub-daten.json';return['/me/drive/special/documents:'+r,'/me/drive/root:/Dokumente'+r,'/me/drive/root:/Documents'+r]});
-const APP_VER='202612211836';try{if(localStorage.getItem('hub-od-ver')===APP_VER)setTimeout(()=>{try{sessionStorage.setItem('hub-od-ok',APP_VER)}catch(e){}},4000)}catch(e){}
+const APP_VER='202612212024';try{if(localStorage.getItem('hub-od-ver')===APP_VER)setTimeout(()=>{try{sessionStorage.setItem('hub-od-ok',APP_VER)}catch(e){}},4000)}catch(e){}
 let GRAPH_PATH=null;
 const AREAS=[['06_Slices','Slices'],['04_Konstruktionen','Konstruktionen'],['02_Kundenauftraege','Kundenaufträge'],['05_Modelle','Modelle'],['08_Testdrucke_Kalibrierung','Testdrucke'],['slices','slices (alt)'],['DESIGNS','DESIGNS (alt)'],['Bestellungen','Bestellungen (alt)']];
 const EXT=/\.(3mf|stl|step|stp|obj|gcode)$/i;
 const OD_WEB='https://onedrive.live.com/?cid=B529D4F9662CF3F5&id=B529D4F9662CF3F5!s5bbaaa4d3a7d496cbfd30b99bd12e234',LOCAL_BASE='C:\\Users\\d-kur\\OneDrive\\Dokumente\\Privat\\Dokumente\\Hobby\\Konstruktions-Hub';
 function odBtn(){const b=$('b-folderod');if(!b)return;b.hidden=false;b.onclick=()=>{if(desk?.shell?.openExternal)return desk.shell.openExternal(OD_WEB).catch(()=>open(OD_WEB,'_blank'));open(OD_WEB,'_blank','noopener')}}
 let shopAll=false,db=null,desk=null,MODE='start',dir=null,files=[],sample=null;
-const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}};
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const COL=[['schwarz|black|#161616','#151515'],['anthra','#3a3d42'],['weiss|white|jade','#f4f4f2'],['navy','#1d2b5a'],['light blue|hellblau|babyblau','#a8c6ee'],['cyan','#22a8dc'],['blau|blue|indigo','#2850e0'],['lila|purple','#5b3a8c'],['beige|creme','#efe0c4'],['cocoa|kakao|braun','#6f5034'],['gelb|yellow','#f4ee2a'],['orange|kürbis','#ff9016'],['red|rot','#c12e1f'],['grün|green|wald','#2f6b2f'],['zucker','#e7c1d5'],['grey|grau','#b8bcc2']];
@@ -698,35 +698,83 @@ function mbaseGet(){try{return JSON.parse(ls.get(MBASE_K)||'null')}catch(e){retu
 function mbaseSet(d){try{if(!d)return;const o={};for(const c of Object.keys(C))o[c]=Object.fromEntries((d[c]||[]).filter(r=>r&&r.id).map(r=>[r.id,r]));ls.set(MBASE_K,JSON.stringify(o))}catch(e){}}
 const sv=v=>{try{return stab(v===undefined?null:v)}catch(e){return JSON.stringify(v??null)}};
 const FELDN={frist:'Frist',notiz:'Notiz',status:'Status',positionen:'Teile',kunde:'Kunde',name:'Name',rest:'Restmenge',preis:'Preis',verkaufspreis:'Fixpreis',preistyp:'Abrechnung',typ:'Art',menge:'Menge',lagerort:'Lagerort',bezahlt_am:'Bezahlt',fotos:'Fotos',geloescht:'gelöscht'};
-function mergeInto(target,src,base){ // Feld für Feld: was nur eine Seite geändert hat, bleibt erhalten. Haben beide dasselbe Feld verschieden geändert, gilt die neuere Fassung und es kommt eine Warnung.
+const ftOf=(r,f)=>(r&&r._ft&&+r._ft[f])||0; // Feldzeitstempel: wann dieses Feld zuletzt auf einem Gerät gespeichert wurde
+function ftMax(a,b){const o={...(a||{})};for(const[k,v]of Object.entries(b||{}))if(!(+o[k]>=+v))o[k]=v;return o}
+function msMinus(a,b){const m=new Map();for(const v of b||[]){const k=sv(v);m.set(k,(m.get(k)||0)+1)}const out=[];for(const v of a||[]){const k=sv(v);if(m.get(k)>0)m.set(k,m.get(k)-1);else out.push(v)}return out} // Multimenge a − b
+// Spulen: die Buchungen (bk) beider Geräte zusammenzählen statt die Restmenge zu überschreiben (zwei Drucke à 100 g von 800 g = 600 g)
+function bkMerge(t,r){if(!t||!r||!t.bk||!r.bk||t.rest==null||r.rest==null||sv(t.bk_basis??null)!==sv(r.bk_basis??null))return null;const gr=Date.now()-BK_TAGE*864e5,neu=(a,b)=>Object.entries(a).filter(([k,v])=>!(k in b)&&(v&&+v.t||0)>=gr);
+ const tO=neu(t.bk,r.bk),rO=neu(r.bk,t.bk);if(!tO.length&&!rO.length)return null;const bk=Object.fromEntries([...Object.entries(t.bk),...rO].filter(([k,v])=>(v&&+v.t||0)>=gr));
+ if(!tO.length)return{rest:r.rest,bk,status:r.status};if(!rO.length)return{rest:t.rest,bk,status:t.status};
+ const rest=Math.round((+t.rest+rO.reduce((a,[k,v])=>a+(+v.g||0),0))*1000)/1000;return{rest,bk,status:rest<=0?'Leer':rest<=150?'Fast leer':(['Leer','Fast leer','Neu / verschlossen'].includes(t.status)?'Angebrochen':t.status)}}
+// Teile eines Auftrags einzeln zusammenführen (zwei Geräte zählen verschiedene oder dieselben Teile)
+function posMerge(T,Rr,B,rNeuer){if(!Array.isArray(T)||!Array.isArray(Rr)||T.length!==Rr.length)return null;if(B&&(!Array.isArray(B)||B.length!==T.length))B=null;const out=[],konf=[];
+ for(let i=0;i<T.length;i++){const x=T[i]||{},y=Rr[i]||{},z=B?B[i]||{}:null;if(String(x.teil||'')!==String(y.teil||'')||(z&&String(z.teil||'')!==String(x.teil||'')))return null;const o={};
+  const ids=a=>new Set((a||[]).filter(e=>e&&e.id).map(e=>e.id));const xi=ids(x.abbuchungen),yi=ids(y.abbuchungen),zi=z?ids(z.abbuchungen):null;
+  const weg0=new Set([...(x.ab_weg||[]),...(y.ab_weg||[])]),yOnly=(y.abbuchungen||[]).filter(e=>e&&e.id?!xi.has(e.id)&&!(zi&&zi.has(e.id))&&!weg0.has(e.id):false),xWeg=z?(z.abbuchungen||[]).filter(e=>e&&e.id&&!xi.has(e.id)).map(e=>e.id):[],yWeg=z?(z.abbuchungen||[]).filter(e=>e&&e.id&&!yi.has(e.id)).map(e=>e.id):[];
+  for(const f of new Set([...Object.keys(x),...Object.keys(y),...(z?Object.keys(z):[])])){const xv=sv(x[f]),yv=sv(y[f]),zv=z?sv(z[f]):null;let v;
+   if(xv===yv){v=x[f]}
+   else if(f==='abbuchungen'){const weg=new Set([...xWeg,...yWeg,...weg0]);const ohneId=z?msMinus((y[f]||[]).filter(e=>!(e&&e.id)),(z[f]||[]).filter(e=>!(e&&e.id))):msMinus((y[f]||[]).filter(e=>!(e&&e.id)),(x[f]||[]).filter(e=>!(e&&e.id)));v=[...(x[f]||[]).filter(e=>!(e&&e.id&&weg.has(e.id))),...yOnly,...ohneId].sort((a,b)=>(+a.t||0)-(+b.t||0)||(+a.n||0)-(+b.n||0))}
+   else if(f==='gedruckt'){const xg=+x.gedruckt||0,yg=+y.gedruckt||0;v=z?Math.max(0,xg+yg-(+z.gedruckt||0)):(yOnly.length&&[...xi].some(id=>!yi.has(id))?xg+yOnly.length:Math.max(xg,yg))}
+   else if(f==='ab_weg'){v=[...new Set([...(x.ab_weg||[]),...(y.ab_weg||[])])].slice(-20)}
+   else if(f==='druck_daten'||f==='druck_ts'){v=z?[...(x[f]||[]),...msMinus(y[f]||[],z[f]||[])]:[...(x[f]||[]),...msMinus(y[f]||[],x[f]||[])];if(z){const rm=msMinus(z[f]||[],y[f]||[]);v=msMinus(v,rm)}if(f==='druck_ts')v.sort((a,b)=>a-b)}
+   else if(z&&yv===zv)v=x[f];else if(z&&xv===zv)v=y[f];else{konf.push((x.teil||'Teil')+': '+f);v=rNeuer?y[f]:x[f]}
+   if(v!==undefined)o[f]=v}
+  out.push(o)}
+ return{pos:out,konf}}
+function mergeInto(target,src,base,opt){ // Feld für Feld: was nur eine Seite geändert hat, bleibt erhalten. Haben beide dasselbe Feld verschieden geändert, gilt die neuere Fassung und es kommt eine Warnung.
  if(!src)return 0;let n=0;const kon=[];
- for(const[c,k]of Object.entries(C)){const B=base&&base[c]||null;for(const r of src[c]||[]){if(!r||!r.id)continue;const i=target[k].findIndex(x=>x.id===r.id);
-  if(i<0){target[k].push(r);n++;continue}const t=target[k][i];if(sv({...t,geaendert:0})===sv({...r,geaendert:0})){if((r.geaendert||0)>(t.geaendert||0))target[k][i]={...t,geaendert:r.geaendert};continue}
-  const b=B&&B[r.id],nm0=String(r.name||r.artikel||r.teil||r.nr||r.titel||r.id).slice(0,60);
-  if(b){const out={},konf=[],rNeuer=(r.geaendert||0)>(t.geaendert||0);
-   for(const f of new Set([...Object.keys(t),...Object.keys(r),...Object.keys(b)])){if(f==='geaendert')continue;const tv=sv(t[f]),rv=sv(r[f]),bv=sv(b[f]);let v;
-    if(tv===rv||rv===bv)v=t[f];else if(tv===bv)v=r[f];else{konf.push(f);v=rNeuer?r[f]:t[f]}if(v!==undefined)out[f]=v}
-   const gleichT=sv(out)===sv({...t,geaendert:undefined}),gleichR=sv(out)===sv({...r,geaendert:undefined});
-   if(gleichT&&!konf.length)continue; // nur die eigene Seite hat geändert
-   out.geaendert=gleichR?(r.geaendert||0):Math.max(Date.now(),(t.geaendert||0)+1,(r.geaendert||0)+1);target[k][i]=out;n++;
-   if(konf.length)kon.push({c,id:r.id,name:nm0,felder:konf})}
-  else if((r.geaendert||0)>(t.geaendert||0)){ // ohne gemeinsame Basis (erster Abgleich auf diesem Gerät): neuere Fassung, lokale Zusatzfelder bleiben
-   if(LAST_SYNC_T&&(t.geaendert||0)>LAST_SYNC_T&&(r.geaendert||0)>LAST_SYNC_T&&sv({...t,geaendert:0})!==sv({...t,...r,geaendert:0}))kon.push({c,id:r.id,name:nm0,felder:[]});
-   const add={};for(const f of Object.keys(t))if(!(f in r))add[f]=t[f];target[k][i]={...add,...r};n++}}}
+ for(const[c,k]of Object.entries(C)){const B=base&&base[c]||null;for(const r0 of src[c]||[]){if(!r0||!r0.id)continue;const i=target[k].findIndex(x=>x.id===r0.id);
+  if(i<0){target[k].push(r0);n++;continue}let t=target[k][i],r=r0;
+  if(c==='filaments'){const led=bkMerge(t,r);if(led){t={...t,...led};r={...r,...led};if(sv(t)!==sv(target[k][i])){target[k][i]=t;n++}}} // Spulenbuchungen beider Seiten zählen
+  if(sv({...t,geaendert:0,_ft:0})===sv({...r,geaendert:0,_ft:0})){const g=Math.max(t.geaendert||0,r.geaendert||0),ft=ftMax(t._ft,r._ft);if(g!==(t.geaendert||0)||sv(ft)!==sv(t._ft||{})){target[k][i]={...t,geaendert:g,...(Object.keys(ft).length?{_ft:ft}:{})}}continue}
+  let b=B&&B[r.id];if(b&&c==='filaments'){const led=bkMerge(t,b);if(led)b={...b,rest:t.rest,status:t.status,bk:t.bk}} // Basis ohne Buchungsunterschied vergleichen
+  const nm0=String(r.name||r.artikel||r.teil||r.nr||r.titel||r.id).slice(0,60),rNeuer=(r.geaendert||0)>(t.geaendert||0);
+  const out={},konf=[],unsicher=[];
+  for(const f of new Set([...Object.keys(t),...Object.keys(r),...(b?Object.keys(b):[])])){if(f==='geaendert'||f==='_ft')continue;const tv=sv(t[f]),rv=sv(r[f]),bv=b?sv(b[f]):null;let v;
+   if(tv===rv)v=t[f];
+   else if(b&&rv===bv)v=t[f];else if(b&&tv===bv)v=r[f];
+   else if(!b&&t[f]===undefined)v=r[f];else if(!b&&r[f]===undefined)v=t[f]; // ohne Basis: ein Feld, das nur eine Seite hat, bleibt erhalten (nie Daten verlieren)
+   else if(f==='notiz_verbrauch'||f==='genutzt'){v=(ftOf(r,f)||(rNeuer?1:0))>(ftOf(t,f)||0)?r[f]:t[f]} // nur Hinweisfelder: keine Warnung
+   else{let pm=null;if(f==='positionen')pm=posMerge(t[f],r[f],b?b[f]:null,ftOf(r,f)?ftOf(r,f)>ftOf(t,f):rNeuer);
+    if(pm){v=pm.pos;if(pm.konf.length)konf.push(...pm.konf)}
+    else{const ft=ftOf(t,f),fr=ftOf(r,f);
+     if(ft||fr){v=fr>ft?r[f]:t[f];if(b)konf.push(f)} // Feldzeit entscheidet
+     else{v=rNeuer?r[f]:t[f];if(b)konf.push(f);else unsicher.push(f)}}}
+   if(v!==undefined)out[f]=v}
+  const ft=ftMax(t._ft,r._ft);if(Object.keys(ft).length)out._ft=ft;
+  const gleichT=sv({...out,_ft:0})===sv({...t,geaendert:undefined,_ft:0}),gleichR=sv({...out,_ft:0})===sv({...r,geaendert:undefined,_ft:0});
+  if(gleichT&&!konf.length){if(sv(ft)!==sv(t._ft||{})||(r.geaendert||0)>(t.geaendert||0)&&gleichR)target[k][i]={...t,...(Object.keys(ft).length?{_ft:ft}:{}),geaendert:Math.max(t.geaendert||0,gleichR?r.geaendert||0:0)};continue} // nur die eigene Seite hat geändert
+  out.geaendert=gleichR?(r.geaendert||0):Math.max(Date.now(),(t.geaendert||0)+1,(r.geaendert||0)+1);target[k][i]=out;n++;
+  if(konf.length)kon.push({c,id:r.id,name:nm0,felder:konf});
+  else if(unsicher.length&&!opt?.still&&!rNeuer)kon.push({c,id:r.id,name:nm0,felder:unsicher,ohneBasis:1})}} // ohne gemeinsame Basis und ohne Feldzeit: neuere Fassung gilt, aber nicht stillschweigend
  if(src.printer&&(!target.printer||(src.printer.geaendert||0)>(target.printer.geaendert||0))){target.printer=src.printer;n++}
- if(kon.length){KONFLIKTE=[...kon.map(x=>({t:Date.now(),...x})),...KONFLIKTE].slice(0,30);const kk=kon.slice(0,5);
-  setTimeout(()=>{try{for(const x of kk)notify('Gleichzeitig geändert: '+x.name.slice(0,50),(x.felder.length?'Auf zwei Geräten wurde «'+x.felder.map(f=>FELDN[f]||f).join(', ')+'» verschieden geändert – die neuere Fassung gilt, alle anderen Änderungen sind übernommen.':'Auf zwei Geräten bearbeitet – die neuere Fassung gilt.')+' Bitte kurz prüfen.','warn','#einstellungen')}catch(e){}},0)}
+ if(kon.length&&!opt?.still){KONFLIKTE=[...kon.map(x=>({t:Date.now(),...x})),...KONFLIKTE].slice(0,30);const kk=kon.slice(0,5);
+  setTimeout(()=>{try{for(const x of kk)notify('Gleichzeitig geändert: '+x.name.slice(0,50),x.ohneBasis?'Auf zwei Geräten verschieden: «'+x.felder.map(f=>FELDN[f]||f).join(', ')+'». Ohne gemeinsamen Vergleichsstand gilt die neuere Fassung – bitte prüfen, ob etwas fehlt.':(x.felder.length?'Auf zwei Geräten wurde «'+x.felder.map(f=>FELDN[f]||f).join(', ')+'» verschieden geändert – die neuere Fassung gilt, alle anderen Änderungen sind übernommen.':'Auf zwei Geräten bearbeitet – die neuere Fassung gilt.')+' Bitte kurz prüfen.','warn','#einstellungen')}catch(e){}},0)}
  return n;
 }
-async function save(coll,id,patch,msg){ // gibt true zurück, wenn wirklich gespeichert
- patch={...patch,geaendert:Date.now()};
+// Feldzeitstempel setzen (welches Feld wurde wann auf diesem Gerät geändert)
+function ftStamp(coll,id,p,ganz){const cur=(S[C[coll]]||[]).find(x=>x.id===id);const now=Date.now(),ft={...(cur&&cur._ft||{})};let n=0;const js=v=>JSON.stringify(v===undefined?null:v);
+ for(const k of Object.keys(p)){if(k==='geaendert'||k==='_ft'||k==='bk'||k==='bk_basis')continue;if(!cur||js(cur[k])!==js(p[k])){ft[k]=now;n++}}
+ if(ganz&&cur)for(const k of Object.keys(cur))if(!(k in p)&&!['geaendert','_ft','bk','bk_basis','id'].includes(k)){ft[k]=now;n++}
+ return n||cur&&cur._ft?{...p,_ft:ft}:p}
+const BK_TAGE=45,MY_BK=new Map(); // eigene Spulenbuchungen dieses Geräts (für die Reparatur nach gleichzeitigem Speichern)
+// Jede Änderung der Restmenge bekommt eine Buchungsnummer (bk). Beim Abgleich zweier Geräte werden die Buchungen der anderen Seite addiert statt überschrieben.
+function bkPatch(id,p){if(p&&p.bk_fix){const{bk_fix,...q}=p;return q}if(!p||!('rest' in p))return p;const f=(S.fil||[]).find(x=>x.id===id);const alt=f?f.rest:undefined;const neu=p.rest==null?null:+p.rest;
+ if(alt===undefined||alt==null||neu==null){return{...p,bk_basis:neu,bk:{}}} // neue Spule oder Rest unbekannt/geleert: neuer Ausgangsstand
+ const d=Math.round((neu-(+alt))*1000)/1000;if(!d)return p;const grenze=Date.now()-BK_TAGE*864e5;
+ const bk=Object.fromEntries(Object.entries({...(f.bk||{})}).filter(([k,v])=>(v&&v.t||0)>=grenze));const bid=p.bk_id||(Date.now().toString(36)+Math.random().toString(36).slice(2,7));bk[bid]={g:d,t:Date.now()};MY_BK.set(bid,{fid:id,g:d,t:Date.now()});const{bk_id,...q}=p;return{...q,bk}}
+function nurBrowser(){try{return MODE==='local'&&!dir}catch(e){return MODE==='local'}} // dann ist der Browser-Speicher der einzige Speicherort
+async function save(coll,id,patch,msg,opt){ // gibt true zurück, wenn wirklich gespeichert
+ patch={...patch,geaendert:Date.now()};if(coll==='filaments')patch=bkPatch(id,patch);patch=ftStamp(coll,id,patch);
  if(MODE==='db'){if(!db){toast('Datenbank nicht verbunden – nichts gespeichert');return false}try{await db.doc(coll+'/'+id).update(patch);if(msg)toast(msg);return true}catch(e){toast('Speichern fehlgeschlagen – nichts geändert');return false}}
- else{const r=S[C[coll]].find(x=>x.id===id);if(r)Object.assign(r,patch);persistLocal();all();if(msg)toast(msg);return !!r}
+ else{const r=S[C[coll]].find(x=>x.id===id);if(!r)return false;const alt={};for(const k of Object.keys(patch))alt[k]=k in r?r[k]:undefined;Object.assign(r,patch);
+  if(persistLocal()===false&&nurBrowser()&&!opt?.undo){for(const[k,v]of Object.entries(alt))if(v===undefined)delete r[k];else r[k]=v;all();toast('Browser-Speicher voll oder gesperrt – nichts geändert');return false}
+  all();if(msg)toast(msg);return true}
 }
 async function add(coll,doc,msg){
- doc={...doc,geaendert:Date.now()};
+ doc={...doc,geaendert:Date.now()};if(coll==='filaments')doc=bkPatch(doc.id,doc);
  if(MODE==='db'){if(!db){toast('Datenbank nicht verbunden – nichts gespeichert');return false}try{await db.doc(coll+'/'+doc.id).set(doc)}catch(e){toast('Speichern fehlgeschlagen – nichts geändert');return false}}
- else{S[C[coll]].push(doc);persistLocal();all()}
+ else{S[C[coll]].push(doc);if(persistLocal()===false&&nurBrowser()){S[C[coll]].splice(S[C[coll]].indexOf(doc),1);all();toast('Browser-Speicher voll oder gesperrt – nichts gespeichert');return false}all()}
  if(msg)toast(msg);return true;
 }
 
@@ -734,7 +782,7 @@ async function add(coll,doc,msg){
 function brandGet(){try{const b=JSON.parse(localStorage.getItem('hub-brand')||'null');if(b&&b.a)return b}catch(e){}return{a:'KURZ',b:'KONSTRUKTION'}}
 function brandApply(){const b=brandGet();document.querySelectorAll('.br1').forEach(e=>e.textContent=b.a);document.querySelectorAll('.br2').forEach(e=>e.textContent=b.b);document.title=(b.a+' '+b.b).replace(/\b(\p{L})(\p{L}*)/gu,(m,x,y)=>x+y.toLowerCase())+' · Konstruktions-Hub'}
 function startImg(){return (typeof ST_IMG!=='undefined'&&(ST_IMG.now||ST_IMG.ist))||''}
-const dataOk=()=>{try{return MODE==='db'?!!(db&&loaded):MODE==='graph'?GREAD_OK>0:true}catch(e){return false}}; // erst nach dem ersten fehlerfreien Laden gelten Aussagen wie «alles bezahlt»
+const dataOk=()=>{try{return MODE==='db'?!!(db&&(ready===true||loaded===true||+loaded>=Object.keys(C).length+1)):MODE==='graph'?GREAD_OK>0:true}catch(e){return false}}; /* alle Quellen geladen, nicht nur eine */ // erst nach dem ersten fehlerfreien Laden gelten Aussagen wie «alles bezahlt»
 function startFacts(){
  if(!$('s_facts'))return;if(!dataOk()){$('s_facts').innerHTML='<span class="meta">⏳ Daten werden geladen'+(MODE==='graph'&&!GREAD_OK?' – oben mit Microsoft anmelden':'')+' …</span>';return}const p=S.printer||{};const hints=p.hints||[];const wd=live(S.wart||[]).filter(m=>mdue(m)<=0).length;
  const avail=(S.fil||[]).filter(f=>f.status!=='Leer'&&!f.geloescht);const kg=avail.reduce((a,f)=>a+(+f.rest||0),0)/1000;const low=(S.fil||[]).filter(f=>!f.geloescht&&f.status!=='Leer'&&isLow(f)).length;
@@ -902,7 +950,7 @@ $('pform').onsubmit=e=>{e.preventDefault();add('purchases',{id:'p'+Date.now(),ar
 /* ---------- Rechnungen (Journal) ---------- */
 const ZA=['','Bank','TWINT','Bar','Andere'];
 async function abholText(pid){const p=S.proj.find(x=>x.id===pid);if(!p)return;const vn=String(p.kunde||'').trim().split(/\s+/)[0]||'';const c=calcProj(p);const inv=projInvoice(p);if(p.rechnung_nr&&!inv)toast('Rechnung '+p.rechnung_nr+' ist noch nicht im Journal – Betrag aus dem Auftrag');
- const betr=inv&&inv.betrag!=null?`CHF ${(+inv.betrag).toFixed(2)} (Rechnung ${inv.nr})`:p.rechnung_betrag!=null?`CHF ${(+p.rechnung_betrag).toFixed(2)}${p.rechnung_nr?' (Rechnung '+p.rechnung_nr+')':''}`:c.verkauf?`CHF ${(+c.verkauf).toFixed(2)}`:'';
+ const betr=!rgFaehig(p)?'':inv&&inv.betrag!=null?`CHF ${(+inv.betrag).toFixed(2)} (Rechnung ${inv.nr})`:p.rechnung_betrag!=null?`CHF ${(+p.rechnung_betrag).toFixed(2)}${p.rechnung_nr?' (Rechnung '+p.rechnung_nr+')':''}`:c.verkauf?`CHF ${(+c.verkauf).toFixed(2)}`:'';
  const tot=(p.positionen||[]).reduce((a,x)=>a+(+x.anzahl||1),0);
  const t=`Hallo ${vn}\n\nDein Auftrag «${p.name}» ist fertig gedruckt${tot>1?' ('+tot+' Teile)':''} und kann abgeholt werden.${betr?'\n\nBetrag: '+betr+(inv&&!inv.bezahlt_am&&inv.faellig?', zahlbar bis '+new Date(inv.faellig).toLocaleDateString('de-CH'):'')+'.':''}\n\nSag mir einfach, wann es dir passt.\n\nLiebe Grüsse\nDominik\n${brandGet().a} ${brandGet().b}`.replace(/KURZ KONSTRUKTION/i,'Kurz Konstruktion');
  if(await uiAsk(t,{ok:'📋 Kopieren',no:'Schliessen'})){try{await navigator.clipboard.writeText(t);toast('Text kopiert – in WhatsApp oder Mail einfügen')}catch(e){toast('Kopieren geht hier nicht – Text markieren und kopieren')}}}
@@ -928,26 +976,27 @@ function invoices(){
 // Gemeinsame Druckreihenfolge für Druckplan und Startseite: Frist → Material am Lager (reicht für ein Stück) → bestellt/unterwegs → fehlt (Warenkorb zählt als fehlt)
 const INC_DA=['Bestellt','Unterwegs'];
 function matInfo(x){const g=+x.gramm||0,q=fq(x);const hs=String(x.hersteller||'').trim(),k=keyOf(x.material,x.farbe)+(hs?'|'+hs.toLowerCase():'')+(q==='neu'?'|neu':'');
- let l;if(x.spule){const fx=live(S.fil).find(z=>z.id===x.spule);l=fx&&fx.status!=='Leer'?[fx]:[]}
- else if(q==='neu')l=live(S.fil).filter(f=>f.status!=='Leer'&&f.bestell_key===k);
- else l=spoolsFor(x.material,x.farbe).filter(f=>brandOk(f,x)&&(!/\+|plus/i.test(String(x.material))||/\+|plus/i.test(String(f.material||''))));
- l=l.filter(f=>restOf(f)>0).sort((a,b)=>(a.status==='Neu / verschlossen')-(b.status==='Neu / verschlossen')||restOf(a)-restOf(b));
+ const l=spoolList(x).filter(f=>restOf(f)>0); // dieselbe Auswahl wie beim «+1» (Entscheid: zuerst die ältere Rolle, solange sie reicht)
  const sum=l.reduce((a,f)=>a+restOf(f),0),f=l.find(z=>restOf(z)>=g)||(sum>=g?l[l.length-1]:null);
  const pu=live(S.pur||[]).find(z=>z.key===k&&INC_DA.includes(z.status));
- return{lag:f&&(sum>=g||!g)?2:pu?1:0,f,pu,k,sum,fix:!!x.spule}}
+ return{lag:f&&(sum>=g||!g)?2:pu?1:0,f,pu,k,sum,fix:!!x.spule&&!!f&&f.id===x.spule,l}}
 function planRows(){const R=[];
  for(const p of live(S.proj||[]).filter(p=>!p.archiviert&&p.status!=='fertig'&&p.status!=='pausiert'))(p.positionen||[]).forEach((x,i)=>{const n=(+x.anzahl||1)-(+x.gedruckt||0);if(n<=0)return;const min=planMin(x)*n*zeitFaktor(x.material);R.push({p,x,i,n,min,ka:p.typ==='Kundenauftrag'||!!p.kunde})});
  R.forEach(r=>{r.mi=matInfo(r.x);r.lag=r.mi.lag});
  const gk=r=>nm(r.x.material)+'|'+baseCol(r.x.farbe).toLowerCase();const G={};R.forEach(r=>{if(r.p.frist)return;const g=(G[gk(r)]??={ka:0,min:0});g.ka=Math.max(g.ka,r.ka);g.min+=r.min});
  // Reihenfolge: zuerst Aufträge mit Frist (früheste zuerst), danach gleiche Farbe zusammen (weniger Spulenwechsel), Kundenaufträge vor eigenen Projekten
  R.sort((a,b)=>{const fa=a.p.frist||'',fb=b.p.frist||'';if(fa||fb){if(!fa)return 1;if(!fb)return -1;return fa.localeCompare(fb)||(b.ka-a.ka)||a.min-b.min}const la=a.lag===2?2:0,lb=b.lag===2?2:0;if(la!==lb)return lb-la;if(la!==2&&a.lag!==b.lag)return b.lag-a.lag;const A=G[gk(a)],B=G[gk(b)];return (B.ka-A.ka)||(B.min-A.min)||gk(a).localeCompare(gk(b))||(b.ka-a.ka)||a.min-b.min});
- R.forEach((r,i)=>{r.wechsel=i>0&&gk(r)!==gk(R[i-1])});return R}
+ R.forEach((r,i)=>{r.wechsel=i>0&&gk(r)!==gk(R[i-1])});
+ const pool=new Map();for(const r of R){const g=+r.x.gramm||0;if(r.lag!==2||!g)continue;const l=r.mi.l||[];const av=l.reduce((a,f)=>a+(pool.has(f.id)?pool.get(f.id):restOf(f)),0);
+  if(av<g){r.lag=r.mi.pu?1:0;r.verplant=true;continue} // Material ist schon für Teile weiter oben im Plan verplant
+  r.knapp=av<g*r.n;let need=g*r.n;for(const f of l){if(need<=0)break;const v=pool.has(f.id)?pool.get(f.id):restOf(f);const d=Math.min(v,need);pool.set(f.id,v-d);need-=d}}
+ return R}
 function druckPlan(){const el=$('dplan');if(!el)return;const tt=today();const R=planRows();const wech=R.filter(r=>r.wechsel).length;
  const fh=m=>m>=60?Math.floor(m/60)+' h '+String(Math.round(m%60)).padStart(2,'0')+' min':Math.round(m)+' min';
- const fs=x=>{const mi=matInfo(x),need=esc([x.hersteller,x.material,x.farbe].filter(Boolean).join(' '));if(mi.lag===2){const f=mi.f;return (mi.fix?'📌 ':'✅ ')+esc((f.hersteller||'').split(' (')[0]+' '+(f.material||'')+' '+(f.farbe||''))+(mi.sum<(+x.gramm||0)*((+x.anzahl||1)-(+x.gedruckt||0))?' <span class="meta">(reicht nicht für alle)</span>':'')}
+ const fs=(x,r)=>{const mi=matInfo(x),need=esc([x.hersteller,x.material,x.farbe].filter(Boolean).join(' '));if(r&&r.verplant)return `<span style="color:var(--warn)">⚠ ${need}: Lager ist schon für Teile weiter oben verplant</span>`;if(mi.lag===2){const f=mi.f;return (mi.fix?'📌 ':'✅ ')+esc((f.hersteller||'').split(' (')[0]+' '+(f.material||'')+' '+(f.farbe||''))+(mi.sum<(+x.gramm||0)*((+x.anzahl||1)-(+x.gedruckt||0))||(r&&r.knapp)?' <span class="meta">(reicht nicht für alle)</span>':'')}
   if(mi.pu)return `<span title="${esc(mi.pu.artikel||'')}">🚚 ${esc(mi.pu.status)}: ${need}</span>`;return `<span style="color:var(--warn)">⚠ fehlt: ${need}${mi.sum>0?' (nur '+Math.round(mi.sum)+' g da)':''}</span>`};
  $('dplan_n').textContent=R.length?'('+R.length+' Teile · ~'+fh(R.reduce((a,r)=>a+r.min,0))+(wech?' · '+wech+' Spulenwechsel':'')+')':'(nichts offen)';
- el.innerHTML=R.length?R.slice(0,40).map(r=>{const late=r.p.frist&&r.p.frist<tt;return `<tr><td${late?' style="color:var(--hot)"':''}>${r.p.frist?esc(new Date(r.p.frist).toLocaleDateString('de-CH'))+(late?' !':''):'–'}</td><td><a href="${r.ka?'#auftraege':'#projekte'}">${esc(r.p.name)}</a>${r.p.kunde?'<div class="meta">'+esc(r.p.kunde)+'</div>':''}</td><td>${esc(r.x.teil)}<div class="meta">${r.wechsel?'<span title="Hier Spule wechseln">🔄 </span>':''}${esc(r.x.material+' '+r.x.farbe)} · ${esc(r.x.gramm)} g</div></td><td>${r.n}× <button type="button" class="btn alt sm" data-dpp="${esc(r.p.id)}" data-i="${r.i}" title="Ein Stück als gedruckt zählen, Filament abbuchen">+1</button></td><td>${fh(r.min)}${r.x.minuten?'':' <span class="meta">(geschätzt)</span>'}${zeitFaktor(r.x.material)!==1?` <span class="meta" title="Nach den bisher erfassten Druckzeiten">(${zeitFaktor(r.x.material)>1?'+':''}${Math.round((zeitFaktor(r.x.material)-1)*100)} % nach Erfahrung)</span>`:''}</td><td>${fs(r.x)}</td></tr>`}).join(''):'<tr><td colspan="6" class="meta">Keine offenen Teile.</td></tr>';el.querySelectorAll('[data-dpp]').forEach(b=>b.onclick=async()=>{b.disabled=true;await plusOne(b.dataset.dpp,b.dataset.i)})}
+ el.innerHTML=R.length?R.slice(0,40).map(r=>{const late=r.p.frist&&r.p.frist<tt;return `<tr><td${late?' style="color:var(--hot)"':''}>${r.p.frist?esc(new Date(r.p.frist).toLocaleDateString('de-CH'))+(late?' !':''):'–'}</td><td><a href="${r.ka?'#auftraege':'#projekte'}">${esc(r.p.name)}</a>${r.p.kunde?'<div class="meta">'+esc(r.p.kunde)+'</div>':''}</td><td>${esc(r.x.teil)}<div class="meta">${r.wechsel?'<span title="Hier Spule wechseln">🔄 </span>':''}${esc(r.x.material+' '+r.x.farbe)} · ${esc(r.x.gramm)} g</div></td><td>${r.n}× <button type="button" class="btn alt sm" data-dpp="${esc(r.p.id)}" data-i="${r.i}" title="Ein Stück als gedruckt zählen, Filament abbuchen">+1</button></td><td>${fh(r.min)}${r.x.minuten?'':' <span class="meta">(geschätzt)</span>'}${zeitFaktor(r.x.material)!==1?` <span class="meta" title="Nach den bisher erfassten Druckzeiten">(${zeitFaktor(r.x.material)>1?'+':''}${Math.round((zeitFaktor(r.x.material)-1)*100)} % nach Erfahrung)</span>`:''}</td><td>${fs(r.x,r)}</td></tr>`}).join(''):'<tr><td colspan="6" class="meta">Keine offenen Teile.</td></tr>';el.querySelectorAll('[data-dpp]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await plusOne(b.dataset.dpp,b.dataset.i)}finally{b.disabled=false}})}
 function kundenUebersicht(){const el=$('kuebers');if(!el)return;const M=new Map();const g=k=>{k=String(k||'').trim();if(!k)return null;if(!M.has(k))M.set(k,{k,a:0,ao:0,bez:0,off:0,last:''});return M.get(k)};
  (KUNDEN?.liste||[]).forEach(x=>g(x.name));
  live(S.proj||[]).filter(p=>p.kunde&&p.typ!=='Eigenes').forEach(p=>{const m=g(p.kunde);m.a++;if(p.status!=='fertig'&&!p.uebergeben)m.ao++});
@@ -1030,10 +1079,11 @@ async function qrScan(){if(!('BarcodeDetector' in window)||!navigator.mediaDevic
 
 /* ---------- Gemeinsame Helfer für neue Funktionen ---------- */
 const live=a=>a.filter(x=>!x.geloescht);
+const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7),MY_AB=new Map(); // eigene Druckbuchungen dieses Geräts (Reparatur nach gleichzeitigem Speichern)
 async function put(coll,doc){ // Datensatz still setzen (ohne Toast) – true, wenn gespeichert
- doc={...doc,geaendert:Date.now()};
+ doc={...doc,geaendert:Date.now()};if(coll==='filaments')doc=bkPatch(doc.id,doc);doc=ftStamp(coll,doc.id,doc,true);
  if(MODE==='db'){if(!db)return false;try{await db.doc(coll+'/'+doc.id).set(doc);return true}catch(e){return false}}
- else{const k=C[coll];const i=S[k].findIndex(x=>x.id===doc.id);if(i<0)S[k].push(doc);else S[k][i]=doc;persistLocal();return true}
+ else{const k=C[coll];const i=S[k].findIndex(x=>x.id===doc.id),alt=i<0?null:S[k][i];if(i<0)S[k].push(doc);else S[k][i]=doc;if(persistLocal()===false&&nurBrowser()){if(i<0)S[k].splice(S[k].indexOf(doc),1);else S[k][i]=alt;return false}return true}
 }
 const PAL=[['Schwarz','#151515'],['Weiss','#f4f4f2'],['Grau','#9aa0a6'],['Anthrazit','#3a3d42'],['Rot','#c12e1f'],['Orange','#ff9016'],['Gelb','#f4ee2a'],['Grün','#2f9b4a'],['Dunkelgrün','#2f6b2f'],['Hellblau','#a8c6ee'],['Cyan','#22a8dc'],['Blau','#2850e0'],['Navy','#1d2b5a'],['Lila','#5b3a8c'],['Pink','#e7a1c5'],['Beige','#efe0c4'],['Braun','#6f5034'],['Silber','#c0c4c8'],['Gold','#c9a63c'],['Transparent','#dfeef5']];
 const rgb=h=>{h=(h||'').replace('#','');if(h.length>6)h=h.slice(0,6);const n=parseInt(h,16);return isNaN(n)?[200,200,200]:[n>>16&255,n>>8&255,n&255]};
@@ -1046,12 +1096,14 @@ const colSpool=(f,col)=>{if(anyCol(col))return true;const a=String(f.farbe||'').
 const spoolsFor=(mat,col)=>live(S.fil).filter(f=>f.status!=='Leer'&&matSpool(f,mat)&&colSpool(f,col));
 const restOf=f=>f.rest!=null?+f.rest:(f.status==='Neu / verschlossen'?(+f.netto||1000):0);
 function bestSpool(mat,col,g){const l=spoolsFor(mat,col).sort((a,b)=>(a.status==='Neu / verschlossen')-(b.status==='Neu / verschlossen')||restOf(a)-restOf(b));return l.find(f=>restOf(f)>=g)||l[l.length-1]||null}
-function dedPatch(f,g,why){if(f.rest==null&&f.status!=='Neu / verschlossen')return{f,g:0,unbekannt:1,patch:{genutzt:today()}};const before=restOf(f),rest=Math.max(0,Math.round(before-g));const status=rest<=0?'Leer':rest<=150?'Fast leer':(f.status==='Neu / verschlossen'?'Angebrochen':f.status);return{f,g:Math.min(g,before),patch:{rest,status,genutzt:today(),notiz_verbrauch:(why||'')+' '+today()}}}
+function dedPatch(f,g,why){if(f.rest==null&&f.status!=='Neu / verschlossen')return{f,g:0,unbekannt:1,vor:null,st0:f.status||null,gen0:f.genutzt??null,patch:{genutzt:today()}};const before=restOf(f),rest=Math.max(0,Math.round(before-g));const status=rest<=0?'Leer':rest<=150?'Fast leer':(f.status==='Neu / verschlossen'?'Angebrochen':f.status);
+ return{f,g:before-rest,vor:f.rest==null?null:before,st0:f.status||null,gen0:f.genutzt??null,patch:{rest,status,genutzt:today(),notiz_verbrauch:(why||'')+' '+today()}}} // g = wirklich abgezogene Menge -> Rücknahme ergibt exakt den alten Bestand
 // Gibt die wirklich abgebuchte Menge zurück, null wenn das Speichern scheiterte
 async function deduct(f,g,why){const c=dedPatch(f,g,why);const ok=await save('filaments',f.id,c.patch,c.unbekannt?'Restmenge dieser Spule unbekannt – nicht abgebucht. Rest bitte eintragen.':`${Math.round(c.g)} g von ${f.material} ${f.farbe} abgebucht`);return ok?c.g:null}
 // Mehrere Spulen als Einheit speichern: scheitert eine, werden die schon gespeicherten zurückgesetzt. Gibt die Liste zum Zurücknehmen zurück oder false.
-async function filTx(ch){const done=[];for(const c of ch){const f=c.f,old={rest:f.rest??null,status:f.status||null,genutzt:f.genutzt??null,notiz_verbrauch:f.notiz_verbrauch??null};if(!await save('filaments',f.id,c.patch,'')){await filUndo(done);return false}done.push({id:f.id,old})}return done}
-async function filUndo(done){let ok=true;for(const d of [...(done||[])].reverse())if(!await save('filaments',d.id,d.old,''))ok=false;if(!ok)notify('Spulenbestand prüfen','Eine Buchung wurde abgebrochen, der alte Bestand konnte aber nicht ganz zurückgesetzt werden. Bitte die Restmenge der Spule kontrollieren.','fehler','#filament');return ok}
+async function filTx(ch){const done=[];for(const c of ch){const f=S.fil.find(z=>z.id===c.f.id)||c.f,old={};for(const k of new Set(['rest','status','genutzt','notiz_verbrauch',...Object.keys(c.patch)]))if(k!=='bk'&&k!=='bk_id')old[k]=f[k]===undefined?null:JSON.parse(JSON.stringify(f[k])); // alle geänderten Felder merken (auch Datei-/AMS-Markierung)
+  if(!await save('filaments',f.id,c.patch,'')){await filUndo(done);return false}done.push({id:f.id,old})}return done}
+async function filUndo(done){let ok=true;for(const d of [...(done||[])].reverse())if(!await save('filaments',d.id,d.old,'',{undo:1}))ok=false;if(!ok)notify('Spulenbestand prüfen','Eine Buchung wurde abgebrochen, der alte Bestand konnte aber nicht ganz zurückgesetzt werden. Bitte die Restmenge der Spule kontrollieren.','fehler','#filament');return ok}
 
 /* ---------- Projekte & Bedarf ---------- */
 const PRS=['geplant','aktiv','pausiert','fertig'];
@@ -1064,18 +1116,22 @@ const baseCol=c=>String(c||'').replace(/\(.*?\)/g,'').replace(/#[0-9a-f]{3,8}/ig
 const FQ={auto:'Automatisch (Lager prüfen)',lager:'Vom Lager nehmen',neu:'Neu bestellen'};const fq=x=>x.filament||(x.ab_lager?'lager':'auto');
 function demand(){
  const need={};
- for(const p of live(S.proj))if(p.status==='geplant'||p.status==='aktiv')for(const x of p.positionen||[]){const q=fq(x);if(q==='lager')continue;const rem=(+x.gramm||0)*Math.max(0,(+x.anzahl||1)-(+x.gedruckt||0));if(rem<=0)continue;const hs=String(x.hersteller||'').trim();const k=keyOf(x.material,x.farbe)+(hs?'|'+hs.toLowerCase():'')+(q==='neu'?'|neu':'');(need[k]??={key:k,material:x.material,farbe:anyCol(x.farbe)?'beliebig':x.farbe,g:0,projekte:new Set(),...(q==='neu'?{neu:true}:{}),...(hs?{hersteller:hs,strict:{brand:hs.split(/\s+/)[0].toLowerCase(),plus:/\+/.test(x.material||'')}}:{})});need[k].g+=rem;need[k].projekte.add(p.name)}
+ for(const p of live(S.proj))if(!p.archiviert&&(p.status==='geplant'||p.status==='aktiv'))for(const x of p.positionen||[]){const q=fq(x);if(q==='lager')continue;const rem=(+x.gramm||0)*Math.max(0,(+x.anzahl||1)-(+x.gedruckt||0));if(rem<=0)continue;const hs=String(x.hersteller||'').trim();const k=keyOf(x.material,x.farbe)+(hs?'|'+hs.toLowerCase():'')+(q==='neu'?'|neu':'');(need[k]??={key:k,material:x.material,farbe:anyCol(x.farbe)?'beliebig':x.farbe,g:0,projekte:new Set(),...(q==='neu'?{neu:true}:{}),...(hs?{hersteller:hs,strict:{brand:hs.split(/\s+/)[0].toLowerCase(),plus:/\+/.test(x.material||'')}}:{})});need[k].g+=rem;need[k].projekte.add(p.name)}
  // Nachbestellung: Spule wurde benutzt (oder «immer nachbestellen») und Material+Farbe ist fast aufgebraucht
  const grp={};for(const f of live(S.fil)){if(f.nachbestellen===false)continue;const col=baseCol(f.farbe);const k=keyOf(f.material,col);(grp[k]??={key:k,material:f.material,farbe:col,list:[]}).list.push(f)}
  for(const g of Object.values(grp)){const used=g.list.some(f=>f.genutzt||f.nachbestellen===true);if(!used)continue;const rest=g.list.filter(f=>f.status!=='Leer').reduce((a,f)=>a+restOf(f),0);if(rest>=250)continue;
   const src=g.list.find(f=>f.genutzt)||g.list[0];(need[g.key]??={key:g.key,material:g.material,farbe:g.farbe,g:0,projekte:new Set()});Object.assign(need[g.key],{nach:true,hersteller:src.hersteller||''});need[g.key].projekte.add('Nachbestellung')}
  // Gemeinsamer Lagerpool: jede Spule wird nur einmal verteilt (zuerst «vom Lager» reserviert, dann die engsten Anforderungen)
  const pool=new Map(live(S.fil).filter(f=>f.status!=='Leer').map(f=>[f.id,restOf(f)]));
- const take=(list,g)=>{let t=0;for(const f of list){if(t>=g)break;const v=pool.get(f.id)||0;const d=Math.min(v,g-t);if(d>0){pool.set(f.id,v-d);t+=d}}return t};
- for(const p of live(S.proj))if(p.status==='geplant'||p.status==='aktiv')for(const x of p.positionen||[]){if(fq(x)!=='lager')continue;const rem=(+x.gramm||0)*Math.max(0,(+x.anzahl||1)-(+x.gedruckt||0));if(rem<=0)continue;const fx=x.spule&&live(S.fil).find(z=>z.id===x.spule);take(fx?[fx]:spoolsFor(x.material,x.farbe),rem)}
+ // Jede Rolle zuerst dorthin, wo sie am wenigsten anderen Anforderungen fehlt (unabhängig von der Reihenfolge im Lager)
+ const nl=n=>spoolsFor(n.material,n.farbe==='beliebig'?'':n.farbe).filter(f=>!n.strict||(String(f.hersteller||'').toLowerCase().includes(n.strict.brand)&&(!n.strict.plus||/\+/.test((f.material||'')+(f.hersteller||'')))));
+ const lagerReq=[];for(const p of live(S.proj))if(!p.archiviert&&(p.status==='geplant'||p.status==='aktiv'))for(const x of p.positionen||[]){if(fq(x)!=='lager')continue;const rem=(+x.gramm||0)*Math.max(0,(+x.anzahl||1)-(+x.gedruckt||0));if(rem<=0)continue;const fx=x.spule&&live(S.fil).find(z=>z.id===x.spule);lagerReq.push({list:fx?[fx]:spoolsFor(x.material,x.farbe).filter(f=>brandOk(f,x)),g:rem,fix:!!fx,any:anyCol(x.farbe)})}
+ const nutz=new Map();const zaehl=l=>l.forEach(f=>nutz.set(f.id,(nutz.get(f.id)||0)+1));lagerReq.forEach(q=>zaehl(q.list));Object.values(need).forEach(n=>{if(!n.neu)zaehl(nl(n))});
+ const take=(list,g)=>{let t=0;const l=[...list].sort((a,b)=>(nutz.get(a.id)||0)-(nutz.get(b.id)||0));for(const f of l){if(t>=g)break;const v=pool.get(f.id)||0;const d=Math.min(v,g-t);if(d>0){pool.set(f.id,v-d);t+=d}}return t};
+ lagerReq.sort((a,b)=>(b.fix-a.fix)||(a.any-b.any)||(a.list.length-b.list.length));for(const q of lagerReq)take(q.list,q.g);
  const rank=n=>n.neu?-1:(n.farbe==='beliebig'?2:0)+(n.strict?0:1); // zuerst feste Lieferungen, dann bestimmte Farbe (Marke vor ohne), zuletzt «beliebig»
  const order=Object.values(need).sort((a,b)=>rank(a)-rank(b));const avail={};
- for(const n of order){if(n.neu){const nl=live(S.fil).filter(f=>f.status!=='Leer'&&f.bestell_key===n.key);avail[n.key]=nl.reduce((a,f)=>a+(pool.get(f.id)||0),0);take(nl,n.g*1.1);continue}/* «Neu bestellen»: nur die dafür gelieferten Rollen */const list=spoolsFor(n.material,n.farbe==='beliebig'?'':n.farbe).filter(f=>!n.strict||(String(f.hersteller||'').toLowerCase().includes(n.strict.brand)&&(!n.strict.plus||/\+/.test((f.material||'')+(f.hersteller||''))))).sort((a,b)=>(a.status==='Neu / verschlossen')-(b.status==='Neu / verschlossen')||restOf(a)-restOf(b));
+ for(const n of order){if(n.neu){const nl=live(S.fil).filter(f=>f.status!=='Leer'&&f.bestell_key===n.key);avail[n.key]=nl.reduce((a,f)=>a+(pool.get(f.id)||0),0);take(nl,n.g*1.1);continue}/* «Neu bestellen»: nur die dafür gelieferten Rollen */const list=nl(n).sort((a,b)=>(a.status==='Neu / verschlossen')-(b.status==='Neu / verschlossen')||restOf(a)-restOf(b));
   avail[n.key]=list.reduce((a,f)=>a+(pool.get(f.id)||0),0);take(list,n.g*1.1)}
  return Object.values(need).map(n=>{
   const stock=avail[n.key]||0;
@@ -1101,7 +1157,7 @@ async function reconcile(){ // Bestellvorschläge automatisch nachführen
 }
 const artOf=w=>`Filament ${w.hersteller?w.hersteller.replace(/\s*\(.*\)/,'')+' ':''}${w.material} ${w.farbe} (1 kg)`;
 async function onDelivered(p0){ // gelieferte Bedarfs-Bestellung -> neue Spulen anlegen (jede Rolle hat eine feste Nummer: nie doppelt, auch bei erneutem Versuch oder veralteter Kopie)
- const p=S.pur.find(x=>x.id===p0.id)||p0;if(!p.auto||p.spulen_angelegt)return;
+ const p=S.pur.find(x=>x.id===p0.id)||p0;if(!p.auto)return;if(p.spulen_angelegt){if(p.status!=='Geliefert')await save('purchases',p.id,{status:'Geliefert'},'Status gespeichert – Spulen waren schon angelegt');return}
  const n=+p.menge||1,stamm='fd-'+String(p.id).replace(/[^a-z0-9-]/gi,'').slice(0,40)+'-';let neu=0,fehl=0;
  for(let i=1;i<=n;i++){const id=stamm+i;if(S.fil.some(f=>f.id===id))continue;
   if(await put('filaments',{id,material:p.material,farbe:p.farbe==='beliebig'?'?':p.farbe,hersteller:p.hersteller||(p.shop==='Bambu Lab Store'?'Bambu Lab':''),rest:1000,netto:1000,status:'Neu / verschlossen',lagerort:'',notiz:'Aus Bestellung '+(p.bestellnr||p.id),bestellung:p.id,bestell_key:p.key||''}))neu++;else fehl++}
@@ -1216,11 +1272,11 @@ const FKAT=['Filament','Zubehör & Werkzeug','Ersatzteile','Drucker & Geräte','
 const chf=v=>'CHF '+(Math.round((+v||0)*100)/100).toLocaleString('de-CH',{minimumFractionDigits:2,maximumFractionDigits:2});
 const chf0=v=>(Math.round(+v||0)).toLocaleString('de-CH');
 function kgX(x){if(x&&x.spule){const f=S.fil.find(z=>z.id===x.spule&&z.preis);if(f)return +f.preis/((+f.netto||1000)/1000)}return kgPreis(x.material,x.farbe,x.hersteller)} // feste Spule: deren Preis zählt
-function kgPreis(mat,farbe,hersteller){const f=S.fil.find(x=>x.preis&&nm(x.material)===nm(mat)&&(!farbe||String(x.farbe||'').toLowerCase()===String(farbe).toLowerCase()));if(f)return +f.preis/((+f.netto||1000)/1000);
+function kgPreis(mat,farbe,hersteller){const f=live(S.fil).find(x=>x.preis&&nm(x.material)===nm(mat)&&(!farbe||String(x.farbe||'').toLowerCase()===String(farbe).toLowerCase()));if(f)return +f.preis/((+f.netto||1000)/1000);
  const m=String(mat||'').toLowerCase();return /tpu/.test(m)?35:/asa/.test(m)?30:/silk|matt/.test(m)?28:/petg|pla/.test(m)?25:30}
 function ceil05(v){return Math.ceil(Math.round(v*1000)/1000/FS.rund)*FS.rund}
 function projInvoice(p){if(p.rechnung_nr)return live(S.inv).find(i=>i.nr===p.rechnung_nr&&(!p.kunde||i.kunde===p.kunde))||null; // bekannte Nummer: nur diese Rechnung, nie eine andere desselben Kunden
- const n=String(p.name||'').toLowerCase().split(/\s+/).filter(w=>w.length>3);return live(S.inv).find(i=>p.kunde&&i.kunde===p.kunde&&(!p.erstellt||!i.datum||i.datum>=p.erstellt)&&!live(S.proj).some(q=>q.id!==p.id&&q.rechnung_nr===i.nr&&q.kunde===i.kunde)&&n.some(w=>String(i.betreff||'').toLowerCase().includes(w)))||null}
+ return null} // ohne verknüpfte Nummer keine Vermutung über Wörter im Betreff (sonst erscheint eine fremde Rechnung im Abholtext oder in den Finanzen)
 function calcProj(p){const pos=p.positionen||[];let mat=0,fil=0,h=0,est=false,stk=0;
  pos.forEach(x=>{const n=+x.anzahl||1,g=(+x.gramm||0)*n;stk+=n;fil+=g/1000*kgX(x);mat+=g*(1+FS.fehl)/1000*kgX(x);if(+x.minuten)h+=(+x.minuten)*n/60;else{h+=g/FS.gph;if(g)est=true}});
  const strom=h*FS.kw*FS.strom,masch=h*FS.masch,kosten=mat+strom+masch,arbeit=(stk*FS.nach+(pos.length?FS.einr:0))/60;
@@ -1255,13 +1311,14 @@ function trockLine(f){const i=trockInfo(f);if(!i)return'';return `<div class="me
 // Sicherung prüfen: neueste Tagessicherung lesen und mit dem aktuellen Stand vergleichen (nur lesen)
 const BK_DATEIEN=['hub-daten.json','Materialbestand.xlsx','Projekte.xlsx','Wartung.xlsx','Station.xlsx','journal.json','excel_stand.json','listen_stand.json'];
 async function backupCheck(){const l=(await lsDir('00_HUB/System/backup')).filter(e=>e.dir&&/^\d{4}-\d\d-\d\d$/.test(e.name)).map(e=>e.name).sort();const last=l[l.length-1];if(!last)return{ok:false,txt:'keine Tagessicherung gefunden'};
- let fehlt=[];try{const fl=(await lsDir('00_HUB/System/backup/'+last)).map(e=>e.name);fehlt=BK_DATEIEN.filter(n=>!fl.includes(n))}catch(e){}
+ let fehlt=[];try{const fl=(await lsDir('00_HUB/System/backup/'+last)).filter(e=>!e.dir&&e.datei!==false&&!(e.size===0)).map(e=>e.name);fehlt=BK_DATEIEN.filter(n=>!fl.includes(n))}catch(e){return{ok:false,txt:`Sicherungsordner vom ${last} nicht lesbar – Vollständigkeit unbekannt`}} // Ordner nicht lesbar ≠ vollständig; nur echte, nicht leere Dateien zählen
  if(fehlt.includes('hub-daten.json'))return{ok:false,txt:`Sicherung vom ${last} ist unvollständig: hub-daten.json fehlt`};
  let d;try{d=JSON.parse(String(await rdTxt('00_HUB/System/backup/'+last+'/hub-daten.json')).replace(/^\uFEFF/,''))}catch(e){return{ok:false,txt:'Sicherung vom '+last+' nicht lesbar'}}
  if(!hubValid(d))return{ok:false,txt:'Sicherung vom '+last+' hat keinen gültigen Aufbau'};
-   // Vollständigkeit pro Datenart: jede Art, die es aktuell gibt, muss auch in der Sicherung vorkommen (mind. die Hälfte)
-  const ART={projects:'Aufträge/Projekte',filaments:'Spulen',invoices:'Rechnungen',purchases:'Einkäufe'},cnt=(o,c)=>(o[c]||[]).filter(r=>r&&!r.geloescht).length,cur=snapshot();let nb=0;const zu=[];
-  for(const c of Object.keys(ART)){const b=cnt(d,c),n=cnt(cur,c);nb+=b;if(n>0&&b<Math.ceil(n*0.5))zu.push(`${ART[c]}: ${b} von ${n}`)}
+   // Vollständigkeit: alle Datenarten; jeder heute vorhandene Eintrag, der schon vor dem Sicherungstag bestand (zuletzt geändert davor), muss in der Sicherung sein – mit derselben ID
+  const ART={projects:'Aufträge/Projekte',filaments:'Spulen',invoices:'Rechnungen',purchases:'Einkäufe',maintenance:'Wartung',equipment:'Ausstattung',station:'Station',requests:'Anfragen',jobs:'Druckaufträge',inputs:'Eingaben',abos:'Abos'},cur=snapshot(),t0=Date.parse(last+'T00:00:00');let nb=0;const zu=[];
+  for(const c of Object.keys(C)){const bl=Array.isArray(d[c])?d[c]:[];if(bl.some(r=>!r||typeof r!=='object'||r.id==null||r.id===''))zu.push(`${ART[c]||c}: Einträge ohne ID`);const ids=new Set(bl.filter(r=>r&&r.id!=null).map(r=>String(r.id)));nb+=bl.filter(r=>r&&!r.geloescht).length;
+   const fehl=(cur[c]||[]).filter(r=>r&&r.id!=null&&!r.geloescht&&!(+r.geaendert>=t0)&&!ids.has(String(r.id))); /* ohne Zeitstempel = alt, muss drin sein; erst nach dem Sicherungstag Geändertes ist entschuldigt */if(fehl.length)zu.push(`${ART[c]||c}: ${fehl.length} fehlt`)}
   const alt=(Date.parse(today())-Date.parse(last))/864e5,dl=last.split('-').reverse().join('.');
   if(zu.length)return{ok:false,txt:`Sicherung vom ${dl} ist lesbar, aber unvollständig – ${zu.join(' · ')}`};
   if(fehlt.length)return{ok:false,txt:`Sicherung vom ${dl}: Datendatei vollständig (${nb} Einträge), aber es fehlen ${fehlt.join(', ')}`};
@@ -1272,13 +1329,15 @@ function fehlStat(){const M={};for(const p of live(S.proj||[]))for(const x of p.
 // ---------- Druckzeit: geplant (Slicer) gegen tatsächlich (beim +1 eingetragen) ----------
 const planMin=x=>+x.minuten||((+x.gramm||0)/FS.gph*60);
 const zeitAn=()=>((S.cfg||[]).find(x=>x.id==='druckzeit')||{}).frage!==false;
-function parseMin(v){v=String(v||'').trim().toLowerCase().replace(',','.');if(!v)return null;let m=v.match(/^(\d+)\s*[:h]\s*(\d{1,2})\s*(min)?$/);if(m)return +m[1]*60+ +m[2];m=v.match(/^(\d+(?:\.\d+)?)\s*h$/);if(m)return Math.round(+m[1]*60);m=v.match(/^(\d+(?:\.\d+)?)\s*(min|m)?$/);return m?Math.round(+m[1]):NaN}
+function parseMin(v){v=String(v||'').trim().toLowerCase().replace(',','.');if(!v)return null;let m=v.match(/^(\d+)\s*[:h]\s*(\d{1,2})\s*(min)?$/);if(m)return +m[2]<60?+m[1]*60+ +m[2]:NaN; /* 1:75 ist keine Uhrzeit */m=v.match(/^(\d+(?:\.\d+)?)\s*h$/);if(m)return Math.round(+m[1]*60);m=v.match(/^(\d+(?:\.\d+)?)\s*(min|m)?$/);return m?Math.round(+m[1]):NaN}
 const minTxt2=m=>m>=60?Math.floor(m/60)+' h '+String(Math.round(m%60)).padStart(2,'0'):Math.round(m)+' min';
-function zeitStat(){const M={};for(const p of live(S.proj||[]))for(const x of p.positionen||[]){const pm=planMin(x);for(const a of x.abbuchungen||[]){if(!(+a.min>0))continue;const k=String(x.material||'?').toUpperCase();const m=(M[k]??={k,n:0,plan:0,ist:0,ns:0,ps:0,is:0});m.n++;m.plan+=pm;m.ist+=+a.min;if(+x.minuten){m.ns++;m.ps+=pm;m.is+=+a.min}}}
- return Object.values(M).map(m=>({...m,d:m.plan?(m.ist-m.plan)/m.plan*100:0})).sort((a,b)=>b.n-a.n)}
+function zeitStat(){const M={};for(const p of live(S.proj||[]))for(const x of p.positionen||[]){const c=Math.max(0,+x.gedruckt||0),ab=c?(x.abbuchungen||[]).slice(-c):[]; // nur Drucke, die noch gezählt sind (Zähler von Hand auf 0 = keine Messungen mehr)
+  for(const a of ab){if(!(+a.min>0))continue;const pm=+a.pm>0?+a.pm:planMin(x),sl='sl' in a||'pm' in a?!!a.sl:!!+x.minuten;if(!(pm>0))continue;const k=String(a.mat||x.material||'?').toUpperCase();const m=(M[k]??={k,n:0,plan:0,ist:0,ns:0,ps:0,is:0});m.n++;m.plan+=pm;m.ist+=+a.min;if(sl){m.ns++;m.ps+=pm;m.is+=+a.min}}}
+ return Object.values(M).map(m=>({...m,d:m.plan?(m.ist-m.plan)/m.plan*100:null,ds:m.ps?(m.is-m.ps)/m.ps*100:null})).sort((a,b)=>b.n-a.n)}
 let ZF_C=null;function zeitFaktor(mat){const k=String(mat||'?').toUpperCase();const key=(S.proj||[]).reduce((a,p)=>a+(p.geaendert||0),0)+'|'+(S.proj||[]).length;if(!ZF_C||ZF_C.key!==key){ZF_C={key,m:{}};for(const z of zeitStat())if(z.ns>=3&&z.ps>0)ZF_C.m[z.k]=Math.min(2,Math.max(0.5,z.is/z.ps))}return ZF_C.m[k]||1} // ab 3 erfassten Drucken mit Slicer-Zeit
 function zeitRender(){const el=$('fzeit');if(!el)return;const l=zeitStat();$('fzeit_n').textContent=l.length?'('+l.reduce((a,m)=>a+m.n,0)+' Drucke erfasst)':'(noch keine erfasst)';
- el.innerHTML=l.length?l.map(m=>`<tr><td>${esc(m.k)}</td><td>${m.n}</td><td>${minTxt2(m.plan)}</td><td>${minTxt2(m.ist)}</td><td${Math.abs(m.d)>10?' style="color:var(--warn)"':''}>${m.d>=0?'+':''}${m.d.toFixed(0)} %${m.ns>=3?' <span class="meta">(wird beim Planen berücksichtigt)</span>':''}</td></tr>`).join(''):'<tr><td colspan="5" class="meta">Noch keine Druckzeiten erfasst – beim «+1 gedruckt» die Zeit vom Drucker eintragen.</td></tr>'}
+ const pz=v=>v==null||!isFinite(v)?'–':(v>=0?'+':'')+v.toFixed(0)+' %';
+ el.innerHTML=l.length?l.map(m=>{const f=zeitFaktor(m.k);return`<tr><td>${esc(m.k)}</td><td>${m.n}${m.ns<m.n?` <span class="meta">(${m.ns} mit Slicer-Zeit)</span>`:''}</td><td>${minTxt2(m.plan)}</td><td>${minTxt2(m.ist)}</td><td${m.d!=null&&Math.abs(m.d)>10?' style="color:var(--warn)"':''}>${pz(m.d)}${f!==1?` <span class="meta">(Planung rechnet mit ${pz((f-1)*100)} – nur Drucke mit Slicer-Zeit)</span>`:m.ns>=3?'':' <span class="meta">(Planung: erst ab 3 Drucken mit Slicer-Zeit)</span>'}</td></tr>`}).join(''):'<tr><td colspan="5" class="meta">Noch keine Druckzeiten erfasst – beim «+1 gedruckt» die Zeit vom Drucker eintragen.</td></tr>'}
 function zeitBox(){const b=$('set_zeit');if(!b)return;const an=zeitAn();b.innerHTML=`<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="zeit_an"${an?' checked':''}> <b>⏱ Beim «+1 gedruckt» nach der tatsächlichen Druckzeit fragen</b></label><div class="meta">Vorausgefüllt mit der geplanten Zeit – stimmt sie, einfach bestätigen. Leer lassen = nicht erfasst (zählt nicht als 0).</div>`;
  $('zeit_an').onchange=async e=>{const d=(S.cfg||[]).find(x=>x.id==='druckzeit')||{id:'druckzeit'};if(await put('einstellungen',{...d,frage:e.target.checked}))toast(e.target.checked?'Druckzeit wird abgefragt':'Druckzeit wird nicht mehr abgefragt');if(MODE!=='db')all()}}
 setTimeout(()=>{try{zeitBox()}catch(e){}},0);
@@ -1290,13 +1349,14 @@ function nachKalk(p){let plan=0,ist=0,fd=0,cP=0,cI=0,anyB=false,unb=0;
   for(const f of x.fehldrucke||[]){const fg=+f.g||0;fd+=fg;cI+=fg/1000*(+f.kg||spKg(f.f,x))}
   if(!n)continue;plan+=g*n;cP+=g*n/1000*k0;const ab=(x.abbuchungen||[]).slice(-n);let z=0;
   for(const a of ab){z++;anyB=true;const teile=a.teile||(a.f?[{f:a.f,g:a.g}]:[]),s=teile.reduce((q,t)=>q+(+t.g||0),0);
-   if(a.ams||a.datei){ist+=g;cI+=g/1000*(teile[0]?spKg(teile[0].f,x):k0)}else if(s>0)for(const t of teile){ist+=+t.g||0;cI+=(+t.g||0)/1000*spKg(t.f,x)}else{ist+=g;cI+=g/1000*k0;unb++}} // unbekannt: Plan annehmen und kennzeichnen
+   if(a.datei&&+a.dg>0){ist+=+a.dg;cI+=+a.dg/1000*spKg(a.df,x)}else if(a.ams&&+a.ag>0){ist+=+a.ag;cI+=+a.ag/1000*spKg(a.af,x)} // tatsächliche Menge aus Datei/AMS
+   else if(a.ams||a.datei){ist+=g;cI+=g/1000*(teile[0]?spKg(teile[0].f,x):a.df||a.af?spKg(a.df||a.af,x):k0)}else if(s>0)for(const t of teile){ist+=+t.g||0;cI+=(+t.g||0)/1000*spKg(t.f,x)}else{ist+=g;cI+=g/1000*k0;unb++}} // unbekannt: Plan annehmen und kennzeichnen
   if(n>z){ist+=g*(n-z);cI+=g*(n-z)/1000*k0}}
  if(!plan||!(anyB||fd))return'';const tot=ist+fd,d=tot-plan,pc=d/plan*100,chfD=cI-cP;
  return `<span title="Geplant laut Slicer · tatsächlich abgebucht inkl. Fehldrucke, je mit dem Preis der belasteten Spule" style="color:${pc>15?'var(--warn)':'inherit'}">Nachkalk.: geplant ${Math.round(plan)} g · verbraucht ${Math.round(tot)} g (${pc>=0?'+':''}${pc.toFixed(0)} %${fd?', davon Fehldrucke '+Math.round(fd)+' g':''}${Math.abs(chfD)>=0.05?' · '+(chfD>0?'+':'')+chf2(chfD):''})${unb?` <span class="meta">· ${unb} Druck${unb>1?'e':''} ohne bekannte Abbuchung (mit Plan gerechnet)</span>`:''}</span>`}
-function nachZeit(p){let plan=0,ist=0,n=0,tot=0;for(const x of p.positionen||[]){const c=Math.min(+x.anzahl||1,+x.gedruckt||0);if(!c)continue;tot+=c;for(const a of (x.abbuchungen||[]).slice(-c))if(+a.min>0){n++;plan+=planMin(x);ist+=+a.min}}
- if(!n)return'';const d=(ist-plan)/plan*100,chf=(ist-plan)/60*(FS.kw*FS.strom+FS.masch);
- return ` <span title="Nur Drucke mit eingetragener Zeit" style="color:${Math.abs(d)>15?'var(--warn)':'inherit'}">· Zeit: geplant ${minTxt2(plan)} · tatsächlich ${minTxt2(ist)} (${d>=0?'+':''}${d.toFixed(0)} %${Math.abs(chf)>=0.05?' · '+(chf>0?'+':'')+chf2(chf):''})${n<tot?` <span class="meta">${n} von ${tot} Drucken erfasst</span>`:''}</span>`}
+function nachZeit(p){let plan=0,ist=0,n=0,tot=0;for(const x of p.positionen||[]){const c=Math.min(+x.anzahl||1,+x.gedruckt||0);if(!c)continue;tot+=c;for(const a of (x.abbuchungen||[]).slice(-c))if(+a.min>0){n++;plan+=+a.pm>0?+a.pm:planMin(x);ist+=+a.min}}
+ if(!n)return'';const d=plan>0?(ist-plan)/plan*100:null,chf=(ist-plan)/60*(FS.kw*FS.strom+FS.masch);
+ return ` <span title="Nur Drucke mit eingetragener Zeit" style="color:${d!=null&&Math.abs(d)>15?'var(--warn)':'inherit'}">· Zeit: geplant ${minTxt2(plan)} · tatsächlich ${minTxt2(ist)} (${d==null?'ohne Planzeit, keine Abweichung':(d>=0?'+':'')+d.toFixed(0)+' %'}${Math.abs(chf)>=0.05?' · '+(chf>0?'+':'')+chf2(chf):''})${n<tot?` <span class="meta">${n} von ${tot} Drucken erfasst</span>`:''}</span>`}
 function finLine(p){const n0=nachKalk(p)+nachZeit(p),r0=finLine0(p);return n0?(r0?r0.replace(/<\/div>$/,n0+'</div>'):`<div class="fcalc">${n0}</div>`):r0}
 function finLine0(p){const c=calcProj(p);if(!c.kosten&&!c.inv)return'';
  if(p.typ!=='Kundenauftrag'&&!p.kunde)return `<div class="fcalc"><span>Kosten <b>${chf(c.kosten)}</b>${c.est?' ~':''}</span><span>Druckzeit <b>${c.est?'~':''}${c.h.toFixed(1)} h</b></span><span>Material ${chf(c.mat)}</span>${kiShow()&&kiProjCost(p.id)>0?`<span>KI ~${chf2(kiProjCost(p.id))}</span>`:''}</div>`;
@@ -1353,7 +1413,7 @@ function finanzen(){
  hbars($('fcat'),FKAT.map(k=>[k,kat[k]||0]),r=>`var(--s${FKAT.indexOf(r[0])+1})`,'Noch keine Ausgaben mit Preis.');
  const PK=['Kundenaufträge','LayerForge','Eigene Projekte','Konstruktionen','Geschenke'];const pk={};evY.forEach(e=>{pk[e.kat]=pk[e.kat]||{g:0,h:0,n:0};pk[e.kat].g+=e.g;pk[e.kat].h+=e.h;pk[e.kat].n++});
  hbars($('fprint'),PK.filter(k=>pk[k]).map(k=>[k,pk[k].g,`${pk[k].n} Teile · ${pk[k].h.toFixed(1)} h`]),r=>`var(--s${PK.indexOf(r[0])+1})`,'Noch nichts als gedruckt gezählt («+1 gedruckt» bei Projekten und Aufträgen).',v=>Math.round(v)+' g');
- {const fc={};live(S.fil).forEach(f=>{if(f.status==='Leer')return;const g=f.rest!=null?+f.rest:(f.status==='Neu / verschlossen'?(+f.netto||1000):null);if(g==null||!g)return;const c=hex(f.farbe);const nmF=String(f.farbe||'?').replace(/\s*\(.*$/,'');fc[c]=fc[c]||{g:0,v:0,n:0,c,names:{},mat:{}};const x=fc[c];x.g+=g;x.v+=g/1000*kgPreis(f.material,f.farbe,f.hersteller);x.n++;x.names[nmF]=(x.names[nmF]||0)+g;x.mat[f.material||'?']=(x.mat[f.material||'?']||0)+g});
+ {const fc={};live(S.fil).forEach(f=>{if(f.status==='Leer')return;const g=f.rest!=null?+f.rest:(f.status==='Neu / verschlossen'?(+f.netto||1000):null);if(g==null||!g)return;const c=hex(f.farbe);const nmF=String(f.farbe||'?').replace(/\s*\(.*$/,'');fc[c]=fc[c]||{g:0,v:0,n:0,c,names:{},mat:{}};const x=fc[c];x.g+=g;x.v+=g/1000*(f.preis?+f.preis/((+f.netto||1000)/1000):kgPreis(f.material,f.farbe,f.hersteller));x.n++; /* jede Spule mit ihrem eigenen Preis (wie der Lagerwert) */x.names[nmF]=(x.names[nmF]||0)+g;x.mat[f.material||'?']=(x.mat[f.material||'?']||0)+g});
   let rows=Object.values(fc).sort((a,b)=>b.g-a.g);const rest=rows.slice(20);rows=rows.slice(0,20);
   const top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]).map(e=>e[0]);
   const R2=rows.map(x=>[top(x.names)[0],x.g,`${x.n} Spule${x.n>1?'n':''} · ${chf(x.v)} · ${top(x.mat).join(', ')}`,x.c]);if(rest.length)R2.push([`Weitere (${rest.length})`,rest.reduce((a,r)=>a+r.g,0),chf(rest.reduce((a,r)=>a+r.v,0)),'#8a8f98']);
@@ -1364,7 +1424,7 @@ function finanzen(){
  const last3=[];{const d=new Date();for(let i=1;i<=3;i++){const x=new Date(d.getFullYear(),d.getMonth()-i,1);last3.push(x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0'))}}
  const avg=f=>last3.reduce((a,m)=>a+f(m),0)/3;
  const avA=avg(m=>sum(allOut.filter(p=>purKat(p)!=='Drucker & Geräte'&&String(p.datum||'').startsWith(m)),'preis')),avE=avg(m=>sum(live(S.inv).filter(i=>String(i.bezahlt_am||'').startsWith(m)),'betrag')),avG=avg(m=>ev.filter(e=>e.d.startsWith(m)).reduce((a,e)=>a+e.g,0));
- const pipe=kp.filter(p=>!p.archiviert&&!p.rechnung_nr&&!calcProj(p).inv&&String(p.status||'').toLowerCase()!=='fertig').reduce((a,p)=>a+calcProj(p).verkauf,0);
+ const pipe=kp.filter(p=>rgFaehig(p)&&!p.archiviert&&!p.rechnung_nr&&!calcProj(p).inv&&String(p.status||'').toLowerCase()!=='fertig').reduce((a,p)=>a+calcProj(p).verkauf,0);
  const pE=O+pipe,pA=avA*3,reach=avG>0?stockKg*1000/avG:null;
  $('fprog').innerHTML=[kpi('Erwartete Einnahmen',chf(pE),'',`${chf(O)} offen + ${chf(pipe)} laufende Aufträge`),kpi('Erwartete Ausgaben',chf(pA),'',`Ø ${chf(avA)} pro Monat, ohne Gerätekäufe`),kpi('Erwarteter Gewinn',chf(pE-pA),pE-pA<0?'hot':'good'),kpi('Filament reicht',reach==null?'–':(reach>24?'> 2 Jahre':reach.toFixed(1).replace('.',',')+' Monate'),'',`${stockKg.toFixed(1).replace('.',',')} kg am Lager · Ø ${Math.round(avG)} g/Monat`)].join('');
  $('fprognote').textContent=avA||avE||avG?'':'Noch wenig Verlauf – die Prognose wird genauer, je mehr Monate erfasst sind.';
@@ -1392,7 +1452,10 @@ $('fyear').onchange=finanzen;$('fkfilt').onchange=finanzen;
 let frs;addEventListener('resize',()=>{clearTimeout(frs);frs=setTimeout(()=>{if($('v-finanzen').offsetParent)finanzen()},200)});
 document.querySelectorAll('[data-fv]').forEach(b=>b.onclick=()=>{FV=b.dataset.fv;document.querySelectorAll('[data-fv]').forEach(x=>x.classList.toggle('on',x===b));finanzen()});
 $('fform').onsubmit=e=>{e.preventDefault();add('purchases',{id:'p'+Date.now(),artikel:$('ff_a').value.trim(),kategorie:$('ff_k').value,shop:$('ff_s').value.trim(),menge:1,preis:+$('ff_p').value||0,status:'Geliefert',datum:$('ff_d').value||today(),manuell:true},'Ausgabe erfasst');e.target.reset();$('ff_d').value=today()};
-function spuleFor(x,g){if(x.spule){const f=live(S.fil).find(z=>z.id===x.spule);if(f&&f.status!=='Leer')return f}let f=bestSpool(x.material,x.farbe,g);if(f&&x.hersteller&&!String(f.hersteller||'').toLowerCase().includes(String(x.hersteller).split(/\s+/)[0].toLowerCase()))f=null;return f}
+const plusOk=(f,x)=>!/\+|plus/i.test(String(x.material||''))||/\+|plus/i.test(String(f.material||'')+' '+String(f.hersteller||''));
+function spoolList(x){if(x.spule){const fx=live(S.fil).find(z=>z.id===x.spule);if(fx&&fx.status!=='Leer')return[fx]} // fest zugeteilte Spule; ist sie leer oder weg: passende andere Rolle (wie bisher beim +1)
+ return spoolsFor(x.material,x.farbe).filter(f=>brandOk(f,x)&&plusOk(f,x)).sort((a,b)=>(a.status==='Neu / verschlossen')-(b.status==='Neu / verschlossen')||restOf(a)-restOf(b)||String(a.id).localeCompare(String(b.id)))}
+function spuleFor(x,g){const l=spoolList(x);if(x.spule&&l[0]&&l[0].id===x.spule)return l[0];const k=l.filter(f=>restOf(f)>0);return k.find(f=>restOf(f)>=g)||k[k.length-1]||l.find(f=>f.rest==null)||null}
 const spLbl=f=>[(f.hersteller||'?').split(' (')[0],f.material,f.farbe].filter(Boolean).join(' · ')+(f.rest!=null?' ('+f.rest+' g)':'');
 async function fehlDruck(pid,idx){const p=S.proj.find(x=>x.id===pid);if(!p)return;const pos=structuredClone(p.positionen);const x=pos[+idx];
   const v=await uiPrompt(`Fehldruck bei «${x.teil}»: wie viel Filament ging verloren (g)?`,String(x.gramm||''));if(v===null)return;const g=Math.max(0,+String(v).replace(',','.')||0);if(!g)return toast('Bitte Gramm angeben');
@@ -1403,12 +1466,17 @@ async function fehlDruck(pid,idx){const p=S.proj.find(x=>x.id===pid);if(!p)retur
   toast(f?'Fehldruck erfasst'+(c.unbekannt?' – Restmenge der Spule unbekannt, nicht abgebucht':' · '+Math.round(c.g)+' g abgebucht'):'Fehldruck erfasst – keine passende Spule zum Abbuchen gefunden')}
 const brandOk=(f,x)=>{const hk=x.hersteller?String(x.hersteller).split(/\s+/)[0].toLowerCase():'';return !hk||String(f.hersteller||'').toLowerCase().includes(hk)};
 // +1 gedruckt: Zähler, Abbuchung und Verlauf werden zusammen gespeichert. Scheitert ein Teil, bleibt alles wie vorher.
-async function plusOne(pid,idx,fid){const p=S.proj.find(x=>x.id===pid);if(!p)return;const pos=structuredClone(p.positionen);const x=pos[+idx];if(!x)return;const g=+x.gramm||0;let f=null;
+const PBUSY=new Set();async function mitSperre(pid,idx,fn){const k=pid+'|'+idx;if(PBUSY.has(k)){toast('Läuft schon – bitte kurz warten');return false}PBUSY.add(k);try{return await fn()}finally{PBUSY.delete(k)}}
+async function plusOne(pid,idx,fid){return mitSperre(pid,idx,()=>plusOne0(pid,idx,fid))}
+// eine Datei-Buchung von einer anderen passenden Spule dieses Teils (noch keinem Druck zugeordnet)
+const dateiOffen=f=>{const d=f&&f.datei_buchung;return d&&!d.used&&Date.now()-d.t<6*3600e3?d:null};
+async function plusOne0(pid,idx,fid){const p=S.proj.find(x=>x.id===pid);if(!p)return;const pos=structuredClone(p.positionen);const x=pos[+idx];if(!x)return;const g=+x.gramm||0;let f=null;
    if(fid){f=live(S.fil).find(z=>z.id===fid); // gescannte Spule beim Bestätigen nochmals prüfen
     if(!f||f.status==='Leer'||(f.rest!=null&&restOf(f)<=0)){toast('Die gescannte Spule ist leer oder nicht mehr vorhanden – nichts gezählt, nichts abgebucht');return}
     if(!matSpool(f,x.material)||!colSpool(f,x.farbe)){toast('Die gescannte Spule passt nicht zu «'+x.teil+'» – nichts gebucht');return}
     if(!brandOk(f,x)&&!await uiConfirm(`«${x.teil}» ist für ${x.hersteller} vorgesehen, die gescannte Spule ist ${f.hersteller||'ohne Marke'}.\nTrotzdem von dieser Spule abbuchen?`))return}
-   else f=spuleFor(x,g);
+   else{f=spuleFor(x,g);if(!dateiOffen(f)){const o=live(S.fil).filter(z=>x.spule?z.id===x.spule:matSpool(z,x.material)&&colSpool(z,x.farbe)&&brandOk(z,x)&&plusOk(z,x)).find(z=>dateiOffen(z));if(o)f=o}} // auch eine durch die Datei leer gewordene Rolle // wurde dieser Druck schon über eine Datei von einer anderen passenden Rolle abgebucht? Dann diese Rolle nehmen und nachfragen
+   const fsig=z=>JSON.stringify([z.rest??null,z.status||null,z.geloescht||0]),fs0=f?fsig(f):null;
    const ft=S.printer?.fertig?.t||0;let amsSchon=f&&f.mess_t&&ft&&f.mess_t>=ft&&Date.now()-f.mess_t<6*3600e3&&f.ams_used!==f.mess_t; // AMS hat den Rest nach dem Druck schon gemessen: nicht nochmals abbuchen (gilt nur für einen Druck)
    let dateiSchon=false;const db0=f&&f.datei_buchung;if(f&&!amsSchon&&db0&&!db0.used&&Date.now()-db0.t<6*3600e3&&await uiConfirm(`Von «${spLbl(f)}» wurden um ${new Date(db0.t).toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'})} schon ${Math.round(db0.g)} g aus der Datei «${db0.name||'?'}» abgebucht.\nGehört dieser Druck dazu? Dann wird nur gezählt, nicht nochmals abgebucht.`))dateiSchon=true;
    let f2=null,g2=0;
@@ -1416,26 +1484,46 @@ async function plusOne(pid,idx,fid){const p=S.proj.find(x=>x.id===pid);if(!p)ret
     if(c&&await uiConfirm(`Auf «${spLbl(f)}» sind nur noch ${restOf(f)} g – das Teil braucht ${g} g.\nDie restlichen ${g2} g von «${spLbl(c)}» abbuchen?`))f2=c;
     else if(!await uiConfirm(`Auf «${spLbl(f)}» sind nur noch ${restOf(f)} g – das Teil braucht ${g} g.\nNur diese ${restOf(f)} g abbuchen und das Teil trotzdem zählen?\n\n«Abbrechen» = nichts zählen, nichts abbuchen.`))return}
    let istMin=null;if(zeitAn()){const pm=Math.round(planMin(x));const v=await uiPrompt(`⏱ Tatsächliche Druckzeit für 1 × «${x.teil}» (Minuten oder h:mm, z. B. 1:25).\nGeplant: ${minTxt2(pm)}. Leer lassen = nicht erfassen.`,pm?minTxt2(pm).replace(' h ',':').replace(' min',''):'');const z=parseMin(v);if(z>0)istMin=z;else if(v&&String(v).trim()&&isNaN(z))toast('Zeit nicht erkannt – nicht erfasst')}
+   if(f){const fr=live(S.fil).find(z=>z.id===f.id);if(!fr||fsig(fr)!==fs0||(fr.status==='Leer'&&!amsSchon&&!dateiSchon)){toast('Die Spule wurde inzwischen geändert (leer, gelöscht oder anderer Bestand) – nichts gezählt, nichts abgebucht. Bitte nochmals «+1».');return false}f=fr}
+   if(f2){const fr=live(S.fil).find(z=>z.id===f2.id);if(!fr||fr.status==='Leer'||restOf(fr)<g2){toast('Die zweite Spule wurde inzwischen geändert – nichts gezählt, nichts abgebucht. Bitte nochmals «+1».');return false}f2=fr}
+   {const p2=S.proj.find(z=>z.id===pid);if(!p2||JSON.stringify(p2.positionen)!==JSON.stringify(p.positionen)){toast('Der Auftrag wurde inzwischen geändert – nichts gezählt. Bitte nochmals «+1».');return false}}
    const ch=[];if(amsSchon)ch.push({f,g:0,mark:1,patch:{ams_used:f.mess_t}});else if(dateiSchon)ch.push({f,g:0,mark:1,patch:{datei_buchung:{...db0,used:true}}});else if(f){ch.push(dedPatch(f,f2?restOf(f):g,p.name+': '+x.teil));if(f2)ch.push(dedPatch(f2,g2,p.name+': '+x.teil+' (zweite Spule)'))}
    const done=ch.length?await filTx(ch):[];if(done===false){toast('Spule konnte nicht gespeichert werden – nichts gezählt, nichts abgebucht');return}
    x.gedruckt=(+x.gedruckt||0)+1;x.druck_daten=[...(x.druck_daten||[]),today()];x.druck_ts=[...(x.druck_ts||[]),Date.now()];
-   x.abbuchungen=[...(x.abbuchungen||[]),{...(amsSchon||dateiSchon?{teile:[],...(amsSchon?{ams:true}:{datei:true})}:{teile:ch.filter(c=>!c.mark).map(c=>({f:c.f.id,g:c.g,rest:c.f.rest??null,status:c.f.status||null}))}),d:today(),...(istMin?{min:istMin}:{})}]; // ein Eintrag pro Druck (auch ohne Spule)
-   if(!await save('projects',p.id,{positionen:pos,status:p.status==='geplant'?'aktiv':p.status},'')){await filUndo(done);toast('Auftrag konnte nicht gespeichert werden – nichts gezählt, Abbuchung zurückgenommen');return}
-   toast('Gedruckt gezählt'+(!f?' – keine passende Spule zum Abbuchen gefunden':amsSchon?' – Rest kommt schon vom AMS, nicht doppelt abgebucht':dateiSchon?' – schon aus der Datei abgebucht, nicht doppelt':' · '+ch.map(c=>c.unbekannt?'Restmenge unbekannt, nicht abgebucht':Math.round(c.g)+' g von '+c.f.material+' '+c.f.farbe).join(' + ')))}
+   x.abbuchungen=[...(x.abbuchungen||[]),{id:'ab'+rid(),n:x.gedruckt,t:Date.now(),...(amsSchon||dateiSchon?{teile:[],...(amsSchon?{ams:true,af:f.id,...(+f.mess_g>0?{ag:+f.mess_g}:{})}:{datei:true,df:f.id,dg:+db0.g||0})}:{teile:ch.filter(c=>!c.mark).map(c=>({f:c.f.id,g:c.g,rest:c.vor??null,status:c.st0||null,gen0:c.gen0??null}))}),d:today(),mat:String(x.material||''),...(istMin?{min:istMin,pm:Math.round(planMin(x)*10)/10,...(+x.minuten?{sl:1}:{})}:{})}]; // ein Eintrag pro Druck (auch ohne Spule); Material und Planzeit zum Zeitpunkt des Drucks
+   if(!await save('projects',p.id,{positionen:pos,status:p.status==='geplant'?'aktiv':p.status},'')){await filUndo(done);toast('Auftrag konnte nicht gespeichert werden – nichts gezählt, Abbuchung zurückgenommen');return false}
+   {const e=x.abbuchungen[x.abbuchungen.length-1];MY_AB.set(e.id,{pid:p.id,idx:+idx,t:e.t,e})}
+   toast('Gedruckt gezählt'+(!f?' – keine passende Spule zum Abbuchen gefunden':amsSchon?' – Rest kommt schon vom AMS, nicht doppelt abgebucht':dateiSchon?' – schon aus der Datei abgebucht, nicht doppelt':' · '+ch.map(c=>c.unbekannt?'Restmenge unbekannt, nicht abgebucht':Math.round(c.g)+' g von '+c.f.material+' '+c.f.farbe).join(' + ')));return true}
 // −1: gibt genau die gespeicherte Abbuchung dieses Drucks zurück. Scheitert ein Teil, bleibt alles wie vorher.
-async function minusOne(pid,idx){const p=S.proj.find(x=>x.id===pid);if(!p)return;const pos=structuredClone(p.positionen);const x=pos[+idx];if(!x||!(+x.gedruckt>0))return;
-  const ab=x.abbuchungen||[],a=ab.length>=(+x.gedruckt||0)?ab[ab.length-1]:null; // alte Daten ohne Eintrag für diesen Druck: nichts zurückbuchen (kein Fantasie-Bestand)
-  if(a)x.abbuchungen=ab.slice(0,-1);x.gedruckt=(+x.gedruckt||0)-1;if(x.druck_daten)x.druck_daten.pop();if(x.druck_ts)x.druck_ts.pop();
-  const ch=[];let sum=0;if(a)for(const t of a.teile||[{f:a.f,g:a.g,rest:a.rest,status:a.status,alt:1}]){const f=S.fil.find(y=>y.id===t.f);if(!f)continue;const g=t.alt&&t.rest!=null?Math.min(+t.g||0,+t.rest):+t.g||0;if(!g)continue; // alte Einträge: höchstens so viel zurück, wie auf der Spule war
-   const r=t.rest==null&&f.rest==null?null:Math.round((+f.rest||0)+g);sum+=g;ch.push({f,patch:{rest:r,status:r==null?f.status:t.rest!=null&&r>=+t.rest?(t.status||f.status):r<=0?'Leer':r<=150?'Fast leer':(f.status==='Leer'||f.status==='Fast leer'?'Angebrochen':f.status)}})}
+async function minusOne(pid,idx){return mitSperre(pid,idx,()=>minusOne0(pid,idx))}
+// Datenbank-Betrieb: hat ein anderes Gerät fast gleichzeitig denselben Datensatz gespeichert und dabei eine eigene Buchung überschrieben, wird sie ergänzt (nicht doppelt, nicht nach −1)
+let REP_BUSY=false;
+async function dbRepair(){if(REP_BUSY||MODE!=='db'||!db)return;REP_BUSY=true;try{const jetzt=Date.now(),frisch=v=>jetzt-v.t<10*60000;
+ const proS={};for(const[id,v]of MY_BK){if(!frisch(v)){MY_BK.delete(id);continue}const f=live(S.fil).find(z=>z.id===v.fid);if(!f||!f.bk||id in f.bk||(f.geaendert||0)<v.t)continue;(proS[f.id]??=[]).push([id,v])}
+ for(const[fid,l]of Object.entries(proS)){const f=S.fil.find(z=>z.id===fid);const rest=Math.round((+f.rest+l.reduce((a,[,v])=>a+v.g,0))*1000)/1000;const bk={...f.bk};l.forEach(([id,v])=>bk[id]={g:v.g,t:v.t});
+  await save('filaments',fid,{rest,bk,bk_fix:1,status:rest<=0?'Leer':rest<=150?'Fast leer':(['Leer','Fast leer','Neu / verschlossen'].includes(f.status)?'Angebrochen':f.status)},'');notify('Spulenbuchung ergänzt',`${f.material||''} ${f.farbe||''}: eine gleichzeitige Buchung eines anderen Geräts hatte diese Buchung überschrieben – Restmenge korrigiert.`,'warn','#filament')}
+ const proP={};for(const[id,v]of MY_AB){if(!frisch(v)){MY_AB.delete(id);continue}const p=live(S.proj).find(z=>z.id===v.pid);const x=p&&(p.positionen||[])[v.idx];if(!x||(p.geaendert||0)<v.t)continue;if((x.abbuchungen||[]).some(e=>e&&e.id===id)||(x.ab_weg||[]).includes(id))continue;(proP[p.id]??=[]).push([id,v])}
+ for(const[pid,l]of Object.entries(proP)){const p=S.proj.find(z=>z.id===pid);const pos=JSON.parse(JSON.stringify(p.positionen));for(const[id,v]of l){const x=pos[v.idx];if(!x||!v.e)continue;x.abbuchungen=[...(x.abbuchungen||[]),v.e].sort((a,b)=>(+a.t||0)-(+b.t||0));x.gedruckt=(+x.gedruckt||0)+1;x.druck_daten=[...(x.druck_daten||[]),v.e.d];x.druck_ts=[...(x.druck_ts||[]),v.e.t].sort((a,b)=>a-b)}
+  if(await save('projects',pid,{positionen:pos},''))notify('Druck ergänzt',`«${p.name}»: ein gleichzeitig auf einem anderen Gerät gespeicherter Stand hatte einen gezählten Druck überschrieben – wieder ergänzt.`,'warn','#projekte')}
+ }finally{REP_BUSY=false}}
+async function minusOne0(pid,idx){const p=S.proj.find(x=>x.id===pid);if(!p)return;const pos=structuredClone(p.positionen);const x=pos[+idx];if(!x||!(+x.gedruckt>0))return;
+  const ab=x.abbuchungen||[],la=ab[ab.length-1],a=la&&(la.n===+x.gedruckt||ab.length>=(+x.gedruckt||0))?la:null; // Eintrag mit Drucknummer = dieser Druck; alte Daten ohne Eintrag für diesen Druck: nichts zurückbuchen (kein Fantasie-Bestand)
+  if(a){x.abbuchungen=ab.slice(0,-1);if(a.id){x.ab_weg=[...(x.ab_weg||[]).slice(-19),a.id];MY_AB.delete(a.id)}}x.gedruckt=(+x.gedruckt||0)-1;if(x.druck_daten)x.druck_daten.pop();if(x.druck_ts)x.druck_ts.pop();
+  const ch=[];let sum=0;
+  if(a&&(a.df||a.af)){const f=S.fil.find(y=>y.id===(a.df||a.af));if(f){if(a.df&&f.datei_buchung&&f.datei_buchung.used)ch.push({f,patch:{datei_buchung:{...f.datei_buchung,used:false}}});if(a.af&&f.ams_used)ch.push({f,patch:{ams_used:null}})}} // Datei-/AMS-Buchung gilt wieder als offen (nächstes +1 fragt erneut)
+  if(a)for(const t of a.teile||[{f:a.f,g:a.g,rest:a.rest,status:a.status,alt:1}]){const f=S.fil.find(y=>y.id===t.f);if(!f)continue;const g=t.alt&&t.rest!=null?Math.min(+t.g||0,+t.rest):+t.g||0;if(!g)continue; // alte Einträge: höchstens so viel zurück, wie auf der Spule war
+   let r=t.rest==null&&f.rest==null?null:Math.round(((+f.rest||0)+g)*1000)/1000;if(r!=null&&t.rest!=null&&r>+t.rest&&r-(+t.rest)<1)r=+t.rest;if(r!=null&&Math.abs(r-Math.round(r))<1e-6)r=Math.round(r); // alte Einträge mit Bruchteilen: nie mehr als vorher
+   const zur=t.rest!=null&&r!=null&&r>=+t.rest;sum+=g;ch.push({f,patch:{rest:r,status:r==null?f.status:zur&&t.status&&t.status!=='Leer'&&!(t.status==='Fast leer'&&r>150)?t.status:r<=0?'Leer':r<=150?'Fast leer':(f.status==='Leer'||f.status==='Fast leer'?'Angebrochen':f.status),...(zur&&'gen0' in t?{genutzt:t.gen0}:{})}})} // ganz zurück: alter Status und alte «benutzt»-Markierung
   const done=ch.length?await filTx(ch):[];if(done===false){toast('Spule konnte nicht gespeichert werden – nichts zurückgenommen');return}
-  if(!await save('projects',p.id,{positionen:pos},'')){await filUndo(done);toast('Auftrag konnte nicht gespeichert werden – nichts zurückgenommen');return}
-  toast('Rückgängig gemacht'+(sum?' · '+Math.round(sum)+' g zurückgebucht':''))}
+  if(!await save('projects',p.id,{positionen:pos},'')){await filUndo(done);toast('Auftrag konnte nicht gespeichert werden – nichts zurückgenommen');return false}
+  toast('Rückgängig gemacht'+(sum?' · '+Math.round(sum*10)/10+' g zurückgebucht':''));return true}
 // 🧾 Rechnung mit einem Klick (Hauptapp): Positionen pro Teil, Preise wie die Kalkulation, Rechnung entsteht im Excel-Rechnungstool
 function rgSigAlt(p){return JSON.stringify([(p.positionen||[]).map(x=>[x.teil,x.material,x.farbe,+x.gramm||0,+x.anzahl||1,+x.minuten||0]),ptyp(p),p.verkaufspreis??null])}
-function rgSig(p){return JSON.stringify([(p.positionen||[]).map(x=>[x.teil,x.material,x.farbe,+x.gramm||0,+x.anzahl||1,+x.minuten||0]),ptyp(p),p.verkaufspreis??null,(p.positionen||[]).map(x=>Math.round(kgX(x)*100)/100)])} // inkl. Kilopreis der Spule
-function sigAktuell(s,p){if(!s)return true;let a=null;try{a=JSON.parse(s)}catch(e){}return a&&a.length===3?s===rgSigAlt(p):s===rgSig(p)}
+function rgSig4(p){return JSON.stringify([(p.positionen||[]).map(x=>[x.teil,x.material,x.farbe,+x.gramm||0,+x.anzahl||1,+x.minuten||0]),ptyp(p),p.verkaufspreis??null,(p.positionen||[]).map(x=>Math.round(kgX(x)*100)/100)])} // ältere Fassung (bis 202612211836)
+function rgSig(p){let pr=null;try{pr=invPositions(p).rows.map(r=>r.preis)}catch(e){}return JSON.stringify([(p.positionen||[]).map(x=>[x.teil,x.material,x.farbe,+x.gramm||0,+x.anzahl||1,+x.minuten||0]),ptyp(p),p.verkaufspreis??null,(p.positionen||[]).map(x=>Math.round(kgX(x)*100)/100),pr])} // inkl. Kilopreis und der daraus berechneten Stückpreise
+function sigAktuell(s,p){if(!s)return true;let a=null;try{a=JSON.parse(s)}catch(e){}return a&&a.length===3?s===rgSigAlt(p):a&&a.length===4?s===rgSig4(p):s===rgSig(p)}
 // Nur echte Kundenaufträge bekommen Offerte und Rechnung – eigene Projekte und Geschenke nie (auch mit Namen)
+const kn=v=>String(v||'').trim().replace(/\s+/g,' ').toLowerCase(); // Kundenname vergleichen
 const rgFaehig=p=>p.typ==='Kundenauftrag'||(!!String(p.kunde||'').trim()&&!['Eigenes','Geschenk'].includes(p.typ));
 function rgReady(p){const pos=(p.positionen||[]).filter(x=>(+x.anzahl||1)>0);return pos.length>0&&pos.length<=12&&pos.every(x=>+x.gramm>0)}
 // Filament-Check pro Auftrag/Projekt (gleiche Rechnung wie der Bestellvorschlag)
@@ -1464,13 +1552,28 @@ function invPositions(p){ // je Teil eine Position: Menge = Stück, Preis pro St
   const fil=g/1000*kg,mat=g*(1+FS.fehl)/1000*kg,kost=mat+h*FS.kw*FS.strom+h*FS.masch,arb=(FS.nach+FS.einr/stk)/60;
   let u=t==='Nur Filament'?fil:t==='Material (ohne Lohn)'?kost:t==='Freunde'?kost+arb*FS.freunde:kost+arb*FS.gewerbe;if(t==='Gewerblich + Marge')u*=1+FS.marge;
   const suf=` (${[x.material,x.farbe].filter(Boolean).join(' ')}${t==='Nur Filament'?', '+Math.round(g)+' g':''})`,tl=String(x.teil||'Teil');
-  return{beschreibung:(tl.length+suf.length>90?tl.slice(0,Math.max(20,89-suf.length))+'…':tl)+suf,menge:n,u}});
+  const cp=[...tl],sl=[...suf].length; // Zeichen wie Python zählen (Emoji = 1 Zeichen)
+  return{beschreibung:(cp.length+sl>90?cp.slice(0,Math.max(20,89-sl)).join('')+'…':tl)+suf,menge:n,u}});
  const fix=p.verkaufspreis!=null&&p.verkaufspreis!==''?+p.verkaufspreis:null;
- if(fix!=null){const sumU=rows.reduce((a,r)=>a+r.u*r.menge,0)||1;rows.forEach(r=>r.preis=Math.round(r.u*fix/sumU*20)/20); // fixer Preis: nach Anteil verteilt, Rest auf die letzte Position
-  const diff=Math.round((fix-rows.reduce((a,r)=>a+r.preis*r.menge,0))*100)/100;const last=rows[rows.length-1];if(diff){if(last.menge===1)last.preis=Math.round((last.preis+diff)*100)/100;else if(rows.length<12)rows.push({beschreibung:'Rundungsausgleich',menge:1,preis:diff});
-   else{const c=rows.find(r=>r.menge===1)||rows.find(r=>Math.round(diff*100)%r.menge===0);if(c)c.preis=Math.round((c.preis+diff/c.menge)*100)/100;else throw new Error(`Fixpreis lässt sich mit 12 Positionen nicht auf den Rappen genau verteilen (Rest CHF ${diff.toFixed(2)}) – Fixpreis leicht anpassen oder zwei Teile zusammenfassen`)}}}
+ if(fix!=null){const sumU=rows.reduce((a,r)=>a+r.u*r.menge,0)||1;rows.forEach(r=>r.preis=Math.round(r.u*fix/sumU*20)/20); // fixer Preis: nach Anteil verteilt
+  const T=Math.round(fix*100),P=rows.map(r=>Math.round(r.preis*100)),M=rows.map(r=>r.menge),D=T-P.reduce((a,p,i)=>a+p*M[i],0);
+  if(D){const a=fixRest(P,M,D);if(a)a.forEach((v,i)=>rows[i].preis=(P[i]+v)/100);else if(D>0&&rows.length<12)rows.push({beschreibung:'Rundungsausgleich',menge:1,preis:D/100});
+   else if(D<0&&rows.length<12&&M.every(Number.isInteger)){let w=null;for(let i=0;i<rows.length;i++){const r=Math.ceil(-D/M[i]),d2=D+M[i]*r;if(P[i]-r>0&&(!w||d2<w.d2||d2===w.d2&&r<w.r))w={i,r,d2}} // Stückpreis leicht senken, Rest als positiver Ausgleich (nie negativ)
+    if(w){rows[w.i].preis=(P[w.i]-w.r)/100;if(w.d2)rows.push({beschreibung:'Rundungsausgleich',menge:1,preis:w.d2/100})}else throw new Error(`Fixpreis lässt sich mit diesen Teilen (höchstens 12 Positionen) nicht ohne negative Stückpreise auf den Rappen genau verteilen (Rest CHF ${(D/100).toFixed(2)}) – Fixpreis leicht anpassen`)}
+   else throw new Error(`Fixpreis lässt sich mit diesen Teilen (höchstens 12 Positionen) nicht ohne negative Stückpreise auf den Rappen genau verteilen (Rest CHF ${(D/100).toFixed(2)}) – Fixpreis leicht anpassen`)}}
  else rows.forEach(r=>r.preis=ceil05(r.u));
  return{typ:t,fix,rows:rows.map(r=>({beschreibung:r.beschreibung,menge:r.menge,preis:Math.round(r.preis*100)/100}))}}
+// Rest eines Fixpreises (D Rappen) auf Stückpreise verteilen: Summe genau, kein Stückpreis negativ oder 0, möglichst kleine Änderungen. Gleiche Regel im GitHub-Skript (fix_rest).
+function fixRest(P,M,D){const n=P.length,ok=(i,a)=>P[i]+a>(P[i]>0?0:-1);if(!M.every(Number.isInteger))return null;
+ if(M[n-1]===1&&ok(n-1,D)){const r=Array(n).fill(0);r[n-1]=D;return r} // wie bisher: letzte Position mit 1 Stück
+ let best=null;const better=(c,a)=>{if(!best)return true;for(let k=0;k<c.length;k++){if(c[k]!==best.c[k])return c[k]<best.c[k]}return false};
+ const take=(idx,av)=>{const c=[Math.max(...av.map(Math.abs)),av.reduce((s,v)=>s+Math.abs(v),0),idx.length,...idx];if(better(c)){const r=Array(n).fill(0);idx.forEach((i,k)=>r[i]=av[k]);best={c,r}}};
+ for(const st of D%5===0?[5,1]:[1]){
+  for(let i=0;i<n;i++)if(D%(M[i]*st)===0){const a=D/M[i];if(ok(i,a))take([i],[a])}
+  if(!best){const K=st===5?20:100;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)for(let k=-K;k<=K;k++){if(!k)continue;const ai=k*st,rem=D-M[i]*ai;if(rem%(M[j]*st)!==0)continue;const aj=rem/M[j];if(!aj||Math.abs(aj)>K*st||!ok(i,ai)||!ok(j,aj))continue;take([i,j],[ai,aj])}}
+  if(!best){const K=st===5?6:30;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)for(let l=j+1;l<n;l++)for(let k1=-K;k1<=K;k1++){if(!k1)continue;for(let k2=-K;k2<=K;k2++){if(!k2)continue;const ai=k1*st,aj=k2*st,rem=D-M[i]*ai-M[j]*aj;if(rem%(M[l]*st)!==0)continue;const al=rem/M[l];if(!al||Math.abs(al)>K*st||!ok(i,ai)||!ok(j,aj)||!ok(l,al))continue;take([i,j,l],[ai,aj,al])}}}
+  if(best)return best.r}
+ return null}
 /* Eigene Rückfrage auf der Seite (statt confirm/prompt: geht in jeder App, auch in Claude und der Windows-App) */
 function uiAsk(text,opt={}){return new Promise(res=>{const o=document.createElement('div');o.className='uiask';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
  o.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px';
@@ -1504,28 +1607,38 @@ async function invNow(id,btn,art='rechnung',auto=false){const p=live(S.proj).fin
    let alt=null;{const st=await rgJob(p.id);if(st==='unbekannt'){info('⚠ Auftragsdatei im Rechnungsordner gerade nicht lesbar – nichts geschickt, später nochmals');if(btn)btn.disabled=false;return 'fehler'}alt=st&&st!=='keine'?st:null}
  if(alt&&alt.anfrage){if(auto){info('⏳ Auftrag wartet schon beim Rechnungstool – kein zweiter');if(btn)btn.disabled=false;return 'wartet'}
   if(!await uiConfirm(`Für «${p.name}» wartet schon ein Auftrag (${RG_NAME[alt.art]||alt.art}, ${new Date(+alt.anfrage).toLocaleString('de-CH')}).\nDurch diesen ersetzen? Es entsteht trotzdem nur ein Dokument (bestehende Nummer wird überschrieben).`))return 'wartet'}
+ let jobOk=null;const rechA=p.rechnung??null;
  try{const stamp=Date.now(),sig=rgSig(p);const auftrag={job_id:p.id,art,anfrage:stamp,kunde:{name:kunde,...adr},betreff:p.name,positionen:r.rows,rabatt:null,...(nurBekannt?{nur_bekannt:true}:{}),...(ers?{nr:ers.nr,ersetzt:ers}:{})};
      const rel=`00_HUB/System/rechnungen/${p.id}.json`,txt=JSON.stringify(auftrag,null,1);
+   const rech0=p.rechnung??null,fe0=p.rg_fehler??null,fet0=p.rg_fehler_t??null; // Stand vor der Anfrage (save ändert p im Browser direkt)
+   const feRest=String(fe0||'').split(' · ').filter(x=>x&&(art==='offerte'&&/^Rechnung:/.test(x)||art==='rechnung'&&/^Offerte:/.test(x))).join(' · ')||null; // nur der angeforderte Beleg setzt seinen Fehler zurück
    if(fern){ // zuerst beim Auftrag merken, dann Datei ablegen – so entsteht nie ein zweiter Auftrag
-    if(!await save('projects',p.id,{kunde,rg_anfrage:stamp,rg_anfrage_sig:sig,rg_art:art,rg_fehler:null,rg_fehler_t:null,...(mitRg?{rechnung:'angefordert'}:{}),...adrS},'')){info('⚠ Auftrag konnte nicht gespeichert werden – nichts geschickt');return 'fehler'}
-    try{if(canFiles())await fsWrite(rel,txt);else await odWrite(rel,txt)}catch(x){await save('projects',p.id,{rg_anfrage:null,rg_anfrage_sig:null,rg_art:null,rechnung:p.rechnung||null},'');throw x}
+    if(!await save('projects',p.id,{kunde,rg_anfrage:stamp,rg_anfrage_sig:sig,rg_art:art,rg_fehler:feRest,rg_fehler_t:feRest?fet0:null,...(mitRg?{rechnung:'angefordert'}:{}),...adrS},'')){info('⚠ Auftrag konnte nicht gespeichert werden – nichts geschickt');return 'fehler'}
+    const zurueck=()=>save('projects',p.id,{rg_anfrage:null,rg_anfrage_sig:null,rg_art:null,rechnung:rech0,rg_fehler:fe0,rg_fehler_t:fet0},'');
+    try{if(canFiles())await fsWrite(rel,txt);else await odWrite(rel,txt)}catch(x){await zurueck();throw x}
+    {const chk=await rgJob(p.id);if(chk&&typeof chk==='object'&&+chk.anfrage!==stamp){await zurueck();info('⚠ Gleichzeitig wurde auf einem anderen Gerät ein Auftrag für dieses Projekt abgelegt – dieser hier gilt nicht. Bitte prüfen und bei Bedarf nochmals anstossen.');return 'fehler'}} // zwei Geräte fast gleichzeitig: nur die abgelegte Anfrage gilt
    info(`📨 Auftrag für ${was} ist beim Rechnungstool – der Laptop erstellt ${art==='beide'?'beide':'sie'} innert 30 Min, sobald er läuft. Nummer und PDF erscheinen dann hier.`);
    toast(was+': Auftrag an den Laptop geschickt');return 'gesendet'}
-  if(canFiles())await fsWrite(rel,txt);else await odWrite(rel,txt);
-  await save('projects',p.id,{kunde,rg_laeuft:stamp,...(mitRg?{rechnung:'angefordert'}:{}),...adrS},'');
+  if(!await save('projects',p.id,{kunde,rg_laeuft:stamp,...(mitRg?{rechnung:'angefordert'}:{}),...adrS},'')){info('⚠ Auftrag konnte nicht gespeichert werden – nichts geschickt');return 'fehler'}
+  try{if(canFiles())await fsWrite(rel,txt);else await odWrite(rel,txt)}catch(x){await save('projects',p.id,{rg_laeuft:null,rechnung:rech0},'');throw x}
+  jobOk={stamp,sig,art};
   info(`⏳ Excel-Rechnungstool erstellt ${was} (ca. 1 Min) …`);const z=await window.procAuto();
   let e=null;try{e=JSON.parse((await fsRead(`00_HUB/System/rechnungen/erledigt/${p.id}.ergebnis.json`,true)).replace(/^\uFEFF/,''))}catch(x){}
-  if(e&&e.anfrage!=null&&+e.anfrage!==stamp)e=null;
+  if(!e||+e.anfrage!==stamp||e.job_id&&e.job_id!==p.id)e=null; // nur das Ergebnis genau dieser Anfrage
+  if(e&&(e.ok&&e.nr||e.offerte)&&kn(typeof e.kunde==='object'&&e.kunde?e.kunde.name:e.kunde)!==kn(kunde))e=null;
+  {const pn=live(S.proj).find(x=>x.id===p.id);if(!pn||!rgFaehig(pn)||kn(pn.kunde)!==kn(kunde)){await save('projects',p.id,{rg_laeuft:null,...(pn&&pn.rechnung==='angefordert'?{rechnung:pn.rechnung_nr?'erstellt':null}:{})},'');if(e&&(e.ok&&e.nr||e.offerte))notify('Beleg nicht eingetragen',`«${p.name}» wurde während der Erstellung geändert (Art oder Kunde) – ${[e.offerte&&'Offerte '+e.offerte.nr,e.ok&&e.nr&&'Rechnung '+e.nr].filter(Boolean).join(' und ')} im Rechnungstool prüfen und bei Bedarf stornieren.`,'warn','#projekte');info('⚠ Auftrag wurde während der Erstellung geändert – nichts eingetragen');return 'fehler'}}
   const up={rg_laeuft:null,rg_anfrage:null,rg_fehler:null},msg=[],err=[];
   if(mitOf){if(e&&e.offerte){Object.assign(up,{offerte_nr:e.offerte.nr,offerte_betrag:e.offerte.total,offerte_pdf:e.offerte.pdf,offerte_datum:e.offerte.datum,offerte_gueltig:e.offerte.gueltig,rg_sig_of:sig,...(p.rg_sig_rg===undefined&&p.rg_sig?{rg_sig_rg:p.rg_sig}:{})});msg.push(`Offerte ${e.offerte.nr} · CHF ${(+e.offerte.total).toFixed(2)}`)}else err.push('Offerte: '+(e&&(e.offerte_fehler||e.fehler)||z||'kein Ergebnis'))}
   if(mitRg){if(e&&e.ok&&e.nr){Object.assign(up,{rechnung:'erstellt',rechnung_nr:e.nr,rechnung_betrag:e.total,rechnung_pdf:e.pdf,rechnung_datum:e.datum,rg_sig_rg:sig,...(p.rg_sig_of===undefined&&p.rg_sig&&!up.rg_sig_of?{rg_sig_of:p.rg_sig}:{})});msg.push(`Rechnung ${e.nr} · CHF ${(+e.total).toFixed(2)}`)}else{up.rechnung=p.rechnung_nr?'erstellt':null;err.push('Rechnung: '+(e&&e.fehler||z||'kein Ergebnis'))}}
-  up.rg_fehler=err.length?err.join(' · ').slice(0,250):null;up.rg_fehler_t=err.length?Date.now():null; // Teilfehler bleibt beim Auftrag sichtbar
+  if(feRest)err.push(...feRest.split(' · '));up.rg_fehler=err.length?err.join(' · ').slice(0,250):null;up.rg_fehler_t=err.length?Date.now():null; // Teilfehler bleibt beim Auftrag sichtbar (auch der des nicht angeforderten Belegs)
   await save('projects',p.id,up,'');
   if(msg.length){info('✅ '+msg.join(' · ')+(err.length?' · ⚠ '+err.join(' · '):''));notify(`📄🧾 ${msg.join(' + ')} erstellt${auto?' (automatisch)':''}`,`${kunde} · ${p.name} – PDF im Ordner 03_Rechnungen, selbst verschicken`,'ok','#projekte');if(!auto)toast(msg.join(' + ')+' erstellt');
    const f=mitRg&&up.rechnung_pdf||up.offerte_pdf;if(!auto&&f&&desk.shell)desk.shell.openPath(join(base(),f)).catch(()=>{})}
   if(err.length){if(!msg.length)info('⚠ '+err.join(' · '));notify(was+' nicht (ganz) erstellt',p.name+': '+err.join(' · ')+(/Adresse fehlt/.test(err.join(''))?' – beim Auftrag einmal «Offerte erstellen» klicken und die Adresse eingeben (Name genau wie im Blatt Kunden)':''),'fehler','#projekte');if(!auto)toast(was+' nicht erstellt – Details beim Projekt')}
   return msg.length?'ok':'fehler'}
- catch(x){info('✗ '+(x.message||x));if(!auto)toast('Fehler: '+(x.message||x));await save('projects',p.id,{rg_laeuft:null},'').catch(()=>{});return 'fehler'}finally{if(btn)btn.disabled=false}}
+ catch(x){info('✗ '+(x.message||x));if(!auto)toast('Fehler: '+(x.message||x));
+  if(jobOk)await save('projects',p.id,{rg_laeuft:null,rg_anfrage:jobOk.stamp,rg_anfrage_sig:jobOk.sig,rg_art:jobOk.art},'').catch(()=>{}); // Auftragsdatei liegt beim Rechnungstool: als wartende Anfrage führen, Ergebnis kommt später (nie ohne laufenden Auftrag «angefordert»)
+  else await save('projects',p.id,{rg_laeuft:null,...(p.rechnung==='angefordert'&&rechA!=='angefordert'?{rechnung:rechA}:{})},'').catch(()=>{});return 'fehler'}finally{if(btn)btn.disabled=false}}
 // Automatisch: neue Kundenaufträge bekommen Offerte + Rechnung, sobald alle Teile geslict sind (nur in der Hauptapp, Schalter «Automatisch verarbeiten»)
 const AUTO_RG_AB=Date.parse('2026-12-20T20:00:00Z');let AUTO_RG_LAEUFT=false,RG_APPLY=false;
 // Ergebnis der Windows-Automatik beim Auftrag eintragen – in jeder App mit Dateizugriff (auch Handy/Web-App)
@@ -1534,14 +1647,20 @@ async function rgRead(rel){if(canFiles())return await fsRead(rel,true);if(canOD(
 async function rgJob(id){const rel=`00_HUB/System/rechnungen/${id}.json`;try{const t=await rgRead(rel);try{return JSON.parse(String(t).replace(/^\uFEFF/,''))}catch(e){return{anfrage:1,art:'?',kaputt:true}}}catch(e){
   if(/ENOENT|no such file|\(404\)/i.test(e.message||''))return 'keine';try{const l=await lsDir('00_HUB/System/rechnungen');return l.some(x=>x.name===id+'.json')?'unbekannt':'keine'}catch(x){return 'unbekannt'}}}
 // Wartenden Auftrag abbrechen (z. B. Projekt ist kein Kundenauftrag mehr): Datei wird als «abgebrochen» markiert, die Windows-Automatik legt sie ohne Beleg ab
-async function rgCancel(p,grund){const st=await rgJob(p.id);if(st&&typeof st==='object'&&!st.abgebrochen){const rel=`00_HUB/System/rechnungen/${p.id}.json`,txt=JSON.stringify({...st,abgebrochen:true,grund},null,1);if(canFiles())await fsWrite(rel,txt);else await odWrite(rel,txt)}return st}
+async function rgCancel(p,grund){try{const st=await rgJob(p.id);if(st==='unbekannt')return false;if(st&&typeof st==='object'&&!st.abgebrochen){const rel=`00_HUB/System/rechnungen/${p.id}.json`,txt=JSON.stringify({...st,abgebrochen:true,grund},null,1);if(canFiles())await fsWrite(rel,txt);else await odWrite(rel,txt);
+  const nach=await rgJob(p.id);if(!(nach&&typeof nach==='object'&&nach.abgebrochen))return false}return true}catch(e){return false}} // true = sicher abgebrochen (oder gar keine Datei)
 async function rgApply(){if(RG_APPLY||!loaded&&MODE!=='graph'||!(canFiles()||canOD()))return;RG_APPLY=true;try{
  for(const q of live(S.proj).filter(q=>q.rg_anfrage)){let e=null;try{e=JSON.parse((await rgRead(`00_HUB/System/rechnungen/erledigt/${q.id}.ergebnis.json`)).replace(/^\uFEFF/,''))}catch(x){}
-  if(!e||e.anfrage==null||+e.anfrage<+q.rg_anfrage)continue;const up={rg_anfrage:null,rg_art:null,rg_anfrage_sig:null},sg=q.rg_anfrage_sig||rgSig(q),msg=[];
+  if(!e||e.anfrage==null||+e.anfrage<+q.rg_anfrage)continue;
+  {const ek=typeof e.kunde==='object'&&e.kunde?e.kunde.name:e.kunde,hat=e.ok&&e.nr||e.offerte;
+   if(+e.anfrage!==+q.rg_anfrage||(e.job_id&&e.job_id!==q.id)||(hat&&rgFaehig(q)&&(!String(ek||'').trim()||kn(ek)!==kn(q.kunde)))){ // gehört zu einer anderen Anfrage oder einem anderen Kunden
+    await save('projects',q.id,{rg_anfrage:null,rg_art:null,rg_anfrage_sig:null,rg_auto_versuch:Date.now(),rg_fehler:'Rückmeldung des Rechnungstools passt nicht zu dieser Anfrage oder diesem Kunden – nichts übernommen. Bitte Offerte/Rechnung neu anstossen.',rg_fehler_t:Date.now(),...(q.rechnung==='angefordert'?{rechnung:q.rechnung_nr?'erstellt':null}:{})},'');
+    notify('Beleg nicht übernommen',`«${q.name}»: Die Rückmeldung des Rechnungstools gehört zu einer anderen Anfrage oder einem anderen Kunden${hat?' ('+[e.offerte&&'Offerte '+e.offerte.nr,e.ok&&e.nr&&'Rechnung '+e.nr].filter(Boolean).join(', ')+')':''} – nichts eingetragen. Bitte im Rechnungstool prüfen.`,'fehler','#projekte');continue}}
+  const up={rg_anfrage:null,rg_art:null,rg_anfrage_sig:null},sg=q.rg_anfrage_sig||e.sig||'unbekannt',msg=[]; // nie die heutige Signatur: der Beleg zeigt den Stand der Anfrage
   if(!rgFaehig(q)){up.rechnung=q.rechnung_nr?'erstellt':null;await save('projects',q.id,up,'');if(e.ok&&e.nr||e.offerte)notify('Beleg für eigenes Projekt erstellt',`«${q.name}» ist kein Kundenauftrag mehr, das Rechnungstool hat trotzdem ${[e.offerte&&'Offerte '+e.offerte.nr,e.ok&&e.nr&&'Rechnung '+e.nr].filter(Boolean).join(' und ')} erstellt. Nicht beim Projekt eingetragen – im Rechnungstool prüfen und bei Bedarf stornieren.`,'warn','#projekte');continue}
   if(e.offerte){Object.assign(up,{offerte_nr:e.offerte.nr,offerte_betrag:e.offerte.total,offerte_pdf:e.offerte.pdf,offerte_datum:e.offerte.datum,offerte_gueltig:e.offerte.gueltig,rg_sig_of:sg});msg.push(`Offerte ${e.offerte.nr} · CHF ${(+e.offerte.total).toFixed(2)}`)}
   if(e.ok&&e.nr){Object.assign(up,{rechnung:'erstellt',rechnung_nr:e.nr,rechnung_betrag:e.total,rechnung_pdf:e.pdf,rechnung_datum:e.datum,rg_sig_rg:sg});msg.push(`Rechnung ${e.nr} · CHF ${(+e.total).toFixed(2)}`)}
-  const fe=[e.offerte_fehler&&'Offerte: '+e.offerte_fehler,!e.ok&&e.fehler&&'Rechnung: '+e.fehler].filter(Boolean);up.rg_fehler=fe.length?fe.join(' · ').slice(0,250):null;up.rg_fehler_t=fe.length?Date.now():null;
+  const art=e.art||q.rg_art||'beide',fe=[e.offerte_fehler&&'Offerte: '+e.offerte_fehler,!e.ok&&e.fehler&&'Rechnung: '+e.fehler,...String(q.rg_fehler||'').split(' · ').filter(x=>x&&(art==='offerte'&&/^Rechnung:/.test(x)||art==='rechnung'&&/^Offerte:/.test(x)))].filter(Boolean);up.rg_fehler=fe.length?fe.join(' · ').slice(0,250):null;up.rg_fehler_t=fe.length?Date.now():null;
   if(!(e.ok&&e.nr)&&q.rechnung==='angefordert')up.rechnung=q.rechnung_nr?'erstellt':null; // Rechnung kam nicht: nicht auf «angefordert» stehen lassen
   if(q.rg_sig&&q.rg_sig_of===undefined&&!up.rg_sig_of)up.rg_sig_of=q.rg_sig;if(q.rg_sig&&q.rg_sig_rg===undefined&&!up.rg_sig_rg)up.rg_sig_rg=q.rg_sig;
   await save('projects',q.id,up,'');if(msg.length)notify('📄🧾 '+msg.join(' + ')+' erstellt',`${q.kunde||''} · ${q.name} – PDF im Ordner 03_Rechnungen`,'ok','#projekte');if(fe.length)notify('Offerte/Rechnung nicht (ganz) erstellt',q.name+': '+fe.join(' · '),'fehler','#projekte')}
@@ -1658,14 +1777,8 @@ function renderCards(R,l,empty){
  R.querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>minusOne(b.dataset.pm,b.dataset.i));
  R.querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>{const p=P(b.dataset.pd);const pos=structuredClone(p.positionen);pos.splice(+b.dataset.i,1);save('projects',p.id,{positionen:pos},'Teil entfernt')});
  R.querySelectorAll('[data-padd]').forEach(b=>b.onclick=()=>{const p=P(b.dataset.padd);const t=R.querySelector(`[data-pt="${CSS.escape(p.id)}"]`).value;const n=parseLines(t);if(!n.length)return toast('Format: Teil; Material; Farbe; Gramm; Anzahl');save('projects',p.id,{positionen:[...(p.positionen||[]),...n]},n.length+' Teile hinzugefügt')});
- R.querySelectorAll('[data-pef]').forEach(fm=>fm.onsubmit=async e=>{e.preventDefault();const p=P(fm.dataset.pef);const v=n=>fm.elements[n]?.value?.trim()??'';
-  const kNeu=v('kunde'),kAlt=String(p.kunde||'').trim(),typNeu=v('typ'),bx={};
-  if(kNeu!==kAlt&&(p.kunde_adresse||p.offerte_nr||p.rechnung_nr||p.rg_anfrage)){ // Kundenwechsel: alte Adresse und Belege gehören zum alten Kunden
-   const bel=[p.offerte_nr&&'Offerte '+p.offerte_nr,p.rechnung_nr&&'Rechnung '+p.rechnung_nr].filter(Boolean).join(' und ');
-   if(!await uiConfirm(`Kunde von «${kAlt||'–'}» auf «${kNeu||'–'}» ändern?\n\n`+(bel?`${bel} lauten auf ${kAlt} und bleiben im Rechnungstool bestehen (bei Bedarf dort stornieren). Für ${kNeu||'den neuen Kunden'} entstehen neue Belege mit eigener Nummer.\n`:'')+'Die Adresse wird für den neuen Kunden neu übernommen (Kundenliste im Rechnungstool).'))return;
-   Object.assign(bx,{kunde_adresse:null,...(bel?{belege_alt:[...(p.belege_alt||[]),{kunde:kAlt,offerte_nr:p.offerte_nr||null,rechnung_nr:p.rechnung_nr||null,rechnung_betrag:p.rechnung_betrag??null,am:today()}].slice(-10),offerte_nr:null,offerte_betrag:null,offerte_pdf:null,offerte_datum:null,offerte_gueltig:null,rechnung_nr:null,rechnung:null,rechnung_betrag:null,rechnung_pdf:null,rechnung_datum:null,rg_sig:null,rg_sig_of:null,rg_sig_rg:null,rg_fehler:null,rg_fehler_t:null,rg_auto_versuch:null}:{})});
-   if(p.rg_anfrage){await rgCancel(p,'Kunde geändert').catch(()=>{});Object.assign(bx,{rg_anfrage:null,rg_anfrage_sig:null,rg_art:null})}}
-  if(p.rg_anfrage&&!rgFaehig({...p,typ:typNeu,kunde:kNeu||null})){await rgCancel(p,'kein Kundenauftrag mehr').catch(()=>{});Object.assign(bx,{rg_anfrage:null,rg_anfrage_sig:null,rg_art:null,rechnung:p.rechnung_nr?'erstellt':null});toast('Wartender Rechnungsauftrag abgebrochen – eigene Projekte und Geschenke werden nicht verrechnet')}
+ /* Kundenwechsel und Wechsel der Art: gleiche Regeln für «Bearbeiten» und «Verschieben» (null = abgebrochen) */async function belegeWechsel(p,kNeu,typNeu){const kAlt=String(p.kunde||'').trim();kNeu=String(kNeu||'').trim();const bx={}; if(kNeu!==kAlt&&(p.kunde_adresse||p.offerte_nr||p.rechnung_nr||p.rg_anfrage)){ /* alte Adresse und Belege gehören zum alten Kunden */ const bel=[p.offerte_nr&&'Offerte '+p.offerte_nr,p.rechnung_nr&&'Rechnung '+p.rechnung_nr].filter(Boolean).join(' und '); if(!await uiConfirm(`Kunde von «${kAlt||'–'}» auf «${kNeu||'–'}» ändern?\n\n`+(bel?`${bel} lauten auf ${kAlt} und bleiben im Rechnungstool bestehen (bei Bedarf dort stornieren). ${kNeu?'Für '+kNeu+' entstehen neue Belege mit eigener Nummer.':'Das Projekt hat danach keine Belege mehr.'}\n`:'')+'Die Adresse wird für den neuen Kunden neu übernommen (Kundenliste im Rechnungstool).'))return null; Object.assign(bx,{kunde_adresse:null,...(bel?{belege_alt:[...(p.belege_alt||[]),{kunde:kAlt,offerte_nr:p.offerte_nr||null,rechnung_nr:p.rechnung_nr||null,rechnung_betrag:p.rechnung_betrag??null,am:today()}].slice(-10),offerte_nr:null,offerte_betrag:null,offerte_pdf:null,offerte_datum:null,offerte_gueltig:null,rechnung_nr:null,rechnung:null,rechnung_betrag:null,rechnung_pdf:null,rechnung_datum:null,rg_sig:null,rg_sig_of:null,rg_sig_rg:null,rg_fehler:null,rg_fehler_t:null,rg_auto_versuch:null}:{})}); if(p.rg_anfrage){if(!await rgCancel(p,'Kunde geändert')){toast('Der wartende Rechnungsauftrag konnte nicht abgebrochen werden (Datei gerade nicht lesbar) – nichts geändert, bitte später nochmals');return null}Object.assign(bx,{rg_anfrage:null,rg_anfrage_sig:null,rg_art:null,...(bel?{}:{rechnung:p.rechnung_nr?'erstellt':null})})}} if(p.rg_anfrage&&!('rg_anfrage' in bx)&&!rgFaehig({...p,typ:typNeu,kunde:kNeu||null})){if(!await rgCancel(p,'kein Kundenauftrag mehr')){toast('Der wartende Rechnungsauftrag konnte nicht abgebrochen werden (Datei gerade nicht lesbar) – nichts geändert, bitte später nochmals');return null} Object.assign(bx,{rg_anfrage:null,rg_anfrage_sig:null,rg_art:null,rechnung:p.rechnung_nr?'erstellt':null});toast('Wartender Rechnungsauftrag abgebrochen – eigene Projekte und Geschenke werden nicht verrechnet')} return bx} R.querySelectorAll('[data-pef]').forEach(fm=>fm.onsubmit=async e=>{e.preventDefault();const p=P(fm.dataset.pef);const v=n=>fm.elements[n]?.value?.trim()??'';
+  const kNeu=v('kunde'),typNeu=v('typ');const bx=await belegeWechsel(p,kNeu,typNeu);if(bx===null)return;
   const pos=structuredClone(p.positionen||[]).map((x,i)=>({...x,teil:v('t'+i)||x.teil,material:v('m'+i),farbe:v('f'+i),hersteller:v('h'+i)||undefined,gramm:+v('g'+i)||0,anzahl:Math.max(1,+v('a'+i)||1),gedruckt:Math.max(0,+v('d'+i)||0),minuten:+v('z'+i)||undefined,filament:fm.elements['q'+i]?v('q'+i):fq(x),spule:fm.elements['s'+i]?(v('s'+i)||undefined):x.spule}));
   pos.forEach(x=>{if(!x.hersteller)delete x.hersteller;if(!x.minuten)delete x.minuten;if(!x.spule)delete x.spule;delete x.ab_lager;if(x.filament==='auto')delete x.filament});const ex=fm.elements.preistyp?{preistyp:v('preistyp'),verkaufspreis:v('verkaufspreis')===''?null:+v('verkaufspreis')}:{};save('projects',p.id,{name:v('name')||p.name,typ:v('typ'),kunde:v('kunde')||null,frist:v('frist')||null,notiz:v('notiz')||null,positionen:pos,...ex,...bx},'Projekt gespeichert')});
  R.querySelectorAll('[data-pdup]').forEach(b=>b.onclick=async()=>{const p=P(b.dataset.pdup);const ka=p.typ==='Kundenauftrag';
@@ -1673,15 +1786,16 @@ function renderCards(R,l,empty){
   const pos=(p.positionen||[]).map(x=>{const y={...x,gedruckt:0};['druck_daten','druck_ts','abbuchungen','fehldrucke','ab_lager'].forEach(z=>delete y[z]);return y});
   const keep={};['typ','preistyp','abrechnung','verkaufspreis','quelle','notiz'].forEach(z=>{if(p[z]!=null)keep[z]=p[z]});
   await add('projects',{id:'pr'+Date.now().toString(36),name:p.name+' (Kopie)',...keep,...(ka||p.kunde?{kunde:String(k||p.kunde||'').trim()||null}:{}),status:'geplant',positionen:pos,erstellt:today()},'Dupliziert – Name und Frist unter «Bearbeiten» anpassen')});
- R.querySelectorAll('[data-pdel]').forEach(b=>b.onclick=async()=>{if(await uiConfirm('Wirklich löschen? (Lieber auf «fertig» setzen – dann wird verrechnet und archiviert.)'))save('projects',b.dataset.pdel,{geloescht:true},'Gelöscht')});
+ R.querySelectorAll('[data-pdel]').forEach(b=>b.onclick=async()=>{if(await uiConfirm('Wirklich löschen? (Lieber auf «fertig» setzen – dann wird verrechnet und archiviert.)')){const p=P(b.dataset.pdel);if(p&&p.rg_anfrage&&!await rgCancel(p,'Projekt gelöscht'))return toast('Der wartende Rechnungsauftrag konnte nicht abgebrochen werden – nicht gelöscht, bitte später nochmals');save('projects',b.dataset.pdel,{geloescht:true,...(p&&p.rg_anfrage?{rg_anfrage:null,rg_anfrage_sig:null,rg_art:null}:{})},'Gelöscht')}});
  R.querySelectorAll('[data-pmv]').forEach(b=>b.onclick=async()=>{const p=P(b.dataset.pmv);
-  if(b.dataset.to==='p'){if(await uiConfirm('«'+p.name+'» zu den Projekten verschieben? Es wird dann als eigenes Projekt geführt (ohne Kunde, keine Rechnung).'))save('projects',p.id,{typ:'Eigenes',kunde:null},'Zu Projekten verschoben')}
+  if(b.dataset.to==='p'){if(await uiConfirm('«'+p.name+'» zu den Projekten verschieben? Es wird dann als eigenes Projekt geführt (ohne Kunde, keine Rechnung).')){const bx=await belegeWechsel(p,'','Eigenes');if(bx===null)return;save('projects',p.id,{typ:'Eigenes',kunde:null,...bx},'Zu Projekten verschoben')}}
   else{let k=p.kunde||'';try{const r=await uiPrompt('Für welchen Kunden ist «'+p.name+'»?',k);if(r===null)return;k=r.trim()}catch(e){}
-   if(!k)return toast('Bitte Kunde angeben (oder unter «Bearbeiten» eintragen)');save('projects',p.id,{typ:'Kundenauftrag',kunde:k},'Zu Aufträgen verschoben')}});
+   if(!k)return toast('Bitte Kunde angeben (oder unter «Bearbeiten» eintragen)');const bx=await belegeWechsel(p,k,'Kundenauftrag');if(bx===null)return;save('projects',p.id,{typ:'Kundenauftrag',kunde:k,...bx},'Zu Aufträgen verschoben')}});
 }
 
 $('kaform').onsubmit=e=>{e.preventDefault();const name=$('ka_name').value.trim(),kunde=$('ka_kunde').value.trim();if(!name||!kunde)return;
- const pos=$('ka_list').value.split(/\n/).map(l=>l.split(';').map(s=>s.trim())).filter(c=>c[0]).map(c=>{const x={teil:c[0],material:c[1]||'PLA',farbe:c[2]||'',gramm:+c[3]||0,anzahl:Math.max(1,+c[4]||1),gedruckt:0};if(c[5])x.hersteller=c[5];return x});
+ const zahl=v=>{const n=+String(v||'').replace(/\s/g,'').replace(/(\d),(\d)/,'$1.$2');return isFinite(n)?n:0}; // «100,5» = 100.5 g
+ const pos=$('ka_list').value.split(/\n/).map(l=>l.split(';').map(s=>s.trim())).filter(c=>c[0]).map(c=>{const x={teil:c[0],material:c[1]||'PLA',farbe:c[2]||'',gramm:zahl(c[3]),anzahl:Math.max(1,Math.round(zahl(c[4]))||1),gedruckt:0};if(c[5])x.hersteller=c[5];return x});
  add('projects',{id:'pr'+Date.now().toString(36),name,typ:'Kundenauftrag',kunde,...($('ka_frist').value?{frist:$('ka_frist').value}:{}),status:'geplant',positionen:pos,erstellt:today()},'Kundenauftrag angelegt');e.target.reset();e.target.closest('details').open=false};
 $('prform').onsubmit=e=>{e.preventDefault();const name=$('pr_name').value.trim();if(!name)return;const pos=parseLines($('pr_list').value);
  add('projects',{id:'pr'+Date.now().toString(36),name,typ:$('pr_typ').value,...($('pr_kunde').value.trim()?{kunde:$('pr_kunde').value.trim()}:{}),status:'geplant',positionen:pos,erstellt:today()},pos.length?`Projekt mit ${pos.length} Teilen angelegt`:'Projekt angelegt');e.target.reset()};
@@ -1709,7 +1823,7 @@ async function read3mf(file){
   for(const[pl,txt]of parts)for(const m of txt.matchAll(/<filament\b([^>]*)\/?>/g)){const a=Object.fromEntries([...m[1].matchAll(/(\w+)="([^"]*)"/g)].map(x=>[x[1],x[2]]));addF(a.type,a.color,+a.used_g,parts.length>1?pl:0)}}
  if(!Object.keys(res).length){ // aus G-Code-Kopf
   let types=[],cols=[];const ps=Object.entries(fs).find(([n])=>/project_settings\.config$|plain_settings\.config$/i.test(n));if(ps){try{const j=JSON.parse(ps[1]);types=j.filament_type||[];cols=j.filament_colour||[]}catch(e){}}
-  const gl=Object.entries(fs).filter(([n])=>/\.gcode$/i.test(n));for(const[n,t]of gl){const pl=gl.length>1?+((n.match(/plate_(\d+)\.gcode$/i)||[])[1]||0):0;const mt=t.match(/;\s*total filament weight \[g\]\s*[:=]\s*([0-9.,\s]+)/i),mu=t.match(/;\s*filament used \[g\]\s*[:=]\s*([0-9.,\s]+)/i),m=mt||mu;const sm=v=>v[1].split(',').reduce((a,g)=>a+(+g||0),0);if(mt&&mu&&Math.abs(sm(mt)-sm(mu))>0.5)window.__bkWarn=`Die Datei nennt zwei verschiedene Mengen (${Math.round(sm(mt)*10)/10} g und ${Math.round(sm(mu)*10)/10} g) – übernommen: ${Math.round(sm(mt)*10)/10} g. Bitte prüfen.`;if(m)m[1].split(',').forEach((g,i)=>addF(types[i]||'PLA',cols[i]||'#cccccc',+g,pl))}}
+  const gl=Object.entries(fs).filter(([n])=>/\.gcode$/i.test(n));for(const[n,t]of gl){const pl=gl.length>1?+((n.match(/plate_(\d+)\.gcode$/i)||[])[1]||0):0;const mt=t.match(/;\s*total filament weight \[g\]\s*[:=]\s*([0-9.,\s]+)/i),mu=t.match(/;\s*filament used \[g\]\s*[:=]\s*([0-9.,\s]+)/i),m=mt||mu;const gl2=s=>{s=String(s).trim();return !s.includes('.')&&/^\d+,\d{1,2}$/.test(s)?[+s.replace(',','.')]:s.split(',').map(x=>+x||0)};const sm=v=>gl2(v[1]).reduce((a,g)=>a+g,0);if(mt&&mu&&Math.abs(sm(mt)-sm(mu))>0.5)window.__bkWarn=`Die Datei nennt zwei verschiedene Mengen (${Math.round(sm(mt)*10)/10} g und ${Math.round(sm(mu)*10)/10} g) – übernommen: ${Math.round(sm(mt)*10)/10} g. Bitte prüfen.`;if(m)gl2(m[1]).forEach((g,i)=>addF(types[i]||'PLA',cols[i]||'#cccccc',g,pl))}}
  return Object.values(res).map(x=>({...x,g:Math.round(x.g*10)/10}));
 }
 $('f-3mf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const box=$('bookbox');
@@ -1720,8 +1834,16 @@ $('f-3mf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)
   box.hidden=false;const bw=window.__bkWarn||'';window.__bkWarn='';box.innerHTML=`<div class="grp">Druck buchen: ${esc(f.name)}${l[0]&&l[0].platte?' · Platte '+l[0].platte:''}</div>${bw?'<div class="note">⚠ '+esc(bw)+'</div>':''}`+l.map((x,i)=>{const base0=nm(x.material).replace(/(CF|GF|HF)$/,'');let opts=live(S.fil).filter(s=>s.status!=='Leer'&&nm(s.material).startsWith(base0));if(!opts.length)opts=live(S.fil).filter(s=>s.status!=='Leer');opts=opts.sort((a,b)=>(!matSpool(a,x.material))-(!matSpool(b,x.material))||cdist(hex(a.farbe),x.hexc)-cdist(hex(b.farbe),x.hexc));
    return `<div class="row"><div class="chip" style="background:${esc(x.hexc)}"></div><div><h4>${esc(x.material)} · ${esc(x.farbe)} – ${x.g} g</h4><select data-bk="${i}" aria-label="Spule">${opts.map(s=>`<option value="${esc(s.id)}">${esc(s.material+' '+s.farbe+' · '+(s.hersteller||'')+' · '+(s.rest??'?')+' g')}</option>`).join('')}</select></div><div class="acts"><input type="number" value="${x.g}" data-bg="${i}" aria-label="Gramm"></div></div>`}).join('')+'<div class="quick"><button class="btn" id="b-book">Abbuchen</button><button class="btn alt" id="b-bookp">Als Projekt-Teile übernehmen</button><button class="btn alt" id="b-bookx">Abbrechen</button></div>';
   $('b-bookx').onclick=()=>{box.hidden=true};
-  $('b-book').onclick=async()=>{const ch=[];for(let i=0;i<l.length;i++){const s=S.fil.find(x=>x.id===box.querySelector(`[data-bk="${i}"]`).value);const g=+String(box.querySelector(`[data-bg="${i}"]`).value).replace(',','.');if(s&&g>0){const c=dedPatch(s,g,f.name);c.patch.datei_buchung={t:Date.now(),g:c.g,name:f.name};ch.push(c)}}
-   if(!ch.length)return toast('Nichts zum Abbuchen');const done=await filTx(ch);if(!done)return toast('Spule konnte nicht gespeichert werden – nichts abgebucht');box.hidden=true;notify('Druck gebucht','Filament abgebucht – Bestand und Bedarf aktualisiert','ok','#filament');toast('Abgebucht – Bestand, Bedarf und Bestellung sind aktualisiert')};
+  let bkDone=false;$('b-book').onclick=async()=>{if(bkDone)return toast('Diese Datei ist schon gebucht');const sum=new Map();for(let i=0;i<l.length;i++){const id=box.querySelector(`[data-bk="${i}"]`).value;const g=+String(box.querySelector(`[data-bg="${i}"]`).value).replace(',','.');if(id&&g>0)sum.set(id,(sum.get(id)||0)+g)} // mehrere Zeilen auf derselben Spule zusammenzählen
+   const ch=[],links=[];for(const[id,g0]of sum){const s=live(S.fil).find(x=>x.id===id);if(!s||s.status==='Leer'&&s.rest!=null&&+s.rest<=0)return toast('Eine gewählte Spule ist gelöscht oder leer – nichts abgebucht. Bitte andere Spule wählen.');let g=g0;
+    // wurde dieser Druck schon mit «+1» gezählt und von dieser Spule abgebucht?
+    let hit=null;for(const p of live(S.proj))(p.positionen||[]).forEach((x,i)=>{const a=(x.abbuchungen||[]).slice(-1)[0];if(a&&!a.dl&&+a.t&&Date.now()-a.t<6*3600e3&&(a.teile||[]).some(t=>t.f===id)&&(!hit||a.t>hit.a.t))hit={p,i,a,x}});
+    if(hit&&await uiConfirm(`Für «${hit.p.name} · ${hit.x.teil}» wurde um ${new Date(hit.a.t).toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'})} schon «+1» gezählt und ${Math.round(hit.a.teile.filter(t=>t.f===id).reduce((z,t)=>z+t.g,0))} g von «${spLbl(s)}» abgebucht.\nGehört diese Datei zu diesem Druck? Dann wird nicht nochmals abgebucht.`)){links.push(hit);continue}
+    if(s.mess_t&&s.ams_used!==s.mess_t&&Date.now()-s.mess_t<6*3600e3&&await uiConfirm(`Der AMS hat den Rest von «${spLbl(s)}» nach dem Druck schon gemessen.\nGehört diese Datei zu diesem Druck? Dann wird nicht nochmals abgebucht.`)){ch.push({f:s,g:0,mark:1,patch:{ams_used:s.mess_t}});continue}
+    if(s.rest!=null&&g>restOf(s)+0.5){if(!await uiConfirm(`Auf «${spLbl(s)}» sind nur noch ${restOf(s)} g – die Datei braucht ${Math.round(g*10)/10} g.\nNur diese ${restOf(s)} g abbuchen?\n\n«Abbrechen» = nichts abbuchen.`))return toast('Nichts abgebucht');g=restOf(s)}
+    const c=dedPatch(s,g,f.name);c.patch.datei_buchung={t:Date.now(),g:c.g,name:f.name};ch.push(c)}
+   if(links.length){for(const h of links){const pos=JSON.parse(JSON.stringify(h.p.positionen));const a=pos[h.i].abbuchungen[pos[h.i].abbuchungen.length-1];a.dl=1;await save('projects',h.p.id,{positionen:pos},'')}}
+   if(!ch.length){box.hidden=true;return toast(links.length?'Nicht doppelt abgebucht – der Druck war schon mit «+1» gebucht':'Nichts zum Abbuchen')}const done=await filTx(ch);if(!done)return toast('Spule konnte nicht gespeichert werden – nichts abgebucht');bkDone=true;box.hidden=true;notify('Druck gebucht','Filament abgebucht – Bestand und Bedarf aktualisiert','ok','#filament');toast('Abgebucht – Bestand, Bedarf und Bestellung sind aktualisiert')};
   $('b-bookp').onclick=()=>{const name=f.name.replace(/(\.gcode)?\.3mf$/i,'');add('projects',{id:'pr'+Date.now().toString(36),name,typ:'Eigenes',status:'geplant',positionen:l.map((x,i)=>({teil:name,material:x.material,farbe:x.farbe,gramm:Math.round((+String(box.querySelector(`[data-bg="${i}"]`)?.value??x.g).replace(',','.')||x.g)*10)/10,anzahl:1,gedruckt:0})),erstellt:today()},'Als Projekt angelegt – Bedarf berechnet');box.hidden=true;location.hash='#projekte'};
  }catch(x){box.hidden=false;box.innerHTML='<div class="note">3MF konnte nicht gelesen werden: '+esc(x.message)+'</div>'}};
 $('b-3mf').onclick=()=>$('f-3mf').click();$('b-3mf2').onclick=()=>{location.hash='#filament';$('f-3mf').click()};
@@ -1779,24 +1901,24 @@ $('aform').onsubmit=e=>{e.preventDefault();const q=$('aq').value.trim();if(q)ask
 
 /* ---------- Lokal-Modus (heruntergeladene Datei) ---------- */
 let wt=null;
-function persistLocal(){ls.set('hub3d-data',JSON.stringify(snapshot()));if(dir){clearTimeout(wt);wt=setTimeout(writeDirFile,800)}if(MODE==='graph'){clearTimeout(wt);wt=setTimeout(graphSave,800)}}
+function persistLocal(){const ok=ls.set('hub3d-data',JSON.stringify(snapshot()));if(dir){clearTimeout(wt);wt=setTimeout(writeDirFile,800)}if(MODE==='graph'){clearTimeout(wt);wt=setTimeout(graphSave,800)}return ok} // false: Browser-Speicher voll/gesperrt
 async function hubDir(){if(!dir)return null;if(dir.name==='00_HUB')return dir;return dir.getDirectoryHandle('00_HUB',{create:true})}
-async function readDirFile(){let t;try{const h=await(await hubDir()).getFileHandle('hub-daten.json');t=await(await h.getFile()).text()}catch(e){return null} // fehlt: wird neu angelegt
+async function readDirFile(){let t;try{const h=await(await hubDir()).getFileHandle('hub-daten.json');t=await(await h.getFile()).text()}catch(e){if(e&&(e.name==='NotFoundError'||/^NotFound/.test(String(e.message||''))))return null;throw new Error('hub-daten.json ist nicht lesbar ('+String(e&&e.name||'Fehler')+') – nichts überschrieben')} // nur «fehlt wirklich» legt sie neu an
  let d;try{d=JSON.parse(String(t).replace(/^\uFEFF/,''))}catch(e){throw new Error('hub-daten.json ist beschädigt – nichts überschrieben')}if(!hubValid(d))throw new Error('hub-daten.json hat keinen gültigen Aufbau – nichts überschrieben');return d}
-async function writeDirFile(){try{let f;try{f=await readDirFile()}catch(e){$('modepill').textContent='Ordner · '+e.message;notify('hub-daten.json beschädigt',e.message+'. Die Hauptapp am Laptop ersetzt sie automatisch durch den aktuellen Stand.','fehler','#einstellungen');return}
+async function writeDirFile(){try{let f;try{f=await readDirFile()}catch(e){$('modepill').textContent='Ordner · '+e.message;notify(/nicht lesbar/.test(e.message)?'hub-daten.json nicht lesbar':'hub-daten.json beschädigt',e.message+(/nicht lesbar/.test(e.message)?'. Es wird nichts geschrieben – neuer Versuch beim nächsten Speichern.':'. Die Hauptapp am Laptop ersetzt sie automatisch durch den aktuellen Stand.'),'fehler','#einstellungen');return}
   if(f&&mergeInto(S,f,mbaseGet())){ls.set('hub3d-data',JSON.stringify(snapshot()));all()}
   const h=await(await hubDir()).getFileHandle('hub-daten.json',{create:true});const w=await h.createWritable();const txt=JSON.stringify(snapshot(),null,1);await w.write(txt);await w.close();mbaseSet(JSON.parse(txt));$('modepill').textContent='Ordner verbunden · gespeichert '+new Date().toTimeString().slice(0,5)}catch(e){toast('Schreiben in den Ordner fehlgeschlagen')}}
 const idb=(op,v)=>new Promise(res=>{try{const r=indexedDB.open('hub3d',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onsuccess=()=>{const t=r.result.transaction('h',op==='get'?'readonly':'readwrite').objectStore('h');const q=op==='get'?t.get('dir'):t.put(v,'dir');q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)};r.onerror=()=>res(null)}catch(e){res(null)}});
 async function useDir(h){
  dir=h;let f=null;try{f=await readDirFile()}catch(e){toast(e.message);$('modepill').textContent='Ordner «'+h.name+'» · '+e.message;return}const n=mergeInto(S,f,mbaseGet());persistLocal();all();
- $('modepill').textContent='Ordner «'+h.name+'» verbunden';$('b-connect').textContent='Anderen Ordner wählen';
+ $('modepill').textContent='Ordner «'+h.name+'» verbunden';if(f===null)window.__dirNeu=1;$('b-connect').textContent='Anderen Ordner wählen';
  toast(f?`Ordner verbunden, ${n} Änderungen übernommen`:'Ordner verbunden, Datei hub-daten.json angelegt');
  await writeDirFile();rescan();
 }
 async function startLocal(){
  MODE='local';
  let seed={};try{seed=JSON.parse($('seed').textContent||'{}')}catch(e){}
- mergeInto(S,seed);let saved=null;try{saved=JSON.parse(ls.get('hub3d-data')||'null')}catch(e){}mergeInto(S,saved);
+ mergeInto(S,seed,null,{still:1});let saved=null;try{saved=JSON.parse(ls.get('hub3d-data')||'null')}catch(e){}mergeInto(S,saved,null,{still:1});
  all();
  const fsOk='showDirectoryPicker' in window;
  const W=location.protocol==='https:'?'Web-App':'Offline';$('modepill').textContent=fsOk?W+' · Ordner 00_HUB verbinden':W+' · Datei laden (hub-daten.json)';
@@ -1817,19 +1939,22 @@ const canon=o=>{o=JSON.parse(JSON.stringify(o||{}));return stab({...Object.fromE
 async function token(){const acc=msal.getAllAccounts()[0];if(!acc)return null;try{return(await msal.acquireTokenSilent({scopes:['Files.ReadWrite'],account:acc})).accessToken}catch(e){await msal.acquireTokenRedirect({scopes:['Files.ReadWrite'],account:acc});return null}}
 async function gfetch(path,opt={}){const tk=await token();if(!tk)throw new Error('nicht angemeldet');return fetch('https://graph.microsoft.com/v1.0'+encodeURI(path),{...opt,headers:{Authorization:'Bearer '+tk,...(opt.headers||{})}})}
 function hubValid(d){return!!d&&typeof d==='object'&&!Array.isArray(d)&&Object.keys(C).some(c=>Array.isArray(d[c]))&&Object.keys(C).every(c=>d[c]==null||Array.isArray(d[c]))}
-let GREAD_OK=0;
+// vollständiger Datenstand: alle Bereiche als Liste, jeder Eintrag mit ID, kein Bereich kleiner als vorher (gelöscht wird nur markiert)
+function hubVoll(d,alt){if(!hubValid(d))return false;for(const c of Object.keys(C)){const l=d[c];if(l==null){if(alt&&Array.isArray(alt[c])&&alt[c].length)return false;continue}if(!Array.isArray(l))return false;if(l.some(r=>!r||typeof r!=='object'||Array.isArray(r)||r.id==null||r.id===''))return false;
+  if(alt&&Array.isArray(alt[c])){const ids=new Set(l.map(r=>String(r.id)));if(alt[c].some(r=>r&&r.id!=null&&!ids.has(String(r.id))))return false}}return true}
+let GREAD_OK=0,GLOAD_ERR=0;
 let GLOAD_INNER=false;async function graphLoadInner(){GLOAD_INNER=true;try{return await graphLoad()}finally{GLOAD_INNER=false}}
 async function graphLoad(){
  let meta=null;
  if(!GRAPH_PATH){for(const c of GRAPH_CAND){const r=await gfetch(c);if(r.ok){GRAPH_PATH=c;meta=r;break}}
   if(!GRAPH_PATH){$('modepill').textContent='Web-App · hub-daten.json in OneDrive nicht gefunden';throw new Error('Datei nicht gefunden')}}
  else meta=await gfetch(GRAPH_PATH);
- if(!meta.ok)throw new Error('HTTP '+meta.status);
- const m=await meta.json();const r=await gfetch(GRAPH_PATH+':/content');if(!r.ok)throw new Error('Lesen HTTP '+r.status);let d;try{d=await r.json()}catch(e){throw new Error('hub-daten.json ist beschädigt (kein gültiges JSON) – nichts überschrieben')}if(!hubValid(d))throw new Error('hub-daten.json hat keinen gültigen Aufbau – nichts überschrieben');etag=m.eTag;GLAST=canon(d);GREAD_OK=Date.now();
-  const n=mergeInto(S,d,mbaseGet());mbaseSet(d);LAST_SYNC_T=Date.now();if(canon(snapshot())!==GLAST&&!gbusy&&!GLOAD_INNER){clearTimeout(wt);wt=setTimeout(graphSave,1500)}/* lokale, noch nicht gesendete Änderungen (z. B. offline gemacht) nachsenden */ls.set('hub3d-data',JSON.stringify(snapshot()));ready=true;all();
+ if(!meta.ok){GLOAD_ERR=Date.now();throw new Error('HTTP '+meta.status)}
+ const m=await meta.json();const r=await gfetch(GRAPH_PATH+':/content');if(!r.ok){GLOAD_ERR=Date.now();throw new Error('Lesen HTTP '+r.status)}let d;try{d=await r.json()}catch(e){throw new Error('hub-daten.json ist beschädigt (kein gültiges JSON) – nichts überschrieben')}if(!hubValid(d))throw new Error('hub-daten.json hat keinen gültigen Aufbau – nichts überschrieben');etag=m.eTag;GLAST=canon(d);GREAD_OK=Date.now();
+  GLOAD_ERR=0;const n=mergeInto(S,d,mbaseGet());mbaseSet(d);LAST_SYNC_T=Date.now();if(canon(snapshot())!==GLAST&&!gbusy&&!GLOAD_INNER){clearTimeout(wt);wt=setTimeout(graphSave,1500)}/* lokale, noch nicht gesendete Änderungen (z. B. offline gemacht) nachsenden */ls.set('hub3d-data',JSON.stringify(snapshot()));ready=true;all();
  $('modepill').textContent='Web-App · OneDrive verbunden · '+new Date().toTimeString().slice(0,5);if(!window.__ag){window.__ag=1;autoGraph();setTimeout(()=>selfUpdate().catch(()=>{}),3000)}graphImgs();return n;
 }
-function verBar(v,auto){const b=$('verbar');if(!b||b.dataset.v===v)return;b.dataset.v=v;b.hidden=false;$('vertxt').textContent='Neue Version des Konstruktions-Hub ist bereit.';$('verbtn').onclick=()=>location.reload();
+function verBar(v,auto){const b=$('verbar');if(!b||b.dataset.v===v)return;try{const tr=sessionStorage.getItem('hub-od-try')||'';if(tr.split(':')[0]===v&&sessionStorage.getItem('hub-od-ok')!==v)auto=false}catch(e){} // diese Version ist in dieser Sitzung schon einmal nicht gestartet: nur anzeigen, nicht selbst neu ladenb.dataset.v=v;b.hidden=false;$('vertxt').textContent='Neue Version des Konstruktions-Hub ist bereit.';$('verbtn').onclick=()=>location.reload();
  if(auto&&performance.now()<30000&&!document.querySelector('form :focus'))setTimeout(()=>location.reload(),1500)}
 function verCheck(){const d=(S.cfg||[]).find(x=>x.id==='version'&&!x.geloescht);if(d&&String(d.ver)>APP_VER)verBar(String(d.ver),false)}
 async function selfUpdate(){ // Web-App holt die neueste Version von OneDrive (00_HUB/System/web_index.html)
@@ -1852,7 +1977,7 @@ async function graphSave(){
  catch(e){GSAVE_ERR=Date.now();toast('Speichern in OneDrive fehlgeschlagen – bleibt im Browser, neuer Versuch folgt');$('modepill').textContent='Web-App · nicht gespeichert ('+String(e.message||e).slice(0,60)+')';clearTimeout(wt);wt=setTimeout(graphSave,navigator.onLine===false?60000:30000)}finally{gbusy=false}
 }
 async function startGraph(){
- MODE='graph';let saved=null;try{saved=JSON.parse(ls.get('hub3d-data')||'null')}catch(e){}mergeInto(S,saved);all();
+ MODE='graph';let saved=null;try{saved=JSON.parse(ls.get('hub3d-data')||'null')}catch(e){}mergeInto(S,saved,null,{still:1});all();
  $('anote').textContent='Der Assistent läuft im Online-Hub bei Claude.';$('b-online').hidden=false;
  if(!MS_CLIENT_ID)return startLocal();
  const load=src=>new Promise(r=>{const s=document.createElement('script');s.src=src;s.onload=()=>r(true);s.onerror=()=>r(false);document.head.appendChild(s)});
@@ -1872,9 +1997,11 @@ async function startGraph(){
 /* ---------- Parallelbetrieb: Claude-Datenbank <-> OneDrive (hub-daten.json) ---------- */
 let DIFF=null,syncBusy=false,odLast=0,odTimer=null;
 const dsrc=()=>(cfgKI()?.datenquelle)||'parallel';
-function snapDiff(f){if(!f)return null;let n=0;for(const[c,k]of Object.entries(C)){const m=new Map((f[c]||[]).filter(r=>r&&r.id).map(r=>[r.id,r.geaendert||0]));for(const r of S[k]||[]){if(!r?.id)continue;const g=m.get(r.id);if(g===undefined||g!==(r.geaendert||0))n++;m.delete(r.id)}n+=m.size}if((f.printer?.geaendert||0)!==(S.printer?.geaendert||0))n++;return n}
+function snapDiff(f){if(!f)return null;let n=0;for(const[c,k]of Object.entries(C)){const m=new Map((f[c]||[]).filter(r=>r&&r.id).map(r=>[r.id,sv(r)]));for(const r of S[k]||[]){if(!r?.id)continue;const g=m.get(r.id);if(g===undefined||g!==sv(r))n++;m.delete(r.id)}n+=m.size}if(sv(f.printer||null)!==sv(S.printer||null))n++;return n} // nach Inhalt: gleicher Zeitstempel heisst nicht gleicher Stand
 // Zusammengeführten Stand in die Datenbank schreiben – zählt nur, was wirklich gespeichert wurde
-async function dbApply(T){let n=0,fail=0;if(!db)return{n,fail:1};for(const[c,k]of Object.entries(C))for(const r of T[k]||[]){if(!r?.id)continue;const cur=(S[k]||[]).find(x=>x.id===r.id);if(cur&&sv(cur)===sv(r))continue;try{await db.doc(c+'/'+r.id).set(r);n++}catch(e){fail++}}
+async function dbApply(T,S0){let n=0,fail=0;if(!db)return{n,fail:1};for(const[c,k]of Object.entries(C))for(const r0 of T[k]||[]){if(!r0?.id)continue;let r=r0;const cur=(S[k]||[]).find(x=>x.id===r.id);if(cur&&sv(cur)===sv(r))continue;
+  const alt=S0&&(S0[k]||[]).find(x=>x.id===r.id);if(cur&&alt&&sv(cur)!==sv(alt)){const X={};for(const kk of Object.values(C))X[kk]=[];X[k]=[JSON.parse(JSON.stringify(cur))];const Y={[c]:[r]},Bb={[c]:{[r.id]:alt}};mergeInto(X,Y,Bb);r=X[k][0];if(sv(r)===sv(cur))continue} // während des Imports in der Datenbank geändert: beides zusammenführen statt überschreiben
+  try{await db.doc(c+'/'+r.id).set(r);n++}catch(e){fail++}}
   if(T.printer&&sv(T.printer)!==sv(S.printer||null)){try{await db.doc('printer/status').set(T.printer);n++}catch(e){fail++}}return{n,fail}}
 // Beschädigte hub-daten.json: zweimal im Abstand von mind. 1 Min prüfen (OneDrive kann kurz eine halbe Datei liefern).
 // Bleibt sie kaputt und hat diese App den vollen Datenstand (Hauptapp/Online-Hub), kommt die kaputte Datei nach _zu_loeschen und wird durch den aktuellen Stand ersetzt.
@@ -1886,6 +2013,7 @@ async function corruptFix(label){const now=Date.now();if(!CORRUPT_T){CORRUPT_T=n
    try{let raw;if(desk?.fs)raw=await fsRead(rel,true);else raw=new TextDecoder().decode(await odRead(rel));
    {let ok=false;try{ok=hubValid(JSON.parse(String(raw).replace(/^\uFEFF/,'')))}catch(e){}if(ok){CORRUPT_T=0;return}} // direkt vor dem Ersetzen nochmals prüfen: inzwischen wieder gültig -> nichts verschieben
   if(desk?.fs){await desk.fs.mkdir(join(base(),'_zu_loeschen'),{recursive:true}).catch(()=>{});await fsWrite(ziel,raw)}else await odWrite(ziel,raw);
+  {let raw2,ok=false;try{raw2=desk?.fs?await fsRead(rel,true):new TextDecoder().decode(await odRead(rel));ok=hubValid(JSON.parse(String(raw2).replace(/^\uFEFF/,'')))}catch(e){}if(ok){CORRUPT_T=0;return}} // erholt sich die Datei während des Kopierens: nicht ersetzen
   const txt=JSON.stringify(snapshot(),null,1);if(desk?.fs)await desk.fs.writeFile(join(base(),DATAFILE),txt,'utf8');else await odWrite(rel,txt);mbaseSet(JSON.parse(txt));
   CORRUPT_T=0;window.__corruptNote=0;DIFF={n:0,t:Date.now(),src:label};LAST_SYNC_T=Date.now();
   notify('Beschädigte hub-daten.json ersetzt','Die kaputte Datei liegt jetzt in _zu_loeschen ('+ziel.split('/').pop()+'), hub-daten.json enthält wieder den aktuellen Stand.','warn','#einstellungen')}
@@ -1894,8 +2022,9 @@ async function syncFile(rd,wr,label){if(syncBusy||!db||!ready)return;syncBusy=tr
  try{let f;try{f=await rd()}catch(e){DIFF={n:-1,t:Date.now(),src:label,err:/beschädigt|ungültig/.test(e.message||'')?e.message:'OneDrive nicht lesbar'};if(/beschädigt|ungültig/.test(e.message||''))await corruptFix(label);return}
      CORRUPT_T=0;
    if(f&&snapDiff(f)===0){DIFF={n:0,t:Date.now(),src:label};LAST_SYNC_T=Date.now();mbaseSet(f);return}
-   const T=JSON.parse(JSON.stringify(S));if(f&&mergeInto(T,f,mbaseGet())){const a=await dbApply(T);if(a.fail){DIFF={n:-1,t:Date.now(),src:label,err:a.fail+' Änderung(en) konnten nicht in die Datenbank übernommen werden – neuer Versuch folgt'};return}if(a.n)toast(a.n+' Änderung(en) von OneDrive übernommen')}
-   const txt=JSON.stringify(snapshot(T),null,1);await wr(txt);mbaseSet(JSON.parse(txt));DIFF={n:0,t:Date.now(),src:label};LAST_SYNC_T=Date.now()}
+   const T=JSON.parse(JSON.stringify(S)),S0=JSON.parse(JSON.stringify(S));if(f&&mergeInto(T,f,mbaseGet())){const a=await dbApply(T,S0);if(a.fail){DIFF={n:-1,t:Date.now(),src:label,err:a.fail+' Änderung(en) konnten nicht in die Datenbank übernommen werden – neuer Versuch folgt'};return}if(a.n)toast(a.n+' Änderung(en) von OneDrive übernommen')}
+   {let f2;try{f2=await rd()}catch(e){f2=undefined}if(f2===undefined||canon(f2)!==canon(f)){DIFF={n:-1,t:Date.now(),src:label,err:'Datei wurde während des Abgleichs geändert oder war nicht lesbar – nichts überschrieben, neuer Versuch folgt'};return}} // direkt vor dem Schreiben: Datei unverändert?
+   const T2=JSON.parse(JSON.stringify(S));if(f)mergeInto(T2,f,mbaseGet(),{still:1});const txt=JSON.stringify(snapshot(T2),null,1);const w=await wr(txt);if(w===false)throw new Error('Schreiben abgelehnt');mbaseSet(JSON.parse(txt));DIFF={n:0,t:Date.now(),src:label};LAST_SYNC_T=Date.now()}
  catch(e){DIFF={n:-1,t:Date.now(),src:label,err:e.message}}
  finally{syncBusy=false;try{statusLine();ampel()}catch(e){}}}
 const odRd=async()=>{const u=await odRead('00_HUB/hub-daten.json');let d;try{d=JSON.parse(new TextDecoder().decode(u).replace(/^\uFEFF/,''))}catch(e){throw new Error('hub-daten.json beschädigt – nichts überschrieben')}if(!hubValid(d))throw new Error('hub-daten.json ungültig – nichts überschrieben');return d};
@@ -1928,7 +2057,8 @@ async function setupDesktop(){
  window.DESK_PERM=ps;{const f=$('b-folder');f.hidden=false;f.onclick=async()=>{if(window.DESK_PERM!=='granted'){const r=await desk.permissions.request(['full-access']).catch(()=>({}));if(r['full-access']!=='granted')return toast('Ohne Zugriff kann die App den Ordner nicht öffnen');window.DESK_PERM='granted';$('b-connect').hidden=true;afterAccess()}desk.shell.openPath(base()).catch(e=>toast(e.message))};odBtn()} // Ordner-Knöpfe immer sichtbar
  setTimeout(heartbeat,5000);setInterval(heartbeat,5*60000); // Lebenszeichen auch ohne vollen Zugriff
  if(ps==='granted')afterAccess();else{const b=$('b-connect');b.hidden=false;b.textContent='⚠ Zugriff auf Ordner und Slicer erlauben';b.onclick=async()=>{await go();window.DESK_PERM=await desk.permissions.state('full-access').catch(()=>ps);heartbeat()};
-  setTimeout(()=>{toast('Hauptapp: Bitte oben «Zugriff auf Ordner und Slicer erlauben» klicken – sonst laufen Mitteilungen und Automatik nicht');try{notify('Hauptapp braucht Zugriff','Oben «Zugriff auf Ordner und Slicer erlauben» klicken','warn','#einstellungen')}catch(e){}},4000)}
+  setTimeout(async()=>{const s=await desk.permissions.state('full-access').catch(()=>window.DESK_PERM);if(s==='granted'||window.DESK_PERM==='granted')return; // inzwischen erteilt: keine veraltete Warnung
+   toast('Hauptapp: Bitte oben «Zugriff auf Ordner und Slicer erlauben» klicken – sonst laufen Mitteilungen und Automatik nicht');try{notify('Hauptapp braucht Zugriff','Oben «Zugriff auf Ordner und Slicer erlauben» klicken','warn','#einstellungen')}catch(e){}},4000)}
 }
 
 async function excelSync(silent){
@@ -1939,21 +2069,26 @@ async function excelSync(silent){
   if(!py){if(!silent){const r=await desk.childProcess.exec('py -3 -m pip install --user openpyxl',{timeout:300000}).catch(e=>({code:1,stderr:e.message}));if(r.code!==0)return toast('Python/openpyxl fehlt – Excel-Abgleich macht der Abend-Check');return excelSync(false)}return}
   const st=await desk.fs.stat(x).catch(()=>null);
   await desk.fs.mkdir(out,{recursive:true}).catch(()=>{});
-  await desk.fs.writeFile(join(out,'db_export.json'),JSON.stringify(snapshot()),'utf8');const alt0=await desk.fs.readFile(join(b,DATAFILE),'utf8').catch(()=>null); // Stand vor dem Abgleich
+  await desk.fs.writeFile(join(out,'db_export.json'),JSON.stringify(snapshot()),'utf8');
+  const lies=async()=>{try{return await desk.fs.readFile(join(b,DATAFILE),'utf8')}catch(e){if(/ENOENT|not found|nicht gefunden/i.test(e&&e.message||''))return null;throw new Error('hub-daten.json nicht lesbar – Excel-Abgleich ausgesetzt')}};
+  const alt0=await lies(); // Stand vor dem Abgleich (Lesefehler = abbrechen, nicht «fehlt»)
   const cmd=`${py} "${join(sys,'hub_sync.py')}" --json "${join(b,DATAFILE)}" --xlsx "${x}" --xlsx-mtime ${st?Math.round(st.mtimeMs):Date.now()} --stand "${join(sys,'excel_stand.json')}" --db "${join(out,'db_export.json')}" --listen "${join(b,'00_HUB','Listen')}" --listen-stand "${join(sys,'listen_stand.json')}" --out "${out}"`;
   const r=await desk.childProcess.exec(cmd,{cwd:b,timeout:180000});
   if(r.code!==0)throw new Error((r.stderr||r.stdout||'').slice(-200));
-  const writes=JSON.parse(await desk.fs.readFile(join(out,'db_writes.json'),'utf8'));
-  let wfail=0;for(const w of writes)await db.doc(w.path).set(w.data).catch(()=>{wfail++});if(wfail)notify('Excel-Abgleich unvollständig',wfail+' Änderung(en) aus Excel konnten nicht gespeichert werden – nächster Abgleich versucht es nochmals.','warn','#uebersicht');
+  // ZUERST prüfen, dann übernehmen: ein ungültiges oder unvollständiges Ergebnis ändert weder Datenbank noch Excel noch hub-daten.json
+  const norm=t=>{try{const d=JSON.parse(String(t).replace(/^\uFEFF/,''));delete d.gespeichert;return JSON.stringify(d)}catch(e){return null}};
+  const neu=await desk.fs.readFile(join(out,'hub-daten.json'),'utf8').catch(()=>null);let altD=null;try{altD=alt0?JSON.parse(String(alt0).replace(/^\uFEFF/,'')):null}catch(e){}
+  let nd=null;try{nd=JSON.parse(String(neu).replace(/^\uFEFF/,''))}catch(e){}
+  if(!hubVoll(nd,altD)){notify('Excel-Abgleich: Ergebnis ungültig','Das Ergebnis des Excel-Abgleichs war unvollständig oder kein gültiger Datenstand – nichts übernommen (Datenbank, Excel und hub-daten.json unverändert).','warn','#uebersicht');return}
+  let writes;try{writes=JSON.parse(await desk.fs.readFile(join(out,'db_writes.json'),'utf8'));if(!Array.isArray(writes)||writes.some(w=>!w||typeof w.path!=='string'||!w.data||typeof w.data!=='object'))throw 0}catch(e){notify('Excel-Abgleich: Ergebnis ungültig','Die Änderungsliste des Excel-Abgleichs war unlesbar – nichts übernommen.','warn','#uebersicht');return}
+  if((await lies())!==alt0){toast('Daten wurden während des Excel-Abgleichs geändert – nächster Abgleich übernimmt');return} // nichts von einem veralteten Lauf übernehmen
+  let wfail=0;for(const w of writes)await db.doc(w.path).set(w.data).catch(()=>{wfail++});if(wfail){notify('Excel-Abgleich unvollständig',wfail+' Änderung(en) aus Excel konnten nicht gespeichert werden – Excel und hub-daten.json bleiben unverändert, nächster Abgleich versucht es nochmals.','warn','#uebersicht');return}
   try{await desk.fs.copyFile(join(out,'Materialbestand.xlsx'),x)}catch(e){toast('Excel ist offen – Abgleich beim nächsten Mal');return}
   await desk.fs.copyFile(join(out,'excel_stand.json'),join(sys,'excel_stand.json'));
   {const ld=join(b,'00_HUB','Listen');await desk.fs.mkdir(ld,{recursive:true}).catch(()=>{});let lok=true;for(const f of ['Projekte.xlsx','Wartung.xlsx','Station.xlsx']){try{await desk.fs.copyFile(join(out,'Listen',f),join(ld,f))}catch(e){lok=false}}if(lok)await desk.fs.copyFile(join(out,'listen_stand.json'),join(sys,'listen_stand.json')).catch(()=>{});else toast('Eine Liste in 00_HUB\\Listen ist offen – Abgleich beim nächsten Mal')}
-  {const norm=t=>{try{const d=JSON.parse(String(t).replace(/^\uFEFF/,''));delete d.gespeichert;return JSON.stringify(d)}catch(e){return null}};
-   const neu=await desk.fs.readFile(join(out,'hub-daten.json'),'utf8').catch(()=>null),alt=await desk.fs.readFile(join(b,DATAFILE),'utf8').catch(()=>null);
-   let gut=false;try{gut=hubValid(JSON.parse(String(neu).replace(/^\uFEFF/,'')))}catch(e){}
-   if(!gut)notify('Excel-Abgleich: Ergebnis ungültig','Das Ergebnis des Excel-Abgleichs war kein gültiger Datenstand – hub-daten.json bleibt unverändert.','warn','#uebersicht');
-   else if(alt!==alt0){} // während des Abgleichs geändert: nichts überschreiben, nächster Lauf gleicht neu ab
-   else if(norm(neu)!==norm(alt))await desk.fs.copyFile(join(out,'hub-daten.json'),join(b,DATAFILE))} // nur gültig, nur wenn unverändert und nur bei echter Änderung schreiben
+  {let alt;try{alt=await lies()}catch(e){alt=undefined}
+   if(alt===undefined||alt!==alt0){} // nicht lesbar oder während des Abgleichs geändert: nichts überschreiben, nächster Lauf gleicht neu ab
+   else if(norm(neu)!==norm(alt))await desk.fs.copyFile(join(out,'hub-daten.json'),join(b,DATAFILE))} // nur vollständig, nur wenn unverändert und nur bei echter Änderung schreiben
   const rep=(await desk.fs.readFile(join(out,'bericht.txt'),'utf8')).trim().split('\n').pop();
   if(!silent||writes.length)toast('Excel abgeglichen: '+rep);if(writes.length)notify('Excel abgeglichen',rep,'ok','#uebersicht');
  }catch(e){if(!silent)toast('Excel-Abgleich: '+e.message);notify('Excel-Abgleich fehlgeschlagen',String(e.message||e),'fehler','#uebersicht')}
@@ -2055,18 +2190,24 @@ const geraetId=()=>desk?.fs?'laptop':MODE==='graph'?'web-'+(ls.get('hub-geraet')
 let MSG_Q=[],MSG_LOCAL=[],msgT=null,MT_F='alle',MT_CACHE=null,mtBusy=false;
 function notify(titel,text,stufe='info',link='',x){try{const e={id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:Date.now(),quelle:'app',geraet:geraetId(),titel:String(titel||'').slice(0,90),text:String(text||'').slice(0,300),stufe,link,...(x&&x.gruppe?{gruppe:String(x.gruppe).slice(0,80)}:{})};
  MSG_Q.push(e);MSG_LOCAL.unshift(e);clearTimeout(msgT);msgT=setTimeout(()=>msgFlush().catch(()=>{}),1500);if((location.hash||'')==='#mitteilungen')mtRender()}catch(x){}}
-async function msgFlush(){if(!MSG_Q.length||!(canFiles()||canOD()))return;const rel=MSG_DIR+'/'+geraetId()+'.json';let a=[];try{a=JSON.parse(await rdTxt(rel))}catch(e){a=[]}if(!Array.isArray(a))a=[];
- const q=MSG_Q.splice(0);a=[...a,...q].slice(-200);const txt=JSON.stringify(a,null,1);
+// Datei sicher lesen: {t:Inhalt}, 'fehlt' (sicher nicht vorhanden) oder 'fehler' (Lesefehler – dann nichts überschreiben)
+async function rdSicher(rel){try{return{t:await rdTxt(rel)}}catch(e){if(/ENOENT|no such file|\(404\)/i.test(String(e&&e.message||'')))return'fehlt';try{const i=rel.lastIndexOf('/');const l=await lsDir(rel.slice(0,i));return l.some(x=>x.name===rel.slice(i+1))?'fehler':'fehlt'}catch(x){return'fehler'}}}
+async function msgFlush(){if(!MSG_Q.length||!(canFiles()||canOD()))return;const rel=MSG_DIR+'/'+geraetId()+'.json';let a=[];
+ const rs=await rdSicher(rel);if(rs==='fehler'){clearTimeout(msgT);msgT=setTimeout(()=>msgFlush().catch(()=>{}),60000);return} // Lesefehler: später nochmals, nichts überschreiben
+ if(rs!=='fehlt'){try{a=JSON.parse(rs.t)}catch(e){a=null}if(!Array.isArray(a)){try{const z='_zu_loeschen/mitteilungen_'+geraetId()+'_beschaedigt_'+Date.now()+'.json';if(canFiles())await fsWrite(z,rs.t);else await odWrite(z,rs.t)}catch(e){clearTimeout(msgT);msgT=setTimeout(()=>msgFlush().catch(()=>{}),60000);return}a=[]}} // beschädigt: zuerst nach _zu_loeschen sichern
+ const q=MSG_Q.splice(0);a=[...a,...q];if(a.length>200){const alt=a.slice(0,a.length-200).filter(e=>(e.stufe==='fehler'||e.stufe==='warn')&&Date.now()-e.t<14*864e5).slice(-50);a=[...alt,...a.slice(-200)]}const txt=JSON.stringify(a,null,1);
  try{if(canFiles())await fsWrite(rel,txt);else await odWrite(rel,txt)}catch(e){MSG_Q.unshift(...q);return}
  if(desk?.fs)pushRun().catch(()=>{})}
 const msTime=s=>{s=String(s||'');if(/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(s))s+=':00';return Date.parse(s)||0};
+let MT_ZU_MAX=0;
 async function msgAll(){const E=[];const add=e=>{if(e&&e.id&&e.t)E.push(e)};
  try{for(const f of(await lsDir(MSG_DIR)).filter(f=>!f.dir&&/\.json$/i.test(f.name))){try{const a=JSON.parse(await rdTxt(MSG_DIR+'/'+f.name));(Array.isArray(a)?a:[]).forEach(e=>add({...e,quelle:e.quelle||'app'}))}catch(e){}}}catch(e){}
  try{for(const z of JSON.parse(await rdTxt('00_HUB/System/github_abgleich_log.json'))||[]){const bk=z.backup||'',h=z.hochgeladen||0,k=z.konfliktkopien||0;let st,ti,tx;
    if(z.ok===false){st='fehler';ti='GitHub-Abgleich: Fehler';tx=z.text||''}else if(String(z.text||'').startsWith('übersprungen')){st='still';ti='GitHub-Abgleich übersprungen';tx='Die Hauptapp läuft und gleicht selbst ab'+(bk?' · '+bk:'')}
    else if(h||k){st='ok';ti=`GitHub-Abgleich: ${h} Datei(en) aktualisiert`;tx=(k?k+' Konfliktkopie(n) aufgeräumt':'')+(bk?' · '+bk:'')}else{st='still';ti='GitHub-Abgleich: keine Änderungen';tx=bk}
-   if((st==='still'||st==='ok')&&/fehlt/.test(bk)){st='warn';ti='Sicherung unvollständig'}if(z.nur_push)ti='Mitteilungen: Versand fehlgeschlagen';
-   add({id:'gh-'+z.zeit,t:Date.parse(z.zeit),quelle:'github',titel:ti,text:tx.replace(/^ · /,''),stufe:st,link:'#einstellungen'})}}catch(e){}
+   if((st==='still'||st==='ok')&&/fehlt|FEHLER/.test(bk)){st='warn';ti='Sicherung unvollständig'}if(z.nur_push)ti='Mitteilungen: Versand fehlgeschlagen';
+   add({id:'gh-'+z.zeit,t:Date.parse(z.zeit),quelle:'github',titel:ti,text:tx.replace(/^ · /,''),stufe:st,link:'#einstellungen',...(z.uebersprungen||String(z.text||'').startsWith('übersprungen')?{skip:1}:{}),...(z.nur_push?{push:1}:{})})}}catch(e){}
+ try{const g=JSON.parse(await rdTxt(PUSH_DIR+'/gesendet.json'))||{};MT_ZU_MAX=Math.max(0,...Object.values(g.zugestellt||{}).map(Number).filter(Number.isFinite))}catch(e){}
  try{const L=(await rdTxt('00_HUB/System/automatik_log.txt')).replace(/^\uFEFF/,'').split(/\r?\n/);let r=null;
   const fin=r=>{if(!r)return;const body=r.z.filter(x=>!x.startsWith('---')),fe=body.filter(x=>/FEHLER/.test(x)),rg=body.filter(x=>/^Rechnung /.test(x)&&x.includes('->'));let st,ti;
    if(fe.length){st='fehler';ti='Windows-Automatik: Fehler'}else if(rg.length){st='ok';ti=`Windows-Automatik: ${rg.length} Rechnung(en) erstellt`}else if(body.every(x=>/Keine Rechnungsauftraege|uebersprungen|Laeuft bereits|Automatik eingerichtet/.test(x))){st='still';ti='Windows-Automatik gelaufen – nichts zu tun'}else{st='ok';ti='Windows-Automatik gelaufen'}
@@ -2087,10 +2228,10 @@ async function mtRender(force){const box=$('mt_list');if(!box)return;pushBox();i
  // Offen / Erledigt: Probleme bleiben offen, bis ein späterer erfolgreicher Lauf derselben Quelle sie löst oder du sie abhakst; neue Mitteilungen sind offen, bis du sie gesehen hast
  const md=(S.cfg||[]).find(x=>x.id==='mt')||{id:'mt',erledigt:[]};const done=new Set(md.erledigt||[]),reop=new Set(md.wieder_offen||[]);
  if(window.MT_PREV===undefined)window.MT_PREV=read; // Stand vor diesem Besuch: was danach kam, gilt als neu
- const okLater=e=>['automatik','github','cloud','laptopcheck'].includes(e.quelle)&&l.some(x=>x.quelle===e.quelle&&x.t>e.t&&(x.stufe==='ok'||x.stufe==='still'||x.stufe==='info'));
+ const okLater=e=>mtOkLater(l,e);
  // Gruppen (eine Frist, eine fehlende Adresse): nur die neueste Meldung bleibt offen; ist der Auftrag erledigt, gilt alles als gelöst
  const gNeu={};l.forEach(e=>{if(e.gruppe&&(!gNeu[e.gruppe]||e.t>gNeu[e.gruppe].t))gNeu[e.gruppe]=e}); // bei gleicher Zeit gilt die zuerst gelistete (neueste)
- const gErl=g=>{if(g==='plausi')return (ls.get('hub-plausi')||'[]')==='[]';const m=String(g).match(/^(frist|adr)-(.+)$/);if(!m)return false;const p=(S.proj||[]).find(x=>x.id===m[2]);if(!p||p.geloescht||p.archiviert)return true;if(m[1]==='frist'){const f=fristInfo(p);return !f||!f.st}return !!(p.kunde_adresse||p.rechnung_nr||p.status==='fertig')};
+ const gErl=mtGrpErl;
  const state=e=>done.has(e.id)?'abgehakt':reop.has(e.id)?'offen':e.gruppe&&(e!==gNeu[e.gruppe]||(loaded||ready)&&gErl(e.gruppe))?'gelöst':(e.stufe==='fehler'||e.stufe==='warn')?(okLater(e)?'gelöst':'offen'):(e.t>window.MT_PREV?'offen':'gelesen');
  const item=e=>{const st=state(e);return `<div class="row" style="display:block;padding:8px 10px;margin:4px 0;border-radius:10px;${e.stufe==='still'||st!=='offen'?'opacity:.7;':''}${st==='offen'?'border-left:3px solid var(--baby);':''}"><div style="display:flex;gap:8px;align-items:baseline;flex-wrap:wrap"><span title="${esc(STUFE_TXT[stufe3(e.stufe)])}">${st==='gelöst'||st==='abgehakt'?'☑️':(ic[e.stufe]||'🟢')}</span><b style="flex:1;min-width:160px">${e.link?`<a href="${esc(e.link)}" style="color:inherit">${esc(e.titel)}</a>`:esc(e.titel)}</b><span class="meta">${esc(MQ[e.quelle]||e.quelle)}${e.geraet&&e.quelle==='app'?' · '+esc(e.geraet==='laptop'?'Hauptapp':e.geraet==='online'?'Online-Hub':'Web-App'):''} · ${new Date(e.t).toLocaleString('de-CH',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}${ZU[e.id]?` · <span title="Push zugestellt ${new Date(ZU[e.id]).toLocaleString('de-CH')}">📲 gesendet</span>`:''}</span>${st==='offen'?`<button class="btn alt sm" type="button" data-mtdone="${esc(e.id)}" title="Als erledigt markieren">✓ Erledigt</button>`:st==='abgehakt'?`<button class="btn alt sm" type="button" data-mtopen="${esc(e.id)}" title="Wieder offen">↩</button>`:''}</div>${e.text?`<div class="meta" style="margin-top:3px">${esc(e.text)}</div>`:''}${st==='gelöst'?'<div class="meta" style="margin-top:3px">✅ gelöst – ein späterer Lauf war wieder erfolgreich</div>':''}${(e.mehr||[]).length?`<details><summary class="meta">Details</summary>${e.mehr.map(x=>`<div class="meta">${esc(x)}</div>`).join('')}</details>`:''}</div>`};
  const off=sh.filter(e=>state(e)==='offen'),rest=sh.filter(e=>state(e)!=='offen').slice(0,150); // offene werden nie abgeschnitten
@@ -2129,16 +2270,19 @@ async function pushBox(){const b=$('mt_push');if(!b)return;const can=MODE==='gra
 async function pushOn(pub){const perm=await Notification.requestPermission();if(perm!=='granted')throw new Error('Mitteilungen wurden nicht erlaubt (Browser-Einstellungen)');
  const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(pub)});
  const j=sub.toJSON();const id=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(j.endpoint)))).slice(0,8).map(b=>b.toString(16).padStart(2,'0')).join('');
- let dev=[];try{dev=JSON.parse(await rdTxt(PUSH_DIR+'/geraete.json'))||[]}catch(e){}
+ let dev=[];{const rs=await rdSicher(PUSH_DIR+'/geraete.json');if(rs==='fehler')throw new Error('Geräteliste gerade nicht lesbar – bitte später nochmals einschalten');if(rs!=='fehlt'){try{dev=JSON.parse(rs.t)}catch(e){dev=null}if(!Array.isArray(dev))throw new Error('Geräteliste beschädigt – nichts geändert')}} // nie andere Geräte verlieren
  const ua=navigator.userAgent,name=/Android/i.test(ua)?'Handy (Android)':/iPhone|iPad/i.test(ua)?'iPhone':/Windows/i.test(ua)?'PC (Windows)':'Gerät';
  dev=dev.filter(d=>d.id!==id);dev.push({id,name,sub:{endpoint:j.endpoint,keys:j.keys},erstellt:new Date().toISOString()});await fsWrite(PUSH_DIR+'/geraete.json',JSON.stringify(dev,null,1));ls.set('hub-push-id',id);notify('🔔 Mitteilungen eingeschaltet',name+' bekommt ab jetzt Mitteilungen','ok','#mitteilungen')}
 async function pushOff(){const id=ls.get('hub-push-id');try{const reg=await navigator.serviceWorker.ready;const s=await reg.pushManager.getSubscription();if(s)await s.unsubscribe()}catch(e){}
- let dev=[];try{dev=JSON.parse(await rdTxt(PUSH_DIR+'/geraete.json'))||[]}catch(e){}await fsWrite(PUSH_DIR+'/geraete.json',JSON.stringify(dev.filter(d=>d.id!==id),null,1));ls.set('hub-push-id','');toast('Mitteilungen auf diesem Gerät aus')}
+ const rs=await rdSicher(PUSH_DIR+'/geraete.json');if(rs==='fehlt'){ls.set('hub-push-id','');return toast('Mitteilungen auf diesem Gerät aus')}let dev=null;try{dev=rs==='fehler'?null:JSON.parse(rs.t)}catch(e){}
+ if(!Array.isArray(dev))return toast('Geräteliste gerade nicht lesbar – nichts geändert, bitte später nochmals ausschalten'); // nie andere Geräte mit abmelden
+ await fsWrite(PUSH_DIR+'/geraete.json',JSON.stringify(dev.filter(d=>d.id!==id),null,1));ls.set('hub-push-id','');toast('Mitteilungen auf diesem Gerät aus')}
 
 async function mtWatch(){if(!(canFiles()||canOD()))return;try{const l=await msgAll();MT_CACHE={t:Date.now(),l};try{ampel()}catch(e){}
  const seen=+(ls.get('hub-mt-seen')||0),read=+(ls.get('hub-mt-read')||0);const cfg=await pushCfg().catch(()=>({quellen:{}}));
- const mod=cfg.modus||'alle',will=e=>mod==='alle'?true:mod==='wichtig'?(e.stufe==='fehler'||e.stufe==='warn'):(e.stufe!=='still'&&(cfg.quellen||{})[e.quelle]!==false); // gleiche Regel wie der Push-Versand
- const neu=l.filter(e=>e.t>seen&&will(e)&&Date.now()-e.t<6*3600e3);
+ const A0=cfg.auch_ohne_neuigkeiten||{},stillOk=q=>(q in A0?A0[q]:q!=='github')!==false;
+ const mod=cfg.modus||'alle',will=e=>mod==='alle'?true:mod==='wichtig'?(e.stufe==='fehler'||e.stufe==='warn'):((e.stufe!=='still'||stillOk(e.quelle))&&(cfg.quellen||{})[e.quelle]!==false); // gleiche Regel wie der Push-Versand (push_senden.py)
+ const neu=l.filter(e=>e.t>seen&&will(e)&&Date.now()-e.t<6*3600e3).sort((a,b)=>STRANG(a.stufe)-STRANG(b.stufe)||b.t-a.t); // Rot zuerst, auch wenn mehr als 8 neu sind
  if(!seen){ls.set('hub-mt-seen',String(Date.now()))}else if(neu.length){ls.set('hub-mt-seen',String(Math.max(...neu.map(e=>e.t))));
   const e=neu[0];const ic={fehler:'🔴 ',warn:'🟡 ',ok:'✅ '}[e.stufe]||'🔔 ';toast(ic+e.titel+(neu.length>1?` (+${neu.length-1} weitere)`:''));
   const pushed=MODE==='graph'&&ls.get('hub-push-id');
@@ -2162,7 +2306,9 @@ setInterval(()=>{if(desk?.fs)pushRun().catch(()=>{})},180000);setTimeout(()=>{if
 async function rdTxt(rel){if(canFiles()){if(desk?.fs)await ensureBase();return await fsRead(rel,true)}if(canOD())return new TextDecoder().decode(await odRead(rel));throw new Error('kein Dateizugriff')}
 async function lsDir(rel){
  if(desk?.fs){await ensureBase();return(await desk.fs.readdir(join(base(),...rel.split('/')))).map(e=>({name:e.name,dir:!!e.isDirectory}))}
- if(MODE==='graph'&&GRAPH_PATH){const r=await gfetch(graphRoot()+rel+':/children?$top=200');if(!r.ok)throw new Error('nicht gefunden ('+r.status+')');return((await r.json()).value||[]).map(e=>({name:e.name,dir:!!e.folder}))}
+ if(MODE==='graph'&&GRAPH_PATH){let r=await gfetch(graphRoot()+rel+':/children?$top=200');if(!r.ok)throw new Error('nicht gefunden ('+r.status+')');let j=await r.json(),out=[...(j.value||[])];
+  for(let k=0;j['@odata.nextLink']&&k<50;k++){const t=await token();const n=await fetch(j['@odata.nextLink'],{headers:{Authorization:'Bearer '+t}});if(!n.ok)throw new Error('Ordnerliste unvollständig ('+n.status+')');j=await n.json();out.push(...(j.value||[]))} // alle Seiten, sonst gilt eine vorhandene Datei als fehlend
+  return out.map(e=>({name:e.name,dir:!!e.folder,datei:!!e.file,size:e.size}))}
  if(canOD())return(await odList(OD_BASE+rel)).map(e=>({name:e.name,dir:e.typ==='folder'}));throw new Error('kein Dateizugriff')}
 /* ---------- Windows-Automatik: letzter Lauf aus 00_HUB/System/automatik_log.txt ---------- */
 let AUTO=null,autoT=0;
@@ -2197,7 +2343,10 @@ async function techStatus(){const o=$('tech_out');if(!o)return;const now=Date.no
   z(dev.length?'g':'y','Push-Mitteilungen',`${{alle:'alle Meldungen',wichtig:'nur wichtige',eigen:'eigene Auswahl'}[cfg.modus||'alle']} · ${dev.length} Gerät(e)${g.zuletzt?' · zuletzt zugestellt '+zt(g.zuletzt):' · noch nichts zugestellt'}`)}catch(e){z('y','Push-Mitteilungen','nicht lesbar')}
  const ic={g:'🟢',y:'🟡',r:'🔴'};o.innerHTML=Z.map(([l,t,h])=>`<div style="margin:3px 0">${ic[l]} <b>${esc(t)}</b> <span class="meta">– ${esc(h)}</span></div>`).join('')+`<div style="margin-top:6px"><button class="btn alt sm" type="button" id="tech_ref">↻ Aktualisieren</button></div>`;$('tech_ref').onclick=()=>techStatus()}
 // Plausibilitätsprüfung der Daten (nur lesen, ändert nichts)
-const staleRg=()=>live(S.proj).filter(p=>(p.rg_fehler||p.rechnung==='angefordert')&&!p.rg_anfrage&&!p.rg_laeuft&&p.rechnung_nr&&live(S.inv).some(i=>i.nr===p.rechnung_nr)&&(!/Offerte/.test(p.rg_fehler||'')||p.offerte_nr)&&(!p.rg_fehler_t||String(p.rechnung_datum||'')>new Date(p.rg_fehler_t).toISOString().slice(0,10))); // neuer Fehler (nach der letzten Rechnung) bleibt stehen
+const tagCH=ms=>{const d=new Date(+ms);try{return d.toLocaleDateString('sv-SE',{timeZone:'Europe/Zurich'})}catch(e){return d.toISOString().slice(0,10)}};
+function fehlerErledigt(p){const fe=String(p.rg_fehler||''),t=p.rg_fehler_t;if(!t)return(!/Offerte/.test(fe)||!!p.offerte_nr)&&!!p.rechnung_nr;const tag=tagCH(t); // wie fehler_erledigt im GitHub-Skript
+ if(/Offerte/.test(fe)&&!(String(p.offerte_datum||'')>tag))return false;if((/Rechnung/.test(fe)||!/Offerte/.test(fe))&&!(String(p.rechnung_datum||'')>tag))return false;return true}
+const staleRg=()=>live(S.proj).filter(p=>(p.rg_fehler||p.rechnung==='angefordert')&&!p.rg_anfrage&&!p.rg_laeuft&&p.rechnung_nr&&live(S.inv).some(i=>i.nr===p.rechnung_nr)&&fehlerErledigt(p)); // neuer Fehler (nach dem letzten Beleg) bleibt stehen
 async function staleFix(){const l=staleRg();let n=0;for(const p of l)if(await save('projects',p.id,{rg_fehler:null,rg_fehler_t:null,rechnung:'erstellt'},''))n++;return n}
 function fristInfo(p){if(!p.frist||p.status==='fertig'||p.archiviert||p.geloescht)return null;let min=0,teile=0;for(const x of p.positionen||[]){const n=Math.max(0,(+x.anzahl||1)-(+x.gedruckt||0));if(!n)continue;teile+=n;min+=planMin(x)*n*zeitFaktor(x.material)}
  if(!teile)return null;const tage=Math.round((Date.parse(p.frist+'T12:00')-Date.parse(today()+'T12:00'))/864e5);const h=min/60;
@@ -2224,7 +2373,7 @@ function plausi(){const P=[],w=(t,l)=>{if(l.length)P.push([t,l])};
  for(const[c,k]of Object.entries(C)){const seen={};(S[k]||[]).forEach(r=>{if(r&&r.id)seen[r.id]=(seen[r.id]||0)+1});w('Doppelte ID in '+c,Object.entries(seen).filter(([,n])=>n>1).map(([i])=>i))}
  return P}
 // Plausibilität laufend prüfen (nach Speichern und Abgleich, gebündelt): neue Auffälligkeiten einmal melden
-let PLAUSI_T=null;function plausiSoon(){clearTimeout(PLAUSI_T);PLAUSI_T=setTimeout(()=>{try{if(!dataOk())return;const pl=plausi(),sig=JSON.stringify(pl.map(([t,l])=>[t,l.length]));if(sig===(ls.get('hub-plausi')||'[]'))return;ls.set('hub-plausi',sig);if(pl.length)notify('Plausibilität: '+pl.length+' Auffälligkeit'+(pl.length>1?'en':''),pl.map(([t,l])=>t+' ('+l.length+')').join(' · ').slice(0,280),'warn','#einstellungen',{gruppe:'plausi'})}catch(e){}},30000)}
+let PLAUSI_T=null;function plausiSoon(){clearTimeout(PLAUSI_T);PLAUSI_T=setTimeout(()=>{try{if(!dataOk())return;const pl=plausi(),sig=JSON.stringify(pl);/* ganze Liste vergleichen: andere Auffälligkeit mit gleicher Anzahl ist auch neu */if(sig===(ls.get('hub-plausi')||'[]'))return;ls.set('hub-plausi',sig);if(pl.length)notify('Plausibilität: '+pl.length+' Auffälligkeit'+(pl.length>1?'en':''),pl.map(([t,l])=>t+' ('+l.length+')').join(' · ').slice(0,280),'warn','#einstellungen',{gruppe:'plausi'})}catch(e){}},30000)}
 async function selfTest(){const out=$('st_out');if(!out)return;const R=[];const add=(ok,t,h)=>{R.push([ok,t,h]);out.innerHTML=R.map(([o,t,h])=>`<div style="margin:3px 0">${o===true?'✅':o===false?'❌':'⚠️'} <b>${esc(t)}</b>${h?` <span class="meta">– ${esc(h)}</span>`:''}</div>`).join('')+'<div class="meta">läuft …</div>'};
  const now=Date.now();const ageH=t=>(now-t)/3600e3;
  add(null,'Version',`diese App ${APP_VER}`+((()=>{const d=(S.cfg||[]).find(x=>x.id==='version');return d&&String(d.ver)>APP_VER?` · neuere ${d.ver} verfügbar – bitte neu laden`:' · aktuell'})()));R[0][0]=true;
@@ -2238,12 +2387,13 @@ async function selfTest(){const out=$('st_out');if(!out)return;const R=[];const 
  try{GH=null;ghT=0;const g=await ghStatus();if(!g||g.none)add(null,'GitHub-Abgleich','noch kein Lauf');else if(g.unklar)add(null,'GitHub-Abgleich','Protokoll gerade nicht lesbar – letzter bekannter Lauf '+ago(g.t));else add(g.ok&&ageH(g.t)<6,'GitHub-Abgleich','letzter Lauf '+ago(g.t)+(g.ok?' – ok':' – '+g.text)+(g.backup?' · '+g.backup:''))}catch(e){add(null,'GitHub-Abgleich',String(e.message||e))}
  try{const l=(await lsDir('00_HUB/System/backup')).filter(e=>e.dir&&/^\d{4}-\d\d-\d\d$/.test(e.name)).map(e=>e.name).sort();const last=l[l.length-1];add(last?(now-Date.parse(last+'T00:00:00'))<3*86400e3:null,'Tägliche Sicherung',last?`${l.length} Sicherung${l.length>1?'en':''}, neueste ${last.split('-').reverse().join('.')}`:'noch keine (macht der GitHub-Abgleich einmal am Tag)')}catch(e){add(null,'Tägliche Sicherung','noch keine (macht der GitHub-Abgleich einmal am Tag)')}
  const dbOk=MODE==='db'?!!(db&&loaded):null;if(MODE==='db')add(dbOk,'Claude-Datenbank',dbOk?'verbunden':'nicht verbunden');
+ if(!dataOk())add(null,'Daten','noch nicht vollständig geladen – Rechnungen, Wartung, Spulen und Plausibilität werden nicht beurteilt');else{
  const io=live(S.inv).filter(i=>invSt(i)==='überfällig');add(io.length?null:true,'Rechnungen',io.length?io.length+' überfällig':'keine überfällig');
  const wd=live(S.wart).filter(m=>mdue(m)<=0);add(wd.length?null:true,'Wartung',wd.length?wd.length+' fällig':'nichts fällig');
- const nb=nbCand();add(nb.length?null:true,'Fast leere Spulen',nb.length?nb.length+' warten auf «nachbestellen?»':'nichts offen');
+ const nb=nbCand();add(nb.length?null:true,'Fast leere Spulen',nb.length?nb.length+' warten auf «nachbestellen?»':'nichts offen')}
  try{const b=await backupCheck();add(b.ok?true:false,'Sicherung lesbar',b.txt)}catch(e){add(null,'Sicherung lesbar','nicht prüfbar: '+(e.message||e))}
  try{const n0=staleRg().length;if(n0&&(desk?.fs||MODE==='db')){const n=await staleFix();add(true,'Veraltete Fehlermeldungen','automatisch entfernt: '+n+' (Rechnung war schon erstellt)')}}catch(e){}
- try{const pl=plausi();if(!pl.length)add(true,'Plausibilität der Daten','keine Auffälligkeiten');else pl.forEach(([t,l])=>add(null,'Plausibilität: '+t,l.slice(0,4).join(' · ')+(l.length>4?' … (+'+(l.length-4)+')':'')))}catch(e){add(null,'Plausibilität',String(e.message||e))}
+ if(dataOk())try{const pl=plausi();if(!pl.length)add(true,'Plausibilität der Daten','keine Auffälligkeiten');else pl.forEach(([t,l])=>add(null,'Plausibilität: '+t,l.slice(0,4).join(' · ')+(l.length>4?' … (+'+(l.length-4)+')':'')))}catch(e){add(null,'Plausibilität',String(e.message||e))}
  const bad=R.filter(x=>x[0]===false).length,warn=R.filter(x=>x[0]===null).length;out.innerHTML=R.map(([o,t,h])=>`<div style="margin:3px 0">${o===true?'✅':o===false?'❌':'⚠️'} <b>${esc(t)}</b>${h?` <span class="meta">– ${esc(h)}</span>`:''}</div>`).join('')+`<div style="margin-top:6px"><b>${bad?bad+' Problem(e)':warn?'Läuft – '+warn+' Hinweis(e)':'Alles in Ordnung'}</b> <span class="meta">· ${new Date().toTimeString().slice(0,5)}</span></div>`;try{ampel()}catch(e){}}
 async function statusLine(){const el=$('statusline');if(!el)return;const parts=[];let lap=null;
  const d=(S.cfg||[]).find(x=>x.id==='status');if(d&&d.laptop)lap=d.laptop;
@@ -2257,7 +2407,7 @@ async function statusLine(){const el=$('statusline');if(!el)return;const parts=[
  const c=ST_RUN.cloud;if(c)parts.push('☁️ Cloud-Check '+(c.t?ago(c.t):c.txt)+(c.ok===false?' ⚠':' ✓'));
  const l=ST_RUN.laptop;if(l)parts.push('🖥 Laptop-Check '+(l.t?ago(l.t):'')+(l.ok===false?' ⚠':' ✓'));
  if(MODE==='db'){if(dsrc()==='db')parts.push('Daten: nur Datenbank');else if(DIFF)parts.push(DIFF.n===0?'Daten: OneDrive = Datenbank ✓':'Daten: ⚠ '+(DIFF.err||'nicht abgeglichen'));else if(!desk?.fs&&!canOD())parts.push('Daten: Datenbank (OneDrive-Verbindung fehlt)')}
- if(MODE==='graph'&&GRAPH_PATH)parts.push('Daten: OneDrive ✓');
+ {const se=typeof GSAVE_ERR!=='undefined'&&GSAVE_ERR,le=typeof GLOAD_ERR!=='undefined'&&GLOAD_ERR;if(MODE==='graph'&&GRAPH_PATH)parts.push(se||le?'Daten: OneDrive ⚠ '+(se?'nicht gespeichert':'nicht gelesen'):'Daten: OneDrive ✓')}
  if(GH&&!GH.none)parts.push('🔄 GitHub '+(GH.t?ago(GH.t):'')+(GH.ok?' ✓':' ⚠'));
  el.textContent=parts.filter(Boolean).join(' · ');el.hidden=!parts.length;try{ampel()}catch(e){}}
 function ampel(){const el=$('s_ampel');if(!el)return;if(!dataOk()){el.innerHTML='<div class="ampel"><span class="adot" style="background:#888"></span><b>Heute zu tun:</b> <span class="meta">Daten noch nicht geladen'+(MODE==='graph'&&!GREAD_OK?' – oben mit Microsoft anmelden':'')+'</span></div>';return}const R=[],Y=[];const now=Date.now();
@@ -2274,7 +2424,7 @@ function ampel(){const el=$('s_ampel');if(!el)return;if(!dataOk()){el.innerHTML=
  const A=AUTO;if(A&&A.t){if(A.errs.length)R.push(['Windows-Automatik: Fehler im letzten Lauf ('+ago(A.t)+')',A.errs[0].slice(0,160),'#einstellungen']);else if(now-A.t>26*3600e3)Y.push(['Windows-Automatik lief seit '+ago(A.t).replace('vor ','')+' nicht','Laptop einschalten – sonst entstehen keine Rechnungen (läuft täglich 19:30 und 20:30)','#einstellungen'])}
  for(const i of live(S.inv).filter(i=>invSt(i)==='überfällig')){const d=Math.round((Date.parse(today())-Date.parse(i.faellig))/864e5);(d>30?R:Y).push([`Rechnung ${i.nr||''} ${i.kunde||''} seit ${d} Tag${d===1?'':'en'} überfällig`,`CHF ${(+i.betrag||0).toFixed(2)} – Zahlung prüfen oder mahnen`,'#auftraege'])}
  for(const i of live(S.inv).filter(i=>!i.bezahlt_am&&!i.faellig&&i.datum&&invSt(i)!=='überfällig')){const d=Math.round((Date.parse(today())-Date.parse(i.datum))/864e5);if(d>30)Y.push([`Rechnung ${i.nr||''} ${i.kunde||''} seit ${d} Tagen offen`,`CHF ${(+i.betrag||0).toFixed(2)} – Zahlung prüfen oder freundlich erinnern`,'#auftraege'])}
- {const kd=kundenOhneAdr();if(kd){const g=new Map();for(const p of live(S.proj||[]).filter(p=>p.kunde&&p.status!=='fertig'&&!p.rechnung_nr&&p.typ!=='Eigenes')){const k=String(p.kunde).trim();if(kd.ohne.includes(k)||!kd.alle.includes(k))g.set(k,[...(g.get(k)||[]),p.name])}
+ {const kd=kundenOhneAdr();if(kd){const g=new Map();for(const p of live(S.proj||[]).filter(p=>p.kunde&&p.status!=='fertig'&&!p.rechnung_nr&&rgFaehig(p))){const k=String(p.kunde).trim();if(kd.ohne.includes(k)||!kd.alle.includes(k))g.set(k,[...(g.get(k)||[]),p.name])}
   for(const [k,n] of g)Y.push([`Adresse fehlt: ${k}`,`${n.length>1?n.length+' Aufträge':'Auftrag «'+n[0]+'»'} – im Rechnungstool Blatt «Kunden» ${kd.alle.includes(k)?'die Adresse ergänzen':'den Kunden mit Adresse erfassen'}, sonst entsteht keine Rechnung`,'#auftraege'])}}
  {const tr=live(S.fil||[]).filter(f=>trockInfo(f)?.alt);if(tr.length)Y.push([`${tr.length} Spule${tr.length>1?'n':''} wieder trocknen`,tr.slice(0,3).map(f=>f.material+' '+f.farbe).join(', ')+' – feuchtes Filament gibt Fäden und Fehldrucke','#filament'])}
  for(const p of live(S.proj||[])){const f=fristInfo(p);if(f&&f.st)(f.st==='rot'?R:Y).push([fristTxt(p,f),'Druckplan öffnen – Aufträge mit Frist stehen dort zuerst',p.typ==='Kundenauftrag'||p.kunde?'#auftraege':'#projekte'])}
@@ -2287,7 +2437,7 @@ function ampel(){const el=$('s_ampel');if(!el)return;if(!dataOk()){el.innerHTML=
  const A2=[...R.map(x=>['🔴',...x]),...Y.map(x=>['🟡',...x])],vis=A2.filter(x=>!hid.has(x[1])),mtp=mtOpenProblems(),nHid=A2.length-vis.length;
  const lv=vis.some(x=>x[0]==='🔴')||mtp.some(e=>e.stufe==='fehler')?'r':vis.length||mtp.length?'y':'g';const col2={r:'#e5484d',y:'#f6c86b',g:'#46a758'}[lv];const txt2={r:'Achtung – etwas braucht dich',y:'Ein paar Dinge warten',g:'Alles erledigt'}[lv];
  const ck=(a,v)=>`<button type="button" class="btn alt sm" ${a}="${esc(v)}" title="Abhaken" style="padding:2px 8px;margin-left:6px">✓</button>`;
- el.innerHTML=`<details class="ampel"${lv!=="g"?" open":""}><summary><span class="adot" style="background:${col2}"></span><b>Heute zu tun:</b> ${txt2}${vis.length+mtp.length?` <span class="meta">(${vis.length+mtp.length})</span>`:''}</summary>${vis.map(([d,t,h,a])=>`<div class="arow" style="display:flex;gap:6px;align-items:flex-start"><div style="flex:1">${d} <a href="${a}">${esc(t)}</a><div class="meta">${esc(h)}</div></div>${ck('data-todo',t)}</div>`).join('')}${mtp.map(e=>`<div class="arow" style="display:flex;gap:6px;align-items:flex-start"><div style="flex:1">${e.stufe==='fehler'?'🔴':'🟡'} <a href="#mitteilungen">${esc(e.titel||'Mitteilung')}</a><div class="meta">${esc(String(e.text||'').slice(0,160))} · ${esc(MQ[e.quelle]||e.quelle||'')} · ${ago(e.t)}</div></div>${ck('data-todomt',e.id)}</div>`).join('')||'<div class="meta">Checks, Laptop, Daten und Warenkorb sind in Ordnung – nichts offen.</div>'}${nHid?`<div class="meta" style="margin-top:6px">${nHid} heute abgehakt · <a href="#" data-todoreset>zurückholen</a></div>`:''}${(()=>{const br=(S.cfg||[]).find(x=>x.id==='bericht'&&!x.geloescht);if(!br||!br.t)return'';const e={gruen:'🟢',gelb:'🟡',rot:'🔴'}[br.ampel]||'📋';return`<details style="margin-top:8px"><summary class="meta">📋 ${esc(br.art||'')}bericht ${ago(br.t)} ${e} ${esc(br.text||'')}</summary>${(br.punkte||[]).map(p=>`<div class="meta">${esc(p)}</div>`).join('')}</details>`})()}<div class="meta" style="margin-top:6px">${esc($('statusline')?.textContent||'')} · <a href="#mitteilungen">alle Mitteilungen</a></div></details>`;
+ el.innerHTML=`<details class="ampel"${lv!=="g"?" open":""}><summary><span class="adot" style="background:${col2}"></span><b>Heute zu tun:</b> ${txt2}${vis.length+mtp.length?` <span class="meta">(${vis.length+mtp.length})</span>`:''}</summary>${vis.map(([d,t,h,a])=>`<div class="arow" style="display:flex;gap:6px;align-items:flex-start"><div style="flex:1">${d} <a href="${a}">${esc(t)}</a><div class="meta">${esc(h)}</div></div>${ck('data-todo',t)}</div>`).join('')}${mtp.map(e=>`<div class="arow" style="display:flex;gap:6px;align-items:flex-start"><div style="flex:1">${e.stufe==='fehler'?'🔴':'🟡'} <a href="#mitteilungen">${esc(e.titel||'Mitteilung')}</a><div class="meta">${esc(String(e.text||'').slice(0,160))} · ${esc(MQ[e.quelle]||e.quelle||'')} · ${ago(e.t)}</div></div>${ck('data-todomt',e.id)}</div>`).join('')}${vis.length||mtp.length?'':'<div class="meta">Checks, Laptop, Daten und Warenkorb sind in Ordnung – nichts offen.</div>'}${nHid?`<div class="meta" style="margin-top:6px">${nHid} heute abgehakt · <a href="#" data-todoreset>zurückholen</a></div>`:''}${(()=>{const br=(S.cfg||[]).find(x=>x.id==='bericht'&&!x.geloescht);if(!br||!br.t)return'';const e={gruen:'🟢',gelb:'🟡',rot:'🔴'}[br.ampel]||'📋';return`<details style="margin-top:8px"><summary class="meta">📋 ${esc(br.art||'')}bericht ${ago(br.t)} ${e} ${esc(br.text||'')}</summary>${(br.punkte||[]).map(p=>`<div class="meta">${esc(p)}</div>`).join('')}</details>`})()}<div class="meta" style="margin-top:6px">${esc($('statusline')?.textContent||'')} · <a href="#mitteilungen">alle Mitteilungen</a></div></details>`;
  el.onclick=async ev=>{const a=ev.target.closest('[data-todo]'),m=ev.target.closest('[data-todomt]'),r=ev.target.closest('[data-todoreset]');if(!a&&!m&&!r)return;ev.preventDefault();ev.stopPropagation();
   if(a){hid.add(a.dataset.todo);ls.set(tk,JSON.stringify([...hid]))}else if(r){ls.set(tk,'[]')}else{const md=(S.cfg||[]).find(x=>x.id==='mt')||{id:'mt',erledigt:[]};const d=new Set(md.erledigt||[]);d.add(m.dataset.todomt);try{await put('einstellungen',{...md,erledigt:[...d].slice(-600),geaendert:Date.now()})}catch(e){toast('Speichern fehlgeschlagen')}}
   ampel()}}
@@ -2298,7 +2448,7 @@ async function druckFertig(){const pf=S.printer?.fertig;if(!pf)return;const nz=t
  if(!C.length){if(await uiAsk(`Druck fertig: ${pf.auftrag||'?'}\n\nEs gibt kein offenes Teil in den Projekten und Aufträgen. Meldung erledigen?`,{ok:'Erledigt'}))await fin();return}
  const o=document.createElement('div');o.className='uiask';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px';
  o.innerHTML=`<div style="background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;max-width:560px;width:100%;padding:18px"><div style="margin-bottom:10px"><b>✅ Druck fertig:</b> ${esc(pf.auftrag||'?')}<div class="meta">Welches Teil wurde gedruckt? Es zählt +1 und bucht das Filament ab.</div></div><select id="df_sel" style="width:100%;margin-bottom:14px" aria-label="Teil">${C.slice(0,40).map((c,k)=>`<option value="${k}">${esc(c.p.name+' – '+c.x.teil+' ('+(+c.x.gedruckt||0)+'/'+(c.x.anzahl||1)+', '+c.x.gramm+' g)')}</option>`).join('')}</select><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button type="button" class="btn alt" data-df="x">Abbrechen</button><button type="button" class="btn alt" data-df="nein">Nichts zählen</button><button type="button" class="btn" data-df="ok">+1 gedruckt</button></div></div>`;
- document.body.appendChild(o);o.onclick=async e=>{const b=e.target.closest('[data-df]');if(!b&&e.target!==o)return;const v=b?b.dataset.df:'x';const k=+o.querySelector('#df_sel').value;o.remove();if(v==='x')return;if(v==='ok'){const c=C[k];await plusOne(c.p.id,c.i)}await fin();try{ampel()}catch(x){}}}
+ document.body.appendChild(o);o.onclick=async e=>{const b=e.target.closest('[data-df]');if(!b&&e.target!==o)return;const v=b?b.dataset.df:'x';const k=+o.querySelector('#df_sel').value;o.remove();if(v==='x')return;if(v==='ok'){const c=C[k];if(await plusOne(c.p.id,c.i)!==true){try{ampel()}catch(x){}return}}await fin();try{ampel()}catch(x){}}} // abgebrochen/abgewiesen: Meldung bleibt offen
 document.addEventListener('click',async ev=>{const u=ev.target.closest('[data-ueb]');if(!u)return;ev.preventDefault();const p=S.proj.find(x=>x.id===u.dataset.ueb);if(!p)return;
  if(!p.uebergeben){if(await uiConfirm('«'+p.name+'» heute an '+(p.kunde||'den Kunden')+' übergeben?')){await save('projects',p.id,{uebergeben:today()},'Als übergeben markiert');if((canFiles()||canOD())&&await uiConfirm('Foto vom fertigen Teil dazulegen? (für spätere Nachfragen und deine Sammlung)'))await fotoAdd(p.id)}}
  else{const v=await uiPrompt('Übergeben am (JJJJ-MM-TT) – leer = zurücksetzen:',p.uebergeben);if(v===null)return;const t=v.trim();if(t&&!/^\d{4}-\d{2}-\d{2}$/.test(t))return toast('Format JJJJ-MM-TT');save('projects',p.id,{uebergeben:t||null},t?'Übergabedatum gespeichert':'Übergabe zurückgesetzt')}});
@@ -2306,8 +2456,12 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-pfoto]')
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-abh]');if(!b)return;ev.preventDefault();abholText(b.dataset.abh)});
 document.addEventListener('click',ev=>{const a=ev.target.closest('a[href="#druckfertig"]');if(a){ev.preventDefault();ev.stopPropagation();druckFertig()}},true);
 function mtOpenProblems(){if(!MT_CACHE||!MT_CACHE.l)return[];const l=MT_CACHE.l;const md=(S.cfg||[]).find(x=>x.id==='mt')||{erledigt:[]};const done=new Set(md.erledigt||[]);
- const okLater=e=>['automatik','github','cloud','laptopcheck'].includes(e.quelle)&&l.some(x=>x.quelle===e.quelle&&x.t>e.t&&(x.stufe==='ok'||x.stufe==='still'||x.stufe==='info'));
- return l.filter(e=>(e.stufe==='fehler'||e.stufe==='warn')&&!done.has(e.id)&&!okLater(e)&&Date.now()-e.t<14*864e5).slice(0,8)}
+ const gNeu={};l.forEach(e=>{if(e.gruppe&&(!gNeu[e.gruppe]||e.t>gNeu[e.gruppe].t))gNeu[e.gruppe]=e}); // wie im Reiter: pro Gruppe nur die neueste, erledigte Gruppen gar nicht
+ return l.filter(e=>(e.stufe==='fehler'||e.stufe==='warn')&&!done.has(e.id)&&!mtOkLater(l,e)&&Date.now()-e.t<14*864e5&&!(e.gruppe&&(e!==gNeu[e.gruppe]||dataOk()&&mtGrpErl(e.gruppe)))).sort((a,b)=>STRANG(a.stufe)-STRANG(b.stufe)||b.t-a.t).slice(0,8)} // Rot zuerst
+// Ein Problem ist erst gelöst, wenn ein späterer ECHTER Lauf derselben Quelle erfolgreich war (übersprungene Läufe zählen nicht); ein Versandfehler erst nach einer späteren Zustellung
+function mtOkLater(l,e){if(e.push)return (MT_ZU_MAX||0)>e.t;return['automatik','github','cloud','laptopcheck'].includes(e.quelle)&&l.some(x=>x.quelle===e.quelle&&x.t>e.t&&!x.skip&&!x.push&&(x.stufe==='ok'||x.stufe==='still'||x.stufe==='info'))}
+function mtGrpErl(g){if(g==='plausi')return (ls.get('hub-plausi')||'[]')==='[]';const m=String(g).match(/^(frist|adr)-(.+)$/);if(!m)return false;const p=(S.proj||[]).find(x=>x.id===m[2]);if(!p||p.geloescht||p.archiviert)return true;if(m[1]==='frist'){const f=fristInfo(p);return !f||!f.st}return !!(p.kunde_adresse||p.rechnung_nr||p.status==='fertig'||!rgFaehig(p))}
+function STRANG(s){return s==='fehler'?0:s==='warn'?1:2}
 // ---------- GitHub-Abgleich: Status aus 00_HUB/System/github_abgleich_log.json ----------
 let GH=null,ghT=0;
 async function ghStatus(){if(Date.now()-ghT<5*60000&&GH)return GH;ghT=Date.now();const rel='00_HUB/System/github_abgleich_log.json';let txt=null;
@@ -2406,7 +2560,7 @@ async function startOnline(){
  setupDesktop();
  if(!db){clearTimeout(timer);$('sync').textContent='Datenbank nicht verfügbar (angemeldet?)';return}
  const seen=new Set();const mark=k=>{if(!seen.has(k)){seen.add(k);loaded++}};
- for(const[c,k]of Object.entries(C))db.collection(c).onSnapshot(s=>{clearTimeout(timer);S[k]=s.docs.map(d=>({id:d.id,...d.data()}));mark(k);onData()},()=>toast('Laden fehlgeschlagen: '+c));
+ let REP_T=null;function dbRepairSoon(){if(MODE!=='db')return;clearTimeout(REP_T);REP_T=setTimeout(()=>{try{dbRepair().catch(()=>{})}catch(e){}},1500)}for(const[c,k]of Object.entries(C))db.collection(c).onSnapshot(s=>{clearTimeout(timer);S[k]=s.docs.map(d=>({id:d.id,...d.data()}));mark(k);onData();if(c==='filaments'||c==='projects')dbRepairSoon()},()=>toast('Laden fehlgeschlagen: '+c));
  db.doc('printer/status').onSnapshot(s=>{S.printer=s.exists?s.data():null;mark('printer');onData()});
  drawFiles();
 }
@@ -2444,7 +2598,7 @@ async function liveApply(L){const p=JSON.parse(JSON.stringify(S.printer||{ams:[]
  if(prev.status&&['RUNNING','PREPARE','PAUSE'].includes(prev.status)&&L.status==='FINISH'){p.fertig={auftrag:L.auftrag||prev.auftrag||'',t:L.t||Date.now()};notify('✅ Druck fertig: '+(L.auftrag||prev.auftrag||'?'),'Startseite → «Heute zu tun» antippen: Teil wählen, +1 gedruckt, Filament wird abgebucht','ok','#start')}
  if(L.feuchte!=null&&+L.feuchte>=40&&ls.get('hub-feuchte-warn')!==today()){ls.set('hub-feuchte-warn',today());notify('💧 AMS-Feuchte '+L.feuchte+' %','Über 40 %: Trockenmittel wechseln oder Filament trocknen','warn','#ausstattung')}
  if(!['RUNNING','PREPARE','PAUSE'].includes(L.status||''))for(const a of p.ams||[]){if(a.empty||!a.filament_id||a.rest_prozent==null||+a.rest_prozent<0)continue;const f=S.fil.find(x=>x.id===a.filament_id);if(!f||!/bambu/i.test(f.hersteller||'')||(+f.spulen||1)>1)continue;if(L.t&&Date.now()-L.t>30*60000)continue;const nr=Math.round((+f.netto||1000)*(+a.rest_prozent)/100);if(Math.abs(nr-restOf(f))<25||nr>restOf(f))continue; // nur frische Messungen, Bestand nie erhöhen
-  await save('filaments',f.id,{rest:nr,status:nr<=0?'Leer':nr<=150?'Fast leer':(f.status==='Neu / verschlossen'&&a.rest_prozent<98?'Angebrochen':f.status),rest_quelle:'AMS '+a.slot+' '+a.rest_prozent+' % ('+today()+')',mess_t:Date.now(),ams_pct:+a.rest_prozent},'Rest von '+(f.farbe||'')+' vom AMS übernommen: '+nr+' g')} // Bambu-Spulen (RFID): Rest vom AMS übernehmen
+  await save('filaments',f.id,{rest:nr,status:nr<=0?'Leer':nr<=150?'Fast leer':(f.status==='Neu / verschlossen'&&a.rest_prozent<98?'Angebrochen':f.status),rest_quelle:'AMS '+a.slot+' '+a.rest_prozent+' % ('+today()+')',mess_t:Date.now(),mess_g:Math.max(0,restOf(f)-nr),ams_pct:+a.rest_prozent},'Rest von '+(f.farbe||'')+' vom AMS übernommen: '+nr+' g')} // Bambu-Spulen (RFID): Rest vom AMS übernehmen
  if(prev.status&&prev.status!=='FAILED'&&L.status==='FAILED')notify('⚠ Druck abgebrochen: '+(L.auftrag||prev.auftrag||'?'),'Am Drucker nachsehen','fehler','#ausstattung');
  if(sig(p)!==sig(S.printer||{})||!S.printer?.live_t||L.t-S.printer.live_t>10*60000){const d=new Date();await savePrinter({...p,updated:d.toLocaleDateString('de-CH')+' '+d.toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'})},'')}}
 async function liveBox(){const b=$('set_live');if(!b)return;const p=S.printer||{};let L=null;try{L=LIVE_LAST}catch(e){}
@@ -2605,7 +2759,7 @@ async function odDir(rel){if(OD_IDS[rel])return OD_IDS[rel];const i=rel.lastInde
  if(!hit){const r=await odNS.callTool(M365,'sharepoint_create_folder',{driveId:DRV,parentItemId:par,name});const p=r.payload;const id=(p&&typeof p==='object'&&p.id)||(odTxt(r).match(ODID)||[])[0];if(!id)throw new Error('OneDrive-Ordner nicht angelegt');hit={id}}
  return OD_IDS[rel]=hit.id}
 async function odWrite(rel,data){const blob=data instanceof Blob?data:new Blob([data]);if(blob.size>1048576)throw new Error('grösser als 1 MB');const i=rel.lastIndexOf('/');const par=await odDir(rel.slice(0,i));
- const b64v=await b64(blob);await odNS.callTool(M365,'sharepoint_upload_file',{driveId:DRV,parentItemId:par,filename:rel.slice(i+1),contentBase64:b64v,conflictBehavior:'replace'})}
+ const b64v=await b64(blob);const r=await odNS.callTool(M365,'sharepoint_upload_file',{driveId:DRV,parentItemId:par,filename:rel.slice(i+1),contentBase64:b64v,conflictBehavior:'replace'});if(!r||r.isError||r.result?.isError)throw new Error('OneDrive hat das Speichern abgelehnt');return true}
 async function odRead(rel){const r=await odNS.callTool(M365,'read_resource',{uri:`file:///${DRV}/${OD_BASE}${rel}?as=bytes`});const bl=(r.result?.content||r.content||[]).find(b=>b.resource&&b.resource.blob);if(!bl)throw new Error('Datei nicht lesbar');const bin=atob(bl.resource.blob);const u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);return u}
 /* ---------- Datei-Zugriff: Windows-App (lokal) oder Web-App (OneDrive über Microsoft Graph) ---------- */
 async function fsWrite(rel,data){ // data: Uint8Array | Blob | string
@@ -2723,7 +2877,7 @@ async function micFor(btn,target){
 /* ---------- Eingaben: Daten ---------- */
 async function upd(x,patch,msg){if(msg&&!/^(Titel|Beschreibung|Notiz|Text)/.test(msg))notify(msg,x.titel||'Eingabe','ok','#eingabe');const v=(x.verlauf||[]);const p={...patch};if(msg)p.verlauf=[...(patch.verlauf||v),{t:Date.now(),text:msg}];
  if(msg)await save('inputs',x.id,p,msg);else{Object.assign(x,p);await put('inputs',{...x});try{eingabe()}catch(e){}}Object.assign(x,p)}
-function stufeOf(x){const p=x.projekt_id&&S.proj.find(y=>y.id===x.projekt_id);if(p&&!p.geloescht){if(p.rechnung_nr)return 'rechnung';if(/fertig/i.test(p.status||''))return 'fertig';const pos=p.positionen||[];if(pos.some(q=>+q.gedruckt>0))return 'druck';
+function stufeOf(x){const p=x.projekt_id&&S.proj.find(y=>y.id===x.projekt_id);if(p&&!p.geloescht){const posA=p.positionen||[],alle=posA.length&&posA.every(q=>(+q.gedruckt||0)>=(+q.anzahl||1));if(p.rechnung_nr&&(alle||/fertig/i.test(p.status||'')))return 'rechnung';if(/fertig/i.test(p.status||''))return 'fertig';const pos=p.positionen||[];if(pos.some(q=>+q.gedruckt>0))return 'druck';
   const ix=STUFEN.findIndex(s=>s[0]===x.stufe);if(ix>=5)return x.stufe;if(pos.length&&pos.every(q=>+q.gramm>0)&&x.gesliced)return 'gesliced'}return x.stufe||'neu'}
 async function inCreateProject(x){if(x.projekt_id&&S.proj.find(y=>y.id===x.projekt_id&&!y.geloescht))return toast('Projekt ist schon verknüpft');
  const kunde=x.ziel==='kunde'?(x.kunde||'').trim():'';if(x.ziel==='kunde'&&!kunde)return toast('Bei einem Kundenauftrag bitte zuerst den Kunden eintragen');
