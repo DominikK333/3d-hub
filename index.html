@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script>/* App-Installation der Web-App (Edge/Chrome/Handy) */(function(){if(!/\.github\.io$/.test(location.hostname))return;var a=function(r,h,x){var l=document.createElement('link');l.rel=r;l.href=h;if(x)l.sizes=x;document.head.appendChild(l)};a('manifest','manifest.webmanifest');a('apple-touch-icon','icon-192.png');var m=document.createElement('meta');m.name='theme-color';m.content='#102d54';document.head.appendChild(m);window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__pwa=e;var b=document.getElementById('b-pwa');if(b)b.hidden=false});if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})})();</script>
 <script>try{var th=localStorage.getItem('hub-theme');if(th==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
-<script>/* Web-App: neuere Version von OneDrive verwenden */(function(){try{var own='202612210052';if(!/(\.github\.io|^localhost)$/.test(location.hostname))return;var v=localStorage.getItem('hub-od-ver'),h=localStorage.getItem('hub-od-html');if(h&&v&&v>own&&sessionStorage.getItem('hub-od-try')!==v){sessionStorage.setItem('hub-od-try',v);document.write('<plaintext hidden>');setTimeout(function(){document.open();document.write(h);document.close()},0)}}catch(e){}})();</script>
+<script>/* Web-App: neuere Version von OneDrive verwenden */(function(){try{var own='202612210103';if(!/(\.github\.io|^localhost)$/.test(location.hostname))return;var v=localStorage.getItem('hub-od-ver'),h=localStorage.getItem('hub-od-html');if(h&&v&&v>own&&sessionStorage.getItem('hub-od-try')!==v){sessionStorage.setItem('hub-od-try',v);document.write('<plaintext hidden>');setTimeout(function(){document.open();document.write(h);document.close()},0)}}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kurz Konstruktion · Konstruktions-Hub</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 1024 1024%27%3E%3Crect width=%271024%27 height=%271024%27 rx=%27200%27 fill=%27%23102d54%27/%3E%3Cpolygon points=%27484,216 510,526 225,669%27 fill=%27%238fc4f0%27/%3E%3Cpolygon points=%27540,216 799,669 566,527%27 fill=%27%23fff%27/%3E%3Cpolygon points=%27538,576 772,718 254,718%27 fill=%27%235d9fd4%27/%3E%3C/svg%3E">
@@ -663,7 +663,7 @@ const BASE_PARENT='C:\\Users\\d-kur\\OneDrive\\Dokumente\\Privat\\Dokumente\\Hob
 const DATAFILE='00_HUB\\hub-daten.json';
 const MS_CLIENT_ID='4dff5c63-70fe-48f3-a39b-67a345816937'; // Azure App-Registrierung (Web-App-Modus)
 const GRAPH_CAND=['Konstruktions-Hub','3d druck'].flatMap(n=>{const r='/Privat/Dokumente/Hobby/'+n+'/00_HUB/hub-daten.json';return['/me/drive/special/documents:'+r,'/me/drive/root:/Dokumente'+r,'/me/drive/root:/Documents'+r]});
-const APP_VER='202612210052';
+const APP_VER='202612210103';
 let GRAPH_PATH=null;
 const AREAS=[['06_Slices','Slices'],['04_Konstruktionen','Konstruktionen'],['02_Kundenauftraege','Kundenaufträge'],['05_Modelle','Modelle'],['08_Testdrucke_Kalibrierung','Testdrucke'],['slices','slices (alt)'],['DESIGNS','DESIGNS (alt)'],['Bestellungen','Bestellungen (alt)']];
 const EXT=/\.(3mf|stl|step|stp|obj|gcode)$/i;
@@ -769,7 +769,9 @@ function navMore(){const m=$('morenav'),b=$('navmore');if(!m||!b)return;const cu
  m.innerHTML=[...document.querySelectorAll('#nav a:not(.pri)')].map(a=>`<a href="${a.getAttribute('href')}"${a.getAttribute('href')===cur?' class="on"':''}>${esc(a.textContent)}</a>`).join('');
  b.classList.toggle('on',!document.querySelector(`#nav a.pri[href="${CSS.escape(cur)}"]`));}
 document.addEventListener('click',e=>{const b=e.target.closest('#navmore');const m=$('morenav');if(!m)return;if(b){navMore();m.hidden=!m.hidden;b.setAttribute('aria-expanded',String(!m.hidden));return}if(!m.hidden&&!e.target.closest('#morenav'))m.hidden=true;if(e.target.closest('#morenav a'))m.hidden=true});
-addEventListener('hashchange',()=>{try{navMore();const m=$('morenav');if(m)m.hidden=true}catch(e){}});setTimeout(()=>{try{navMore()}catch(e){}},0);
+addEventListener('hashchange',()=>{try{navMore();const m=$('morenav');if(m)m.hidden=true}catch(e){}
+ // Handy: nach dem Tab-Wechsel direkt zum Inhalt springen (Kopf mit AMS/Kennzahlen bleibt darüber, per Hochscrollen erreichbar)
+ try{const h=(location.hash||'#start').slice(1);if(matchMedia('(max-width:600px)').matches&&h&&h!=='start'&&!/^f\//.test(h)){setTimeout(()=>{const v=[...document.querySelectorAll('section.view')].find(x=>x.offsetParent);if(v){const y=v.getBoundingClientRect().top+scrollY-8;if(y>40)scrollTo({top:y,behavior:'instant'})}},60)}}catch(e){}});setTimeout(()=>{try{navMore()}catch(e){}},0);
 function head(){
  const p=S.printer||{};
  $('slots').innerHTML=(p.ams||[]).map((s,i)=>`<button type="button" class="slot" data-ams="${i}" title="Tippen zum Ändern"><div class="spool" style="background:${s.empty?'transparent':esc(hex(s.color))}"></div>${esc(s.slot)} · ${esc(s.empty?'leer':(s.material||'?'))}<br><span style="opacity:.85">${esc(s.empty?'':(s.color||''))}</span></button>`).join('')||'<span class="meta" style="grid-column:1/-1">Noch keine AMS-Daten</span>';
