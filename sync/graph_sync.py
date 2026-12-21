@@ -212,6 +212,11 @@ def rg_step(w, hubfile):
     neu = uebern = 0; changed = False
     for p in d.get("projects") or []:
         if p.get("geloescht") or not (p.get("typ") == "Kundenauftrag" or p.get("kunde")) or not str(p.get("kunde") or "").strip(): continue
+        # 0. Veraltete Fehlermeldung entfernen: Rechnung existiert schon, kein Auftrag offen
+        nrs = {i.get("nr") for i in (d.get("invoices") or []) if not i.get("geloescht")}
+        if (p.get("rg_fehler") or p.get("rechnung") == "angefordert") and not p.get("rg_anfrage") and not p.get("rg_laeuft") and p.get("rechnung_nr") in nrs \
+                and ("Offerte" not in str(p.get("rg_fehler") or "") or p.get("offerte_nr")):
+            p["rg_fehler"] = None; p["rechnung"] = "erstellt"; p["geaendert"] = now; changed = True
         # 1. Ergebnis eines Cloud-Auftrags übernehmen
         if p.get("rg_anfrage"):
             f = os.path.join(w, "rg_%s.json" % re.sub(r"[^\w\-]", "_", p["id"]))
