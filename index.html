@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script>/* App-Installation der Web-App (Edge/Chrome/Handy) */(function(){if(!/\.github\.io$/.test(location.hostname))return;var a=function(r,h,x){var l=document.createElement('link');l.rel=r;l.href=h;if(x)l.sizes=x;document.head.appendChild(l)};a('manifest','manifest.webmanifest');a('apple-touch-icon','icon-192.png');var m=document.createElement('meta');m.name='theme-color';m.content='#102d54';document.head.appendChild(m);window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__pwa=e;var b=document.getElementById('b-pwa');if(b)b.hidden=false});if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})})();</script>
 <script>try{var th=localStorage.getItem('hub-theme');if(th==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
-<script>/* Web-App: neuere Version von OneDrive verwenden */(function(){try{var own='202612210114';if(!/(\.github\.io|^localhost)$/.test(location.hostname))return;var v=localStorage.getItem('hub-od-ver'),h=localStorage.getItem('hub-od-html');if(h&&v&&v>own&&sessionStorage.getItem('hub-od-try')!==v){sessionStorage.setItem('hub-od-try',v);document.write('<plaintext hidden>');setTimeout(function(){document.open();document.write(h);document.close()},0)}}catch(e){}})();</script>
+<script>/* Web-App: neuere Version von OneDrive verwenden */(function(){try{var own='202612211558';if(!/(\.github\.io|^localhost)$/.test(location.hostname))return;var v=localStorage.getItem('hub-od-ver'),h=localStorage.getItem('hub-od-html');var tr=sessionStorage.getItem('hub-od-try')||'',ok=sessionStorage.getItem('hub-od-ok');var n=tr.split(':')[0]===v?+(tr.split(':')[1]||0):0;if(h&&v&&v>own&&(ok===v||n<1)){sessionStorage.setItem('hub-od-try',v+':'+(n+1));document.write('<plaintext hidden>');setTimeout(function(){document.open();document.write(h);document.close()},0)}}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kurz Konstruktion · Konstruktions-Hub</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 1024 1024%27%3E%3Crect width=%271024%27 height=%271024%27 rx=%27200%27 fill=%27%23102d54%27/%3E%3Cpolygon points=%27484,216 510,526 225,669%27 fill=%27%238fc4f0%27/%3E%3Cpolygon points=%27540,216 799,669 566,527%27 fill=%27%23fff%27/%3E%3Cpolygon points=%27538,576 772,718 254,718%27 fill=%27%235d9fd4%27/%3E%3C/svg%3E">
@@ -280,6 +280,7 @@ body[data-navm=both] #nav a.pri{font-size:0!important;padding:6px 0 5px!importan
 body[data-navm=icon] #nav a[href="#mitteilungen"]::before,body[data-navm=both] #nav a[href="#mitteilungen"]::before{content:none}body[data-navm=both] #nav a[href="#mitteilungen"]::after{display:block;font-size:13px;padding-top:6px}body[data-navm=icon] #nav a[href="#mitteilungen"]::after{font-size:16px}
 body[data-navm=both] #navmore{font-size:0;line-height:1.15;padding:6px 0 5px}body[data-navm=both] #navmore::before{content:"☰";display:block;font-size:19px}body[data-navm=both] #navmore::after{content:"Mehr";display:block;font-size:10px}body[data-navm=icon] #nav a[href="#mitteilungen"]::after{font-size:19px!important}body:not([data-navm=icon]):not([data-navm=both]) #nav a.pri,body[data-navm=text] #nav a.pri{font-size:11px;letter-spacing:-.2px}}
 @media(max-width:600px){html body main{padding-bottom:calc(76px + env(safe-area-inset-bottom))!important}}
+#nav .ngrp{flex:none;font-size:10px;text-transform:uppercase;letter-spacing:.08em;opacity:.55;align-self:center;padding:0 2px 0 10px;border-left:1px solid var(--line);margin-left:4px;white-space:nowrap}#nav .ngrp:first-child{border-left:0;margin-left:0;padding-left:0}@media(max-width:600px){#nav .ngrp{display:none!important}}
 .pcard{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px}
 .phead{display:flex;gap:10px;justify-content:space-between;align-items:flex-start}.phead h4{margin:0;font-size:15px}
 .ptab{display:grid;gap:4px;margin-top:10px}
@@ -377,7 +378,7 @@ form.add textarea{grid-column:1/-1}
    <input id="fq" type="search" placeholder="Suchen: PLA, Schwarz, eSun …" aria-label="Filament suchen">
    <select id="fs" aria-label="Status filtern"><option value="">Alle</option><option>Neu / verschlossen</option><option>Angebrochen</option><option>Fast leer</option><option>Leer</option></select>
    <button class="btn" id="b-3mf">Druck buchen (3MF)</button><button class="btn alt" id="b-labels">QR-Etiketten</button>
-   <input type="file" id="f-3mf" accept=".3mf,.gcode" hidden>
+   <input type="file" id="f-3mf" accept=".3mf,.gcode,.gco" hidden>
   </div>
   <details class="addbox"><summary>+ Spule hinzufügen</summary>
   <form class="add" id="fadd">
@@ -596,6 +597,7 @@ form.add textarea{grid-column:1/-1}
   <div class="note" id="set_live" style="margin-top:12px"></div>
   <div class="note" id="set_nav" style="margin-top:12px"></div>
   <div class="note" id="set_gh" style="margin-top:12px"></div>
+  <details class="note" id="set_tech" style="margin-top:12px"><summary style="cursor:pointer"><b>🩺 Technischer Status</b> <span class="meta">· Speichern, Abgleich, Konflikte, Rechnungsaufträge, Mitteilungen – Details auf einen Blick</span></summary><div id="tech_out" class="meta" style="margin-top:8px">wird geladen …</div></details>
   <div class="note" id="set_test" style="margin-top:12px"><b>Selbsttest</b> <span class="meta">· prüft OneDrive, Laptop, Checks, Windows-Automatik, GitHub, Sicherung und Konfliktkopien</span><div style="margin-top:8px"><button class="btn sm" type="button" id="st_run">▶ Selbsttest starten</button></div><div id="st_out" class="meta" style="margin-top:8px"></div></div>
   <p class="meta" style="margin-top:12px">Automatiken von Hand starten und ihren letzten Lauf siehst du unter <a href="#uebersicht">Übersicht → Automatiken</a>. Den Firmennamen änderst du auf der <a href="#start">Startseite</a> ganz unten.</p>
  </section>
@@ -668,7 +670,7 @@ const BASE_PARENT='C:\\Users\\d-kur\\OneDrive\\Dokumente\\Privat\\Dokumente\\Hob
 const DATAFILE='00_HUB\\hub-daten.json';
 const MS_CLIENT_ID='4dff5c63-70fe-48f3-a39b-67a345816937'; // Azure App-Registrierung (Web-App-Modus)
 const GRAPH_CAND=['Konstruktions-Hub','3d druck'].flatMap(n=>{const r='/Privat/Dokumente/Hobby/'+n+'/00_HUB/hub-daten.json';return['/me/drive/special/documents:'+r,'/me/drive/root:/Dokumente'+r,'/me/drive/root:/Documents'+r]});
-const APP_VER='202612210114';
+const APP_VER='202612211558';try{if(localStorage.getItem('hub-od-ver')===APP_VER)setTimeout(()=>{try{sessionStorage.setItem('hub-od-ok',APP_VER)}catch(e){}},4000)}catch(e){}
 let GRAPH_PATH=null;
 const AREAS=[['06_Slices','Slices'],['04_Konstruktionen','Konstruktionen'],['02_Kundenauftraege','Kundenaufträge'],['05_Modelle','Modelle'],['08_Testdrucke_Kalibrierung','Testdrucke'],['slices','slices (alt)'],['DESIGNS','DESIGNS (alt)'],['Bestellungen','Bestellungen (alt)']];
 const EXT=/\.(3mf|stl|step|stp|obj|gcode)$/i;
@@ -686,10 +688,13 @@ const join=(...p)=>p.join('\\');
 
 /* ---------- Daten: Snapshot, Merge, Speichern ---------- */
 function snapshot(T=S){return{version:1,gespeichert:new Date().toISOString(),filaments:T.fil,equipment:T.eq,purchases:T.pur,jobs:T.jobs,requests:T.req,projects:T.proj,maintenance:T.wart,invoices:T.inv,station:T.st,inputs:T.inp,chats:T.chat,kiusage:T.kiu,abos:T.abo,einstellungen:T.cfg,printer:T.printer}}
-function mergeInto(target,src){ // neuere Einträge (geaendert) gewinnen
+let LAST_SYNC_T=0,KONFLIKTE=[];
+function mergeInto(target,src){ // neuere Einträge (geaendert) gewinnen; Felder, die nur lokal existieren, bleiben erhalten; gleichzeitige Änderungen werden gemeldet
  if(!src)return 0;let n=0;
  for(const[c,k]of Object.entries(C)){for(const r of src[c]||[]){if(!r||!r.id)continue;const i=target[k].findIndex(x=>x.id===r.id);
-  if(i<0){target[k].push(r);n++}else if((r.geaendert||0)>(target[k][i].geaendert||0)){target[k][i]=r;n++}}}
+  if(i<0){target[k].push(r);n++}else if((r.geaendert||0)>(target[k][i].geaendert||0)){const t=target[k][i];
+   if(LAST_SYNC_T&&(t.geaendert||0)>LAST_SYNC_T&&(r.geaendert||0)>LAST_SYNC_T&&JSON.stringify({...t,geaendert:0})!==JSON.stringify({...t,...r,geaendert:0})){const nm0=r.name||r.artikel||r.teil||r.nr||r.titel||r.id;KONFLIKTE=[{t:Date.now(),c,id:r.id,name:String(nm0).slice(0,60)},...KONFLIKTE].slice(0,30);setTimeout(()=>{try{notify('Gleichzeitig geändert: '+String(nm0).slice(0,50),'Auf zwei Geräten bearbeitet – die neuere Fassung gilt. Bitte kurz prüfen.','warn','#einstellungen')}catch(e){}},0)}
+   const add={};for(const f of Object.keys(t))if(!(f in r))add[f]=t[f];target[k][i]={...add,...r};n++}}}
  if(src.printer&&(!target.printer||(src.printer.geaendert||0)>(target.printer.geaendert||0))){target.printer=src.printer;n++}
  return n;
 }
@@ -766,26 +771,34 @@ let xwt=null;function afterAdd(){addLists();if(typeof desk!=='undefined'&&desk?.
 /* ---------- Ansichten ---------- */
 function route(){const h=(location.hash||'#start').slice(1);const ok=['start','eingabe','dashboard','mitteilungen','uebersicht','projekte','filament','dateien','ausstattung','einkaeufe','auftraege','finanzen','ki','assistent','station','einstellungen'];let v=h==='claude'?'ki':h==='auswertung'?'finanzen':ok.includes(h)?h:(h?'dashboard':'start');if(/^f\//.test(h)){v='filament';setTimeout(()=>focusSpool(h.slice(2)),300)}
  document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
- document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));if(v==='mitteilungen'){try{mtRender();const a=document.querySelector('#nav a[href="#mitteilungen"]');if(a){a.textContent='🔔 Mitteilungen';a.dataset.n=''}}catch(e){console.error(e)}}if(v==='einstellungen'){try{const b=$('st_run');if(b&&!b.dataset.w){b.dataset.w=1;b.onclick=()=>{b.disabled=true;selfTest().finally(()=>b.disabled=false)}}}catch(e){}try{pcBox();ghBox();ghStatus().then(ghBox)}catch(e){}try{liveBox()}catch(e){}try{keyBox();const ss=$('set_status');if(ss)ss.innerHTML='<p class="meta">Status: '+esc($('statusline')?.textContent||'–')+'</p>'}catch(e){}}if(v==='finanzen'&&typeof finanzen==='function')setTimeout(()=>{try{finanzen()}catch(e){}},0);if(v==='station'&&typeof station==='function')setTimeout(()=>{try{station()}catch(e){console.error(e)}},0);if(v==='dashboard'&&typeof dashboard==='function')setTimeout(()=>{try{dashboard()}catch(e){}},0)}
+ document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));if(v==='mitteilungen'){try{mtRender();const a=document.querySelector('#nav a[href="#mitteilungen"]');if(a){a.textContent='🔔 Mitteilungen';a.dataset.n=''}}catch(e){console.error(e)}}if(v==='einstellungen'){try{const b=$('st_run');if(b&&!b.dataset.w){b.dataset.w=1;b.onclick=()=>{b.disabled=true;selfTest().finally(()=>b.disabled=false)}}}catch(e){}try{pcBox();ghBox();ghStatus().then(ghBox)}catch(e){}try{liveBox()}catch(e){}setTimeout(()=>{try{techStatus().catch(()=>{})}catch(e){}},0);try{keyBox();const ss=$('set_status');if(ss)ss.innerHTML='<p class="meta">Status: '+esc($('statusline')?.textContent||'–')+'</p>'}catch(e){}}if(v==='finanzen'&&typeof finanzen==='function')setTimeout(()=>{try{finanzen()}catch(e){}},0);if(v==='station'&&typeof station==='function')setTimeout(()=>{try{station()}catch(e){console.error(e)}},0);if(v==='dashboard'&&typeof dashboard==='function')setTimeout(()=>{try{dashboard()}catch(e){}},0)}
 addEventListener('hashchange',()=>{route();startView(false)});route();
 window.__vprev=document.querySelector('section.view.on')?.id;setTimeout(()=>{try{startView(true);if(document.body.classList.contains('is-start'))startFacts()}catch(e){console.error(e)}},0);
 
 const NAV_DEF=['start','mitteilungen','eingabe','filament','auftraege'],NAV_MAX={text:5,both:6,icon:7};
 function navCfg(){let l=null,m=ls.get('hub-navm')||'text';try{l=JSON.parse(ls.get('hub-navpri')||'null')}catch(e){}if(!NAV_MAX[m])m='text';if(!Array.isArray(l)||!l.length)l=NAV_DEF;return{l:l.slice(0,NAV_MAX[m]),m}}
-function navApply(){const c=navCfg();document.body.dataset.navm=c.m;document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('pri',c.l.includes(a.getAttribute('href').slice(1))));try{navMore()}catch(e){}}
+const NAV_GRP=[['Überblick',['start','dashboard','mitteilungen','uebersicht']],['Produktion',['eingabe','auftraege','projekte','filament','dateien']],['Werkstatt',['ausstattung','station','einkaeufe']],['Geschäft',['finanzen','ki']],['Hilfen',['assistent','einstellungen']]];let NAV_ORIG=null;
+const navGrpOn=()=>ls.get('hub-navgrp')==='1';
+function navGroup(){const n=$('nav');if(!n)return;const A=[...n.querySelectorAll(':scope > a')];if(!NAV_ORIG)NAV_ORIG=A.map(a=>a.getAttribute('href'));n.querySelectorAll('.ngrp').forEach(x=>x.remove());const more=$('navmore');
+ const byH=h=>A.find(a=>a.getAttribute('href')===h);
+ if(navGrpOn()){const used=new Set();for(const[g,l]of NAV_GRP){const sp=document.createElement('span');sp.className='ngrp';sp.textContent=g;n.insertBefore(sp,more);for(const h of l){const a=byH('#'+h);if(a){n.insertBefore(a,more);used.add(a)}}}A.filter(a=>!used.has(a)).forEach(a=>n.insertBefore(a,more))}
+ else NAV_ORIG.forEach(h=>{const a=byH(h);if(a)n.insertBefore(a,more)})}
+function navApply(){try{navGroup()}catch(e){}const c=navCfg();document.body.dataset.navm=c.m;document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('pri',c.l.includes(a.getAttribute('href').slice(1))));try{navMore()}catch(e){}}
 function navBox(){const b=$('set_nav');if(!b)return;const c=navCfg();const all=[...document.querySelectorAll('#nav a')].map(a=>({h:a.getAttribute('href').slice(1),t:(a.dataset.s||a.textContent).replace(/^🔔\s*/,'').replace(/\s*\(.*$/,'').replace(/^⚙\s*/,''),ic:a.dataset.ic}));
  b.innerHTML=`<b>📱 Leiste unten (Handy)</b><div class="meta" style="margin:4px 0 8px">Welche Tabs unten stehen und wie sie aussehen. Alle anderen findest du unter «☰ Mehr». Gilt nur auf diesem Gerät.</div>
  <div class="seg" role="radiogroup" aria-label="Darstellung" style="margin-bottom:8px">${[['text','Text'],['both','Symbol + Text'],['icon','Nur Symbole']].map(([k,l])=>`<button type="button" class="btn alt sm${c.m===k?' on':''}" data-navm="${k}" aria-pressed="${c.m===k}">${l}</button>`).join(' ')}</div>
  <div class="meta" id="nav_cnt">Gewählt: ${c.l.length} von max. ${NAV_MAX[c.m]}</div>
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin-top:6px">${all.map(x=>`<label class="meta" style="display:flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" data-navt="${x.h}"${c.l.includes(x.h)?' checked':''}> ${x.ic||''} ${esc(x.t)}</label>`).join('')}</div>
- <div style="margin-top:8px"><button type="button" class="btn alt sm" data-navreset="1">Standard wiederherstellen</button></div>`;
+ <div style="margin-top:8px"><button type="button" class="btn alt sm" data-navreset="1">Standard wiederherstellen</button></div>
+ <label class="meta" style="display:flex;gap:6px;align-items:center;margin-top:10px;color:var(--ink)"><input type="checkbox" data-navgrp="1"${navGrpOn()?' checked':''}> Tabs in Gruppen ordnen (Überblick · Produktion · Werkstatt · Geschäft · Hilfen) – oben am PC und unter «☰ Mehr»; nur dieses Gerät</label>`;
  b.onclick=e=>{const m=e.target.closest('button[data-navm]'),r=e.target.closest('[data-navreset]');if(m){const before=navCfg().l.length;ls.set('hub-navm',m.dataset.navm);const l=navCfg().l;if(l.length<before)setTimeout(()=>toast('Nur '+l.length+' Plätze bei dieser Darstellung – die letzten Tabs sind jetzt unter «☰ Mehr»'),900);ls.set('hub-navpri',JSON.stringify(l));navApply();navBox();toast('Leiste: '+m.textContent)}else if(r){ls.set('hub-navm','text');ls.set('hub-navpri','');navApply();navBox();toast('Leiste zurückgesetzt')}};
- b.onchange=e=>{const t=e.target.closest('[data-navt]');if(!t)return;const c2=navCfg();let l=[...c2.l];if(t.checked){if(l.length>=NAV_MAX[c2.m]){t.checked=false;return toast('Maximal '+NAV_MAX[c2.m]+' Tabs – zuerst einen abwählen'+(c2.m!=='icon'?' oder «Nur Symbole» wählen (bis 7)':''))}l.push(t.dataset.navt)}else{if(l.length<=1){t.checked=true;return toast('Mindestens ein Tab')}l=l.filter(x=>x!==t.dataset.navt)}
+ b.onchange=e=>{const gq=e.target.closest('[data-navgrp]');if(gq){ls.set('hub-navgrp',gq.checked?'1':'');navApply();toast(gq.checked?'Tabs in Gruppen geordnet':'Tabs wieder wie gewohnt');return}const t=e.target.closest('[data-navt]');if(!t)return;const c2=navCfg();let l=[...c2.l];if(t.checked){if(l.length>=NAV_MAX[c2.m]){t.checked=false;return toast('Maximal '+NAV_MAX[c2.m]+' Tabs – zuerst einen abwählen'+(c2.m!=='icon'?' oder «Nur Symbole» wählen (bis 7)':''))}l.push(t.dataset.navt)}else{if(l.length<=1){t.checked=true;return toast('Mindestens ein Tab')}l=l.filter(x=>x!==t.dataset.navt)}
   const order=[...document.querySelectorAll('#nav a')].map(a=>a.getAttribute('href').slice(1));l.sort((a,b)=>order.indexOf(a)-order.indexOf(b));ls.set('hub-navpri',JSON.stringify(l));navApply();const n=$('nav_cnt');if(n)n.textContent='Gewählt: '+l.length+' von max. '+NAV_MAX[c2.m]}}
 setTimeout(()=>{try{navApply();navBox()}catch(e){}},0);
 document.addEventListener('click',e=>{if(e.target.closest('[data-navedit]'))setTimeout(()=>{const b=$('set_nav');if(b)b.scrollIntoView({block:'start'})},150)});
 function navMore(){const m=$('morenav'),b=$('navmore');if(!m||!b)return;const cur=location.hash||'#start';
- m.innerHTML=[...document.querySelectorAll('#nav a:not(.pri)')].map(a=>`<a href="${a.getAttribute('href')}"${a.getAttribute('href')===cur?' class="on"':''}>${a.dataset.ic&&!/^\p{Extended_Pictographic}/u.test(a.textContent.trim())?a.dataset.ic+' ':''}${esc(a.textContent)}</a>`).join('')+`<a href="#einstellungen" data-navedit="1" style="grid-column:1/-1;text-align:center;opacity:.85">✎ Leiste unten anpassen</a>`;
+ const lk=a=>`<a href="${a.getAttribute('href')}"${a.getAttribute('href')===cur?' class="on"':''}>${a.dataset.ic&&!/^\p{Extended_Pictographic}/u.test(a.textContent.trim())?a.dataset.ic+' ':''}${esc(a.textContent)}</a>`;const rest=[...document.querySelectorAll('#nav a:not(.pri)')];
+ m.innerHTML=(navGrpOn()?NAV_GRP.map(([g,l])=>{const x=rest.filter(a=>l.includes(a.getAttribute('href').slice(1)));return x.length?`<div class="mgrp" style="grid-column:1/-1;font-size:11px;opacity:.7;text-transform:uppercase;letter-spacing:.06em;margin-top:4px">${g}</div>`+x.map(lk).join(''):''}).join('')+rest.filter(a=>!NAV_GRP.some(([,l])=>l.includes(a.getAttribute('href').slice(1)))).map(lk).join(''):rest.map(lk).join(''))+`<a href="#einstellungen" data-navedit="1" style="grid-column:1/-1;text-align:center;opacity:.85">✎ Leiste unten anpassen</a>`;
  b.classList.toggle('on',!document.querySelector(`#nav a.pri[href="${CSS.escape(cur)}"]`));}
 document.addEventListener('click',e=>{const b=e.target.closest('#navmore');const m=$('morenav');if(!m)return;if(b){navMore();m.hidden=!m.hidden;b.setAttribute('aria-expanded',String(!m.hidden));return}if(!m.hidden&&!e.target.closest('#morenav'))m.hidden=true;if(e.target.closest('#morenav a'))m.hidden=true});
 addEventListener('hashchange',()=>{try{navMore();const m=$('morenav');if(m)m.hidden=true}catch(e){}
@@ -983,7 +996,7 @@ const colSpool=(f,col)=>{if(anyCol(col))return true;const a=String(f.farbe||'').
 const spoolsFor=(mat,col)=>live(S.fil).filter(f=>f.status!=='Leer'&&matSpool(f,mat)&&colSpool(f,col));
 const restOf=f=>f.rest!=null?+f.rest:(f.status==='Neu / verschlossen'?(+f.netto||1000):0);
 function bestSpool(mat,col,g){const l=spoolsFor(mat,col).sort((a,b)=>(a.status==='Neu / verschlossen')-(b.status==='Neu / verschlossen')||restOf(a)-restOf(b));return l.find(f=>restOf(f)>=g)||l[l.length-1]||null}
-async function deduct(f,g,why){if(f.rest==null&&f.status!=='Neu / verschlossen'){await save('filaments',f.id,{genutzt:today()},'Restmenge dieser Spule unbekannt – nicht abgebucht. Rest bitte eintragen.');return}const rest=Math.max(0,Math.round(restOf(f)-g));const status=rest<=0?'Leer':rest<=150?'Fast leer':(f.status==='Neu / verschlossen'?'Angebrochen':f.status);await save('filaments',f.id,{rest,status,genutzt:today(),notiz_verbrauch:(why||'')+' '+today()},`${Math.round(g)} g von ${f.material} ${f.farbe} abgebucht`)}
+async function deduct(f,g,why){if(f.rest==null&&f.status!=='Neu / verschlossen'){await save('filaments',f.id,{genutzt:today()},'Restmenge dieser Spule unbekannt – nicht abgebucht. Rest bitte eintragen.');return 0}const before=restOf(f),rest=Math.max(0,Math.round(before-g));const status=rest<=0?'Leer':rest<=150?'Fast leer':(f.status==='Neu / verschlossen'?'Angebrochen':f.status);await save('filaments',f.id,{rest,status,genutzt:today(),notiz_verbrauch:(why||'')+' '+today()},`${Math.round(g)} g von ${f.material} ${f.farbe} abgebucht`);return Math.min(g,before)}
 
 /* ---------- Projekte & Bedarf ---------- */
 const PRS=['geplant','aktiv','pausiert','fertig'];
@@ -1001,8 +1014,16 @@ function demand(){
  const grp={};for(const f of live(S.fil)){if(f.nachbestellen===false)continue;const col=baseCol(f.farbe);const k=keyOf(f.material,col);(grp[k]??={key:k,material:f.material,farbe:col,list:[]}).list.push(f)}
  for(const g of Object.values(grp)){const used=g.list.some(f=>f.genutzt||f.nachbestellen===true);if(!used)continue;const rest=g.list.filter(f=>f.status!=='Leer').reduce((a,f)=>a+restOf(f),0);if(rest>=250)continue;
   const src=g.list.find(f=>f.genutzt)||g.list[0];(need[g.key]??={key:g.key,material:g.material,farbe:g.farbe,g:0,projekte:new Set()});Object.assign(need[g.key],{nach:true,hersteller:src.hersteller||''});need[g.key].projekte.add('Nachbestellung')}
+ // Gemeinsamer Lagerpool: jede Spule wird nur einmal verteilt (zuerst «vom Lager» reserviert, dann die engsten Anforderungen)
+ const pool=new Map(live(S.fil).filter(f=>f.status!=='Leer').map(f=>[f.id,restOf(f)]));
+ const take=(list,g)=>{let t=0;for(const f of list){if(t>=g)break;const v=pool.get(f.id)||0;const d=Math.min(v,g-t);if(d>0){pool.set(f.id,v-d);t+=d}}return t};
+ for(const p of live(S.proj))if(p.status==='geplant'||p.status==='aktiv')for(const x of p.positionen||[]){if(fq(x)!=='lager')continue;const rem=(+x.gramm||0)*Math.max(0,(+x.anzahl||1)-(+x.gedruckt||0));if(rem<=0)continue;const fx=x.spule&&live(S.fil).find(z=>z.id===x.spule);take(fx?[fx]:spoolsFor(x.material,x.farbe),rem)}
+ const rank=n=>(n.strict?0:2)+(n.farbe==='beliebig'?1:0);
+ const order=Object.values(need).sort((a,b)=>rank(a)-rank(b));const avail={};
+ for(const n of order){if(n.neu){avail[n.key]=0;continue}const list=spoolsFor(n.material,n.farbe==='beliebig'?'':n.farbe).filter(f=>!n.strict||(String(f.hersteller||'').toLowerCase().includes(n.strict.brand)&&(!n.strict.plus||/\+/.test((f.material||'')+(f.hersteller||''))))).sort((a,b)=>(a.status==='Neu / verschlossen')-(b.status==='Neu / verschlossen')||restOf(a)-restOf(b));
+  avail[n.key]=list.reduce((a,f)=>a+(pool.get(f.id)||0),0);take(list,n.g*1.1)}
  return Object.values(need).map(n=>{
-  const stock=n.neu?0:spoolsFor(n.material,n.farbe==='beliebig'?'':n.farbe).filter(f=>!n.strict||(String(f.hersteller||'').toLowerCase().includes(n.strict.brand)&&(!n.strict.plus||/\+/.test((f.material||'')+(f.hersteller||''))))).reduce((a,f)=>a+restOf(f),0);
+  const stock=avail[n.key]||0;
   const inc=live(S.pur).filter(p=>p.auto&&p.key===n.key&&INC.includes(p.status)).reduce((a,p)=>a+(+p.menge||0)*1000,0);
   let miss=Math.max(0,Math.round(n.g*1.1-stock-inc)); // 10 % Reserve für Fehldrucke/Stützen
   if(n.nach&&stock+inc-n.g*1.1<250)miss=Math.max(miss,1000-Math.max(0,Math.round(stock+inc-n.g*1.1)));
@@ -1136,15 +1157,16 @@ const PTYP=['Freunde','Gewerblich','Gewerblich + Marge','Material (ohne Lohn)','
 const FKAT=['Filament','Zubehör & Werkzeug','Ersatzteile','Drucker & Geräte','KI & Software','Sonstiges'];
 const chf=v=>'CHF '+(Math.round((+v||0)*100)/100).toLocaleString('de-CH',{minimumFractionDigits:2,maximumFractionDigits:2});
 const chf0=v=>(Math.round(+v||0)).toLocaleString('de-CH');
+function kgX(x){if(x&&x.spule){const f=S.fil.find(z=>z.id===x.spule&&z.preis);if(f)return +f.preis/((+f.netto||1000)/1000)}return kgPreis(x.material,x.farbe,x.hersteller)} // feste Spule: deren Preis zählt
 function kgPreis(mat,farbe,hersteller){const f=S.fil.find(x=>x.preis&&nm(x.material)===nm(mat)&&(!farbe||String(x.farbe||'').toLowerCase()===String(farbe).toLowerCase()));if(f)return +f.preis/((+f.netto||1000)/1000);
  const m=String(mat||'').toLowerCase();return /tpu/.test(m)?35:/asa/.test(m)?30:/silk|matt/.test(m)?28:/petg|pla/.test(m)?25:30}
 function ceil05(v){return Math.ceil(Math.round(v*1000)/1000/FS.rund)*FS.rund}
 function projInvoice(p){if(p.rechnung_nr){const i=live(S.inv).find(i=>i.nr===p.rechnung_nr&&(!p.kunde||i.kunde===p.kunde));if(i)return i}
  const n=String(p.name||'').toLowerCase().split(/\s+/).filter(w=>w.length>3);return live(S.inv).find(i=>p.kunde&&i.kunde===p.kunde&&(!p.erstellt||!i.datum||i.datum>=p.erstellt)&&!live(S.proj).some(q=>q.id!==p.id&&q.rechnung_nr===i.nr&&q.kunde===i.kunde)&&n.some(w=>String(i.betreff||'').toLowerCase().includes(w)))||null}
 function calcProj(p){const pos=p.positionen||[];let mat=0,fil=0,h=0,est=false,stk=0;
- pos.forEach(x=>{const n=+x.anzahl||1,g=(+x.gramm||0)*n;stk+=n;fil+=g/1000*kgPreis(x.material,x.farbe,x.hersteller);mat+=g*(1+FS.fehl)/1000*kgPreis(x.material,x.farbe,x.hersteller);if(+x.minuten)h+=(+x.minuten)*n/60;else{h+=g/FS.gph;if(g)est=true}});
+ pos.forEach(x=>{const n=+x.anzahl||1,g=(+x.gramm||0)*n;stk+=n;fil+=g/1000*kgX(x);mat+=g*(1+FS.fehl)/1000*kgX(x);if(+x.minuten)h+=(+x.minuten)*n/60;else{h+=g/FS.gph;if(g)est=true}});
  const strom=h*FS.kw*FS.strom,masch=h*FS.masch,kosten=mat+strom+masch,arbeit=(stk*FS.nach+(pos.length?FS.einr:0))/60;
- const t=ptyp(p);let kalk=t==='Nur Filament'?fil:t==='Material (ohne Lohn)'?kosten:t==='Freunde'?kosten+arbeit*FS.freunde:kosten+arbeit*FS.gewerbe;if(t==='Gewerblich + Marge')kalk*=1+FS.marge;kalk=ceil05(kalk);
+ const t=ptyp(p);let kalk=t==='Nur Filament'?fil:t==='Material (ohne Lohn)'?kosten:t==='Freunde'?kosten+arbeit*FS.freunde:kosten+arbeit*FS.gewerbe;if(t==='Gewerblich + Marge')kalk*=1+FS.marge;kalk=ceil05(kalk);try{const rr=invPositions({...p,verkaufspreis:null}).rows;kalk=Math.round(rr.reduce((a,x)=>a+x.preis*x.menge,0)*100)/100}catch(e){} // gleich wie die Rechnung: pro Stück auf 5 Rp. gerundet
  const inv=projInvoice(p);let verkauf=kalk,quelle='kalkuliert';if(inv&&inv.betrag!=null){verkauf=+inv.betrag;quelle='Rechnung '+inv.nr}else if(p.verkaufspreis!=null&&p.verkaufspreis!==''){verkauf=+p.verkaufspreis;quelle='fixer Preis'}
  const nurFil=t==='Nur Filament',offen=nurFil?Math.max(0,kosten-fil):0; // Nur Filament: Strom, Maschine und Fehldruck sind bewusst nicht verrechnet (eigener Beitrag, kein Verlust)
  return{mat,fil,strom,masch,kosten,h,arbeit,kalk,verkauf,quelle,gewinn:verkauf-(nurFil?fil:kosten),nichtVerrechnet:offen,est,inv,typ:t}}
@@ -1251,9 +1273,17 @@ async function fehlDruck(pid,idx){const p=S.proj.find(x=>x.id===pid);if(!p)retur
  const v=await uiPrompt(`Fehldruck bei «${x.teil}»: wie viel Filament ging verloren (g)?`,String(x.gramm||''));if(v===null)return;const g=Math.max(0,+String(v).replace(',','.')||0);if(!g)return toast('Bitte Gramm angeben');
  const f=spuleFor(x,g);
  x.fehldrucke=[...(x.fehldrucke||[]),{d:today(),g,...(f?{f:f.id}:{})}];await save('projects',p.id,{positionen:pos},'Fehldruck erfasst');if(f)await deduct(f,g,p.name+': Fehldruck '+x.teil);else toast('Keine passende Spule zum Abbuchen gefunden')}
-async function plusOne(pid,idx){const p=S.proj.find(x=>x.id===pid);if(!p)return;const pos=structuredClone(p.positionen);const x=pos[+idx];const f=spuleFor(x,+x.gramm);x.gedruckt=(+x.gedruckt||0)+1;x.druck_daten=[...(x.druck_daten||[]),today()];
-  if(f)x.abbuchungen=[...(x.abbuchungen||[]),{f:f.id,g:+x.gramm,rest:f.rest??null,status:f.status||null,d:today()}];
-  await save('projects',p.id,{positionen:pos,status:p.status==='geplant'?'aktiv':p.status},'Gedruckt gezählt');if(f)await deduct(f,+x.gramm,p.name+': '+x.teil);else toast('Keine passende Spule zum Abbuchen gefunden')}
+async function plusOne(pid,idx){const p=S.proj.find(x=>x.id===pid);if(!p)return;const pos=structuredClone(p.positionen);const x=pos[+idx];const g=+x.gramm||0;const f=spuleFor(x,g);x.gedruckt=(+x.gedruckt||0)+1;x.druck_daten=[...(x.druck_daten||[]),today()];
+  const ft=S.printer?.fertig?.t||0,amsSchon=f&&f.mess_t&&ft&&f.mess_t>=ft&&Date.now()-f.mess_t<6*3600e3; // AMS hat den Rest nach dem Druck schon gemessen: nicht nochmals abbuchen
+  const teile=[];let f2=null,g2=0;
+  if(f&&!amsSchon&&f.rest!=null&&g>restOf(f)+0.5){g2=Math.round(g-restOf(f));const c=live(S.fil).filter(z=>z.id!==f.id&&z.status!=='Leer'&&matSpool(z,x.material)&&colSpool(z,x.farbe)&&restOf(z)>=g2).sort((a,b)=>(a.status==='Neu / verschlossen')-(b.status==='Neu / verschlossen')||restOf(a)-restOf(b))[0];
+   if(c&&await uiConfirm(`Auf «${spLbl(f)}» sind nur noch ${restOf(f)} g – das Teil braucht ${g} g.\nDie restlichen ${g2} g von «${spLbl(c)}» abbuchen?`))f2=c}
+  if(f)teile.push({f:f.id,g:0,rest:f.rest??null,status:f.status||null});if(f2)teile.push({f:f2.id,g:0,rest:f2.rest??null,status:f2.status||null});
+  await save('projects',p.id,{positionen:pos,status:p.status==='geplant'?'aktiv':p.status},'Gedruckt gezählt');
+  if(!f){toast('Keine passende Spule zum Abbuchen gefunden');return}
+  if(amsSchon){toast('Rest kommt schon vom AMS – nicht doppelt abgebucht');x.abbuchungen=[...(x.abbuchungen||[]),{teile:[],ams:true,d:today()}];await save('projects',p.id,{positionen:pos},'');return}
+  teile[0].g=await deduct(f,f2?restOf(f):g,p.name+': '+x.teil)||0;if(f2)teile[1].g=await deduct(f2,g2,p.name+': '+x.teil+' (zweite Spule)')||0;
+  x.abbuchungen=[...(x.abbuchungen||[]),{teile,d:today()}];await save('projects',p.id,{positionen:pos},'')}
 // 🧾 Rechnung mit einem Klick (Hauptapp): Positionen pro Teil, Preise wie die Kalkulation, Rechnung entsteht im Excel-Rechnungstool
 function rgSig(p){return JSON.stringify([(p.positionen||[]).map(x=>[x.teil,x.material,x.farbe,+x.gramm||0,+x.anzahl||1,+x.minuten||0]),ptyp(p),p.verkaufspreis??null])}
 function rgReady(p){const pos=(p.positionen||[]).filter(x=>(+x.anzahl||1)>0);return pos.length>0&&pos.length<=12&&pos.every(x=>+x.gramm>0)}
@@ -1279,13 +1309,13 @@ function invPositions(p){ // je Teil eine Position: Menge = Stück, Preis pro St
  const miss=pos.filter(x=>!(+x.gramm>0));if(miss.length)throw new Error('Gramm fehlen bei: '+miss.map(x=>x.teil).join(', ')+' – zuerst slicen oder eintragen');
  if(pos.length>12)throw new Error('Mehr als 12 Teile – das Rechnungstool fasst höchstens 12 Positionen');
  const t=ptyp(p),stk=pos.reduce((a,x)=>a+(+x.anzahl||1),0);
- const rows=pos.map(x=>{const n=+x.anzahl||1,g=+x.gramm,kg=kgPreis(x.material,x.farbe,x.hersteller),h=(+x.minuten)?(+x.minuten)/60:g/FS.gph;
+ const rows=pos.map(x=>{const n=+x.anzahl||1,g=+x.gramm,kg=kgX(x),h=(+x.minuten)?(+x.minuten)/60:g/FS.gph;
   const fil=g/1000*kg,mat=g*(1+FS.fehl)/1000*kg,kost=mat+h*FS.kw*FS.strom+h*FS.masch,arb=(FS.nach+FS.einr/stk)/60;
   let u=t==='Nur Filament'?fil:t==='Material (ohne Lohn)'?kost:t==='Freunde'?kost+arb*FS.freunde:kost+arb*FS.gewerbe;if(t==='Gewerblich + Marge')u*=1+FS.marge;
   const suf=` (${[x.material,x.farbe].filter(Boolean).join(' ')}${t==='Nur Filament'?', '+Math.round(g)+' g':''})`,tl=String(x.teil||'Teil');
   return{beschreibung:(tl.length+suf.length>90?tl.slice(0,Math.max(20,89-suf.length))+'…':tl)+suf,menge:n,u}});
  const fix=p.verkaufspreis!=null&&p.verkaufspreis!==''?+p.verkaufspreis:null;
- if(fix){const sumU=rows.reduce((a,r)=>a+r.u*r.menge,0)||1;rows.forEach(r=>r.preis=Math.round(r.u*fix/sumU*20)/20); // fixer Preis: nach Anteil verteilt, Rest auf die letzte Position
+ if(fix!=null){const sumU=rows.reduce((a,r)=>a+r.u*r.menge,0)||1;rows.forEach(r=>r.preis=Math.round(r.u*fix/sumU*20)/20); // fixer Preis: nach Anteil verteilt, Rest auf die letzte Position
   const diff=Math.round((fix-rows.reduce((a,r)=>a+r.preis*r.menge,0))*100)/100;const last=rows[rows.length-1];if(diff){if(last.menge===1)last.preis=Math.round((last.preis+diff)*100)/100;else rows.push({beschreibung:'Rundungsausgleich',menge:1,preis:diff})}}
  else rows.forEach(r=>r.preis=ceil05(r.u));
  return{typ:t,fix,rows:rows.map(r=>({beschreibung:r.beschreibung,menge:r.menge,preis:Math.round(r.preis*100)/100}))}}
@@ -1317,9 +1347,12 @@ async function invNow(id,btn,art='rechnung',auto=false){const p=live(S.proj).fin
  let adr={},nurBekannt=false;if(p.kunde_adresse)adr=p.kunde_adresse;else if(!live(S.inv).some(i=>String(i.kunde||'').trim()===kunde)&&!(KUNDEN?.liste||[]).some(k=>k.name===kunde)){if(auto)nurBekannt=true;else{
   const a=await uiPrompt(`Adresse von ${kunde} für das Rechnungstool (z. B. «Musterweg 5, 4500 Solothurn»).\nLeer lassen, wenn ${kunde} schon in der Kundenliste steht:`,'');if(a&&a.trim()){const [str,...rest]=a.split(',');adr={strasse:str.trim(),plzort:rest.join(',').trim()}}}}
  if(btn)btn.disabled=true;info(`⏳ Auftrag für ${was} wird geschrieben …`);
+ let alt=null;try{alt=JSON.parse((await rgRead(`00_HUB/System/rechnungen/${p.id}.json`)).replace(/^\uFEFF/,''))}catch(x){}
+ if(alt&&alt.anfrage){if(auto){info('⏳ Auftrag wartet schon beim Rechnungstool – kein zweiter');if(btn)btn.disabled=false;return 'wartet'}
+  if(!await uiConfirm(`Für «${p.name}» wartet schon ein Auftrag (${RG_NAME[alt.art]||alt.art}, ${new Date(+alt.anfrage).toLocaleString('de-CH')}).\nDurch diesen ersetzen? Es entsteht trotzdem nur ein Dokument (bestehende Nummer wird überschrieben).`))return 'wartet'}
  try{const stamp=Date.now(),sig=rgSig(p);const auftrag={job_id:p.id,art,anfrage:stamp,kunde:{name:kunde,...adr},betreff:p.name,positionen:r.rows,rabatt:null,...(nurBekannt?{nur_bekannt:true}:{}),...(ers?{nr:ers.nr,ersetzt:ers}:{})};
   const rel=`00_HUB/System/rechnungen/${p.id}.json`,txt=JSON.stringify(auftrag,null,1);if(canFiles())await fsWrite(rel,txt);else await odWrite(rel,txt);
-  if(fern){await save('projects',p.id,{kunde,rg_anfrage:stamp,rg_art:art,rg_fehler:null,...(mitRg?{rechnung:'angefordert'}:{}),...(adr.strasse?{kunde_adresse:adr}:{})},'');
+  if(fern){await save('projects',p.id,{kunde,rg_anfrage:stamp,rg_anfrage_sig:sig,rg_art:art,rg_fehler:null,...(mitRg?{rechnung:'angefordert'}:{}),...(adr.strasse?{kunde_adresse:adr}:{})},'');
    info(`📨 Auftrag für ${was} ist beim Rechnungstool – der Laptop erstellt ${art==='beide'?'beide':'sie'} innert 30 Min, sobald er läuft. Nummer und PDF erscheinen dann hier.`);
    toast(was+': Auftrag an den Laptop geschickt');return 'gesendet'}
   await save('projects',p.id,{kunde,rg_laeuft:stamp,...(mitRg?{rechnung:'angefordert'}:{}),...(adr.strasse?{kunde_adresse:adr}:{})},'');
@@ -1341,7 +1374,7 @@ const AUTO_RG_AB=Date.parse('2026-12-20T20:00:00Z');let AUTO_RG_LAEUFT=false,RG_
 async function rgRead(rel){if(canFiles())return await fsRead(rel,true);if(canOD())return new TextDecoder().decode(await odRead(rel));throw new Error('kein Dateizugriff')}
 async function rgApply(){if(RG_APPLY||!loaded&&MODE!=='graph'||!(canFiles()||canOD()))return;RG_APPLY=true;try{
  for(const q of live(S.proj).filter(q=>q.rg_anfrage)){let e=null;try{e=JSON.parse((await rgRead(`00_HUB/System/rechnungen/erledigt/${q.id}.ergebnis.json`)).replace(/^\uFEFF/,''))}catch(x){}
-  if(!e||e.anfrage==null||+e.anfrage<+q.rg_anfrage)continue;const up={rg_anfrage:null,rg_art:null},sg=rgSig(q),msg=[];
+  if(!e||e.anfrage==null||+e.anfrage<+q.rg_anfrage)continue;const up={rg_anfrage:null,rg_art:null,rg_anfrage_sig:null},sg=q.rg_anfrage_sig||rgSig(q),msg=[];
   if(e.offerte){Object.assign(up,{offerte_nr:e.offerte.nr,offerte_betrag:e.offerte.total,offerte_pdf:e.offerte.pdf,offerte_datum:e.offerte.datum,offerte_gueltig:e.offerte.gueltig,rg_sig:sg});msg.push(`Offerte ${e.offerte.nr} · CHF ${(+e.offerte.total).toFixed(2)}`)}
   if(e.ok&&e.nr){Object.assign(up,{rechnung:'erstellt',rechnung_nr:e.nr,rechnung_betrag:e.total,rechnung_pdf:e.pdf,rechnung_datum:e.datum,rg_sig:sg});msg.push(`Rechnung ${e.nr} · CHF ${(+e.total).toFixed(2)}`)}
   const fe=[e.offerte_fehler&&'Offerte: '+e.offerte_fehler,!e.ok&&e.fehler&&'Rechnung: '+e.fehler].filter(Boolean);up.rg_fehler=fe.length?fe.join(' · ').slice(0,250):null;
@@ -1358,12 +1391,12 @@ setInterval(autoRg,60000);
 // 📄 Monatsübersicht (drucken / als PDF speichern)
 async function monatsReport(){const d=new Date();const def=new Date(d.getFullYear(),d.getMonth()-(d.getDate()<8?1:0),1);const JR=arguments[0]==='jahr';const mv=await uiPrompt(JR?'Jahr (JJJJ):':'Monat (JJJJ-MM) – oder nur das Jahr (JJJJ) für die Jahresübersicht:',JR?String(d.getMonth()<1?d.getFullYear()-1:d.getFullYear()):def.getFullYear()+'-'+String(def.getMonth()+1).padStart(2,'0'));if(!mv)return;const m=String(mv).trim();if(!/^\d{4}(-\d{2})?$/.test(m))return toast('Format JJJJ-MM oder JJJJ, z. B. 2026-12 oder 2026');const Y=m.length===4;
  const sum=(l,k)=>l.reduce((a,x)=>a+(+x[k]||0),0),BUY=['Bestellt','Unterwegs','Geliefert'],inM=v=>String(v||'').startsWith(m);
- const ein=live(S.inv).filter(i=>inM(i.bezahlt_am)),neu=live(S.inv).filter(i=>inM(i.datum)),aus=live(S.pur).filter(p=>BUY.includes(p.status)&&inM(p.datum)),ab=Y?[]:live(S.abo||[]).filter(a=>String(a.von||'')<=m&&(!a.bis||a.bis>=m));
- const kat={};aus.forEach(p=>{const k=purKat(p);kat[k]=(kat[k]||0)+(+p.preis||0)});const abo=Y?Array.from({length:12},(_,i)=>m.slice(0,4)+'-'+String(i+1).padStart(2,'0')).reduce((q,mm)=>q+live(S.abo||[]).filter(z=>String(z.von||'')<=mm&&(!z.bis||z.bis>=mm)).reduce((r,z)=>r+(+z.chf||0),0),0):ab.reduce((a,x)=>a+(+x.chf||0),0);
+ const ein=live(S.inv).filter(i=>inM(i.bezahlt_am)),neu=live(S.inv).filter(i=>inM(i.datum)),aus=live(S.pur).filter(p=>BUY.includes(p.status)&&inM(p.datum)),ab=Y?[]:live(S.abo||[]).filter(a=>String(a.seit||a.von||'').slice(0,7)<=m&&(!a.bis||a.bis>=m));
+ const kat={};aus.forEach(p=>{const k=purKat(p);kat[k]=(kat[k]||0)+(+p.preis||0)});const abo=Y?Array.from({length:12},(_,i)=>m.slice(0,4)+'-'+String(i+1).padStart(2,'0')).reduce((q,mm)=>q+live(S.abo||[]).filter(z=>String(z.seit||z.von||'').slice(0,7)<=mm&&(!z.bis||z.bis>=mm)&&mm<=today().slice(0,7)).reduce((r,z)=>r+(+z.chf||0),0),0):ab.reduce((a,x)=>a+(+x.chf||0),0);
  let g=0,h=0,fd=0;const proj=new Map();for(const p of live(S.proj))for(const x of p.positionen||[]){fd+=(x.fehldrucke||[]).filter(z=>inM(z.d)).reduce((a,z)=>a+(+z.g||0),0);const n=(x.druck_daten||[]).filter(inM).length;if(!n)continue;const gg=(+x.gramm||0)*n,hh=(+x.minuten?(+x.minuten)/60:(+x.gramm||0)/FS.gph)*n;g+=gg;h+=hh;proj.set(p.name,(proj.get(p.name)||0)+gg)}
  const E=sum(ein,'betrag'),A=sum(aus,'preis')+abo,offen=live(S.inv).filter(i=>!i.bezahlt_am);const [y,mo]=m.split('-');const MNA=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];const MNm=Y?'Jahr '+y:MNA[+mo-1]+' '+y;
  const f=v=>'CHF '+(+v||0).toFixed(2),tr=(a,b)=>`<tr><td>${a}</td><td style="text-align:right">${b}</td></tr>`;
- const jt=Y?`<h2>Monate</h2><table><tr><td><b>Monat</b></td><td style="text-align:right"><b>Einnahmen · Ausgaben · Ergebnis</b></td></tr>${MNA.map((n,i)=>{const mm=y+'-'+String(i+1).padStart(2,'0'),e=sum(ein.filter(x=>String(x.bezahlt_am).startsWith(mm)),'betrag'),a=sum(aus.filter(x=>String(x.datum).startsWith(mm)),'preis')+live(S.abo||[]).filter(z=>String(z.von||'')<=mm&&(!z.bis||z.bis>=mm)).reduce((q,z)=>q+(+z.chf||0),0);return e||a?tr(n,f(e)+' · '+f(a)+' · <b>'+f(e-a)+'</b>'):''}).join('')}</table>`:'';
+ const jt=Y?`<h2>Monate</h2><table><tr><td><b>Monat</b></td><td style="text-align:right"><b>Einnahmen · Ausgaben · Ergebnis</b></td></tr>${MNA.map((n,i)=>{const mm=y+'-'+String(i+1).padStart(2,'0'),e=sum(ein.filter(x=>String(x.bezahlt_am).startsWith(mm)),'betrag'),a=sum(aus.filter(x=>String(x.datum).startsWith(mm)),'preis')+live(S.abo||[]).filter(z=>String(z.seit||z.von||'').slice(0,7)<=mm&&(!z.bis||z.bis>=mm)&&mm<=today().slice(0,7)).reduce((q,z)=>q+(+z.chf||0),0);return e||a?tr(n,f(e)+' · '+f(a)+' · <b>'+f(e-a)+'</b>'):''}).join('')}</table>`:'';
  const html=`<h1>${Y?'Jahresübersicht':'Monatsübersicht'} ${esc(Y?y:MNm)}</h1><p class="mrsub">${esc(brandGet().a+' '+brandGet().b)} · erstellt ${new Date().toLocaleDateString('de-CH')}</p>
  <h2>Geld</h2><table>${tr('Einnahmen (bezahlte Rechnungen)',f(E))}${tr('Ausgaben (Einkäufe'+(abo?' + KI-Abos':'')+')',f(A))}${tr('<b>Ergebnis</b>','<b>'+f(E-A)+'</b>')}${tr('Offene Rechnungen (alle)',f(sum(offen,'betrag'))+' ('+offen.length+')')}</table>
  ${jt}<h2>Rechnungen ${Y?'':'im '}${esc(MNm)}</h2>${neu.length?`<table>${neu.map(i=>tr(esc((i.nr||'')+' '+(i.kunde||'')+' – '+(i.betreff||'')),f(i.betrag)+(i.bezahlt_am?' ✓':' offen'))).join('')}</table>`:'<p>Keine.</p>'}
@@ -1449,7 +1482,8 @@ function renderCards(R,l,empty){
  R.querySelectorAll('[data-pfd]').forEach(b=>b.onclick=()=>fehlDruck(b.dataset.pfd,b.dataset.i));
  R.querySelectorAll('[data-pfq]').forEach(sel=>sel.onchange=()=>{const p=P(sel.dataset.pfq);const pos=structuredClone(p.positionen);const x=pos[+sel.dataset.i];delete x.ab_lager;if(sel.value==='auto')delete x.filament;else x.filament=sel.value;save('projects',p.id,{positionen:pos},sel.value==='lager'?'Filament kommt vom Lager – nichts wird bestellt':sel.value==='neu'?'Neue Rolle wird bestellt':'Automatisch: bestellt nur, wenn das Lager nicht reicht')});
  R.querySelectorAll('[data-pm]').forEach(b=>b.onclick=async()=>{const p=P(b.dataset.pm);const pos=structuredClone(p.positionen);const x=pos[+b.dataset.i];x.gedruckt=Math.max(0,(+x.gedruckt||0)-1);if(x.druck_daten)x.druck_daten.pop();const a=(x.abbuchungen||[]).pop();
-  await save('projects',p.id,{positionen:pos},'Rückgängig gemacht');if(a){const f=S.fil.find(y=>y.id===a.f);if(f)await save('filaments',f.id,{rest:a.rest==null?null:(+f.rest||0)+a.g,status:a.status||f.status},'Bestand zurückgebucht')}});
+  await save('projects',p.id,{positionen:pos},'Rückgängig gemacht');if(a){for(const t of a.teile||[{f:a.f,g:a.g,rest:a.rest,status:a.status,alt:1}]){const f=S.fil.find(y=>y.id===t.f);if(!f)continue;const g=t.alt&&t.rest!=null?Math.min(+t.g||0,+t.rest):+t.g||0; // alte Einträge: höchstens so viel zurück, wie auf der Spule war
+  const r=t.rest==null&&f.rest==null?null:Math.round((+f.rest||0)+g);await save('filaments',f.id,{rest:r,status:r==null?f.status:t.rest!=null&&r>=+t.rest?(t.status||f.status):r<=0?'Leer':r<=150?'Fast leer':(f.status==='Leer'||f.status==='Fast leer'?'Angebrochen':f.status)},'Bestand zurückgebucht: '+Math.round(g)+' g')}}});
  R.querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>{const p=P(b.dataset.pd);const pos=structuredClone(p.positionen);pos.splice(+b.dataset.i,1);save('projects',p.id,{positionen:pos},'Teil entfernt')});
  R.querySelectorAll('[data-padd]').forEach(b=>b.onclick=()=>{const p=P(b.dataset.padd);const t=R.querySelector(`[data-pt="${CSS.escape(p.id)}"]`).value;const n=parseLines(t);if(!n.length)return toast('Format: Teil; Material; Farbe; Gramm; Anzahl');save('projects',p.id,{positionen:[...(p.positionen||[]),...n]},n.length+' Teile hinzugefügt')});
  R.querySelectorAll('[data-pef]').forEach(fm=>fm.onsubmit=e=>{e.preventDefault();const p=P(fm.dataset.pef);const v=n=>fm.elements[n]?.value?.trim()??'';
@@ -1485,18 +1519,26 @@ async function unzipText(buf,want){ // liest ausgewählte Dateien aus einem ZIP
  return out;
 }
 async function read3mf(file){
- const fs=await unzipText(await file.arrayBuffer(),n=>/slice_info\.config$|project_settings\.config$|\.gcode$|Slic3r_PE\.config$/i.test(n));
- const res={};const addF=(type,color,g)=>{if(!(g>0))return;const k=(type||'?')+'|'+(color||'');(res[k]??={material:(type||'PLA').toUpperCase(),hexc:color||'#cccccc',farbe:colorName(color||'#cccccc'),g:0});res[k].g+=g};
+ const buf=await file.arrayBuffer(),u8=new Uint8Array(buf.slice(0,2));let fs;
+ if(!(u8[0]===0x50&&u8[1]===0x4b)){ // kein ZIP: reine G-Code-Datei (Bambu/Prusa) – Kopf und Ende lesen
+  const t=new TextDecoder().decode(buf);fs={'plain.gcode':t};
+  const ty=t.match(/;\s*filament_type\s*=\s*([^\n]+)/i),co=t.match(/;\s*filament_colou?r\s*=\s*([^\n]+)/i);if(ty||co)fs['plain_settings.config']=JSON.stringify({filament_type:ty?ty[1].split(/[;,]/).map(x=>x.trim()):[],filament_colour:co?co[1].split(/[;,]/).map(x=>x.trim()):[]})}
+ else fs=await unzipText(buf,n=>/slice_info\.config$|project_settings\.config$|\.gcode$|Slic3r_PE\.config$/i.test(n));
+ const res={};const addF=(type,color,g,pl=0)=>{if(!(g>0))return;const k=pl+'|'+(type||'?')+'|'+(color||'');(res[k]??={material:(type||'PLA').toUpperCase(),hexc:color||'#cccccc',farbe:colorName(color||'#cccccc'),g:0,platte:pl});res[k].g+=g};
  const si=Object.entries(fs).find(([n])=>/slice_info\.config$/i.test(n));
- if(si)for(const m of si[1].matchAll(/<filament\b([^>]*)\/?>/g)){const a=Object.fromEntries([...m[1].matchAll(/(\w+)="([^"]*)"/g)].map(x=>[x[1],x[2]]));addF(a.type,a.color,+a.used_g)}
+ if(si){const plates=[...si[1].matchAll(/<plate>([\s\S]*?)<\/plate>/g)];const parts=plates.length?plates.map(m=>[+(m[1].match(/key="index"\s+value="(\d+)"/)||[])[1]||0,m[1]]):[[0,si[1]]];
+  for(const[pl,txt]of parts)for(const m of txt.matchAll(/<filament\b([^>]*)\/?>/g)){const a=Object.fromEntries([...m[1].matchAll(/(\w+)="([^"]*)"/g)].map(x=>[x[1],x[2]]));addF(a.type,a.color,+a.used_g,parts.length>1?pl:0)}}
  if(!Object.keys(res).length){ // aus G-Code-Kopf
-  let types=[],cols=[];const ps=Object.entries(fs).find(([n])=>/project_settings\.config$/i.test(n));if(ps){try{const j=JSON.parse(ps[1]);types=j.filament_type||[];cols=j.filament_colour||[]}catch(e){}}
-  for(const[n,t]of Object.entries(fs))if(/\.gcode$/i.test(n)){const m=t.match(/;\s*(?:total filament weight|filament used) \[g\]\s*[:=]\s*([0-9.,\s]+)/i);if(m)m[1].split(',').forEach((g,i)=>addF(types[i]||'PLA',cols[i]||'#cccccc',+g))}}
+  let types=[],cols=[];const ps=Object.entries(fs).find(([n])=>/project_settings\.config$|plain_settings\.config$/i.test(n));if(ps){try{const j=JSON.parse(ps[1]);types=j.filament_type||[];cols=j.filament_colour||[]}catch(e){}}
+  const gl=Object.entries(fs).filter(([n])=>/\.gcode$/i.test(n));for(const[n,t]of gl){const pl=gl.length>1?+((n.match(/plate_(\d+)\.gcode$/i)||[])[1]||0):0;const m=t.match(/;\s*(?:total filament weight|filament used) \[g\]\s*[:=]\s*([0-9.,\s]+)/i);if(m)m[1].split(',').forEach((g,i)=>addF(types[i]||'PLA',cols[i]||'#cccccc',+g,pl))}}
  return Object.values(res).map(x=>({...x,g:Math.round(x.g*10)/10}));
 }
 $('f-3mf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const box=$('bookbox');
- try{const l=await read3mf(f);if(!l.length){box.hidden=false;box.innerHTML='<div class="note">In dieser 3MF stehen keine Gramm. In Bambu Studio zuerst slicen und dann speichern (oder «Druckplatte exportieren» als .gcode.3mf).</div>';return}
-  box.hidden=false;box.innerHTML=`<div class="grp">Druck buchen: ${esc(f.name)}</div>`+l.map((x,i)=>{const base0=nm(x.material).replace(/(CF|GF|HF)$/,'');let opts=live(S.fil).filter(s=>s.status!=='Leer'&&nm(s.material).startsWith(base0));if(!opts.length)opts=live(S.fil).filter(s=>s.status!=='Leer');opts=opts.sort((a,b)=>(!matSpool(a,x.material))-(!matSpool(b,x.material))||cdist(hex(a.farbe),x.hexc)-cdist(hex(b.farbe),x.hexc));
+ try{let l=await read3mf(f);if(!l.length){box.hidden=false;box.innerHTML='<div class="note">In dieser Datei stehen keine Gramm. In Bambu Studio zuerst slicen und dann speichern (oder «Druckplatte exportieren» als .gcode.3mf) – oder unten von Hand eintragen.</div><div class="quick"><input id="bk_mm" placeholder="Material, z. B. PLA" value="PLA" aria-label="Material"><input id="bk_mf" placeholder="Farbe" aria-label="Farbe"><input id="bk_mg" type="number" placeholder="Gramm" aria-label="Gramm"><button class="btn" id="bk_man">Weiter</button></div>';
+   $('bk_man').onclick=()=>{const g=+$('bk_mg').value;if(!(g>0))return toast('Bitte Gramm eintragen');const m=$('bk_mm').value.trim()||'PLA',c=$('bk_mf').value.trim();const fake=new File([`; total filament weight [g] : ${g}\n; filament_type = ${m}\n`],f.name.replace(/\.[^.]*$/,'')+'.gcode');const dt=new DataTransfer();dt.items.add(fake);const inp=$('f-3mf');inp.files=dt.files;window.__bkFarbe=c;inp.onchange({target:inp})};return}
+  if(window.__bkFarbe){l.forEach(x=>{x.farbe=window.__bkFarbe;x.hexc=hex(window.__bkFarbe)||x.hexc});window.__bkFarbe=''}
+  const pls=[...new Set(l.map(x=>x.platte||0))].filter(Boolean).sort((a,b)=>a-b);if(pls.length>1){const ch=await uiPrompt(`Diese Datei hat ${pls.length} Druckplatten (${pls.join(', ')}). Welche Platte wurde gedruckt? (Nummer, leer = alle)`,'');if(ch===null)return;if(String(ch).trim()){const n=+String(ch).trim();if(!pls.includes(n))return toast('Platte '+ch+' gibt es nicht');l=l.filter(x=>x.platte===n)}else{const m={};l.forEach(x=>{const k=x.material+'|'+x.hexc;(m[k]??={...x,g:0,platte:0}).g+=x.g});l=Object.values(m).map(x=>({...x,g:Math.round(x.g*10)/10}))}}
+  box.hidden=false;box.innerHTML=`<div class="grp">Druck buchen: ${esc(f.name)}${l[0]&&l[0].platte?' · Platte '+l[0].platte:''}</div>`+l.map((x,i)=>{const base0=nm(x.material).replace(/(CF|GF|HF)$/,'');let opts=live(S.fil).filter(s=>s.status!=='Leer'&&nm(s.material).startsWith(base0));if(!opts.length)opts=live(S.fil).filter(s=>s.status!=='Leer');opts=opts.sort((a,b)=>(!matSpool(a,x.material))-(!matSpool(b,x.material))||cdist(hex(a.farbe),x.hexc)-cdist(hex(b.farbe),x.hexc));
    return `<div class="row"><div class="chip" style="background:${esc(x.hexc)}"></div><div><h4>${esc(x.material)} · ${esc(x.farbe)} – ${x.g} g</h4><select data-bk="${i}" aria-label="Spule">${opts.map(s=>`<option value="${esc(s.id)}">${esc(s.material+' '+s.farbe+' · '+(s.hersteller||'')+' · '+(s.rest??'?')+' g')}</option>`).join('')}</select></div><div class="acts"><input type="number" value="${x.g}" data-bg="${i}" aria-label="Gramm"></div></div>`}).join('')+'<div class="quick"><button class="btn" id="b-book">Abbuchen</button><button class="btn alt" id="b-bookp">Als Projekt-Teile übernehmen</button><button class="btn alt" id="b-bookx">Abbrechen</button></div>';
   $('b-bookx').onclick=()=>{box.hidden=true};
   $('b-book').onclick=async()=>{for(let i=0;i<l.length;i++){const s=S.fil.find(x=>x.id===box.querySelector(`[data-bk="${i}"]`).value);const g=+box.querySelector(`[data-bg="${i}"]`).value;if(s&&g>0)await deduct(s,g,f.name)}box.hidden=true;notify('Druck gebucht','Filament abgebucht – Bestand und Bedarf aktualisiert','ok','#filament');toast('Abgebucht – Bestand, Bedarf und Bestellung sind aktualisiert')};
@@ -1590,14 +1632,16 @@ const stab=v=>Array.isArray(v)?'['+v.map(stab).join(',')+']':v&&typeof v==='obje
 const canon=o=>{o=JSON.parse(JSON.stringify(o||{}));return stab({...Object.fromEntries(Object.keys(C).map(c=>[c,(o[c]||[]).filter(r=>r&&r.id).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0)])),printer:o.printer||null})};
 async function token(){const acc=msal.getAllAccounts()[0];if(!acc)return null;try{return(await msal.acquireTokenSilent({scopes:['Files.ReadWrite'],account:acc})).accessToken}catch(e){await msal.acquireTokenRedirect({scopes:['Files.ReadWrite'],account:acc});return null}}
 async function gfetch(path,opt={}){const tk=await token();if(!tk)throw new Error('nicht angemeldet');return fetch('https://graph.microsoft.com/v1.0'+encodeURI(path),{...opt,headers:{Authorization:'Bearer '+tk,...(opt.headers||{})}})}
+function hubValid(d){return!!d&&typeof d==='object'&&!Array.isArray(d)&&Object.keys(C).some(c=>Array.isArray(d[c]))&&Object.keys(C).every(c=>d[c]==null||Array.isArray(d[c]))}
+let GREAD_OK=0;
 async function graphLoad(){
  let meta=null;
  if(!GRAPH_PATH){for(const c of GRAPH_CAND){const r=await gfetch(c);if(r.ok){GRAPH_PATH=c;meta=r;break}}
   if(!GRAPH_PATH){$('modepill').textContent='Web-App · hub-daten.json in OneDrive nicht gefunden';throw new Error('Datei nicht gefunden')}}
  else meta=await gfetch(GRAPH_PATH);
  if(!meta.ok)throw new Error('HTTP '+meta.status);
- const m=await meta.json();etag=m.eTag;const r=await gfetch(GRAPH_PATH+':/content');const d=await r.json();GLAST=canon(d);
- const n=mergeInto(S,d);ls.set('hub3d-data',JSON.stringify(snapshot()));ready=true;all();
+ const m=await meta.json();const r=await gfetch(GRAPH_PATH+':/content');if(!r.ok)throw new Error('Lesen HTTP '+r.status);let d;try{d=await r.json()}catch(e){throw new Error('hub-daten.json ist beschädigt (kein gültiges JSON) – nichts überschrieben')}if(!hubValid(d))throw new Error('hub-daten.json hat keinen gültigen Aufbau – nichts überschrieben');etag=m.eTag;GLAST=canon(d);GREAD_OK=Date.now();
+ const n=mergeInto(S,d);LAST_SYNC_T=Date.now();ls.set('hub3d-data',JSON.stringify(snapshot()));ready=true;all();
  $('modepill').textContent='Web-App · OneDrive verbunden · '+new Date().toTimeString().slice(0,5);if(!window.__ag){window.__ag=1;autoGraph();setTimeout(()=>selfUpdate().catch(()=>{}),3000)}graphImgs();return n;
 }
 function verBar(v,auto){const b=$('verbar');if(!b||b.dataset.v===v)return;b.dataset.v=v;b.hidden=false;$('vertxt').textContent='Neue Version des Konstruktions-Hub ist bereit.';$('verbtn').onclick=()=>location.reload();
@@ -1607,15 +1651,20 @@ async function selfUpdate(){ // Web-App holt die neueste Version von OneDrive (0
  const r=await gfetch(graphRoot()+'00_HUB/System/web_index.html:/content');if(!r.ok)return;const h=await r.text();const m=h.match(/const APP_VER='(\d+)'/);if(!m||!(m[1]>APP_VER))return;
  try{localStorage.setItem('hub-od-html',h);localStorage.setItem('hub-od-ver',m[1])}catch(e){return}
  verBar(m[1],true)}
+let GSAVE_ERR=0;window.addEventListener('online',()=>{if(MODE==='graph'&&GSAVE_ERR){clearTimeout(wt);wt=setTimeout(graphSave,2000)}});
 async function graphSave(){
  if(!GRAPH_PATH)return;if(gbusy){clearTimeout(wt);wt=setTimeout(graphSave,1500);return}
  const snap=snapshot();if(GLAST&&canon(snap)===GLAST)return; // nichts geändert -> nicht schreiben (verhindert OneDrive-Konfliktkopien)
  gbusy=true;
  try{for(let i=0;i<3;i++){
-  const r=await gfetch(GRAPH_PATH+':/content',{method:'PUT',headers:{'Content-Type':'application/json',...(etag?{'If-Match':etag}:{})},body:JSON.stringify(snapshot(),null,1)});
+  if(!GREAD_OK)throw new Error('OneDrive-Datei wurde noch nicht fehlerfrei gelesen');
+  const sent=snapshot(),body=JSON.stringify(sent,null,1),sentC=canon(JSON.parse(body));
+  const r=await gfetch(GRAPH_PATH+':/content',{method:'PUT',headers:{'Content-Type':'application/json',...(etag?{'If-Match':etag}:{})},body});
   if(r.status===412||r.status===409){await graphLoad();continue} // jemand anderes hat gespeichert: zusammenführen, nochmal
-  if(!r.ok)throw new Error('HTTP '+r.status);const m=await r.json();etag=m.eTag;GLAST=canon(snapshot());$('modepill').textContent='Web-App · in OneDrive gespeichert '+new Date().toTimeString().slice(0,5);break}}
- catch(e){toast('Speichern in OneDrive fehlgeschlagen – bleibt im Browser');$('modepill').textContent='Web-App · nicht gespeichert'}finally{gbusy=false}
+  if(!r.ok)throw new Error('HTTP '+r.status);const m=await r.json();etag=m.eTag;GLAST=sentC;GSAVE_ERR=0;LAST_SYNC_T=Date.now();$('modepill').textContent='Web-App · in OneDrive gespeichert '+new Date().toTimeString().slice(0,5);
+  if(canon(snapshot())!==GLAST){clearTimeout(wt);wt=setTimeout(graphSave,1500)} // während des Speicherns geändert: nochmals senden
+  break}}
+ catch(e){GSAVE_ERR=Date.now();toast('Speichern in OneDrive fehlgeschlagen – bleibt im Browser, neuer Versuch folgt');$('modepill').textContent='Web-App · nicht gespeichert ('+String(e.message||e).slice(0,60)+')';clearTimeout(wt);wt=setTimeout(graphSave,navigator.onLine===false?60000:30000)}finally{gbusy=false}
 }
 async function startGraph(){
  MODE='graph';let saved=null;try{saved=JSON.parse(ls.get('hub3d-data')||'null')}catch(e){}mergeInto(S,saved);all();
@@ -1638,17 +1687,31 @@ async function startGraph(){
 /* ---------- Parallelbetrieb: Claude-Datenbank <-> OneDrive (hub-daten.json) ---------- */
 let DIFF=null,syncBusy=false,odLast=0,odTimer=null;
 const dsrc=()=>(cfgKI()?.datenquelle)||'parallel';
-function snapDiff(f){if(!f)return null;let n=0;for(const[c,k]of Object.entries(C)){const m=new Map((f[c]||[]).filter(r=>r&&r.id).map(r=>[r.id,r.geaendert||0]));for(const r of S[k]||[]){if(!r?.id)continue;const g=m.get(r.id);if(g===undefined||g!==(r.geaendert||0))n++;m.delete(r.id)}n+=m.size}return n}
-async function pullInto(f){let n=0;if(!f||!db)return 0;for(const[c,k]of Object.entries(C))for(const r of f[c]||[]){if(!r?.id)continue;const cur=(S[k]||[]).find(x=>x.id===r.id);if(!cur||(r.geaendert||0)>(cur.geaendert||0)){await db.doc(c+'/'+r.id).set(r).catch(()=>{});n++}}
+function snapDiff(f){if(!f)return null;let n=0;for(const[c,k]of Object.entries(C)){const m=new Map((f[c]||[]).filter(r=>r&&r.id).map(r=>[r.id,r.geaendert||0]));for(const r of S[k]||[]){if(!r?.id)continue;const g=m.get(r.id);if(g===undefined||g!==(r.geaendert||0))n++;m.delete(r.id)}n+=m.size}if((f.printer?.geaendert||0)!==(S.printer?.geaendert||0))n++;return n}
+async function pullInto(f){let n=0;if(!f||!db)return 0;for(const[c,k]of Object.entries(C))for(const r of f[c]||[]){if(!r?.id)continue;const cur=(S[k]||[]).find(x=>x.id===r.id);if(!cur||(r.geaendert||0)>(cur.geaendert||0)){const add={};if(cur)for(const ff of Object.keys(cur))if(!(ff in r))add[ff]=cur[ff];await db.doc(c+'/'+r.id).set({...add,...r}).catch(()=>{});n++}}
  if(f.printer&&(f.printer.geaendert||0)>(S.printer?.geaendert||0)){await db.doc('printer/status').set(f.printer).catch(()=>{});n++}return n}
+// Beschädigte hub-daten.json: zweimal im Abstand von mind. 1 Min prüfen (OneDrive kann kurz eine halbe Datei liefern).
+// Bleibt sie kaputt und hat diese App den vollen Datenstand (Hauptapp/Online-Hub), kommt die kaputte Datei nach _zu_loeschen und wird durch den aktuellen Stand ersetzt.
+let CORRUPT_T=0;
+async function corruptFix(label){const now=Date.now();if(!CORRUPT_T){CORRUPT_T=now;return}if(now-CORRUPT_T<60000)return;
+ const voll=desk?.fs||(MODE==='db'&&db&&ready&&loaded);
+ if(!voll){if(!window.__corruptNote){window.__corruptNote=1;notify('hub-daten.json beschädigt','Die Datei in OneDrive ist beschädigt. Die Hauptapp am Laptop oder der Online-Hub ersetzt sie automatisch durch den aktuellen Stand – hier wird nichts überschrieben.','fehler','#einstellungen')}return}
+ const rel='00_HUB/hub-daten.json',d=new Date(),st=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'-'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0'),ziel='_zu_loeschen/hub-daten_beschaedigt_'+st+'.json';
+ try{let raw;if(desk?.fs)raw=await fsRead(rel,true);else raw=new TextDecoder().decode(await odRead(rel));
+  if(desk?.fs){await desk.fs.mkdir(join(base(),'_zu_loeschen'),{recursive:true}).catch(()=>{});await fsWrite(ziel,raw)}else await odWrite(ziel,raw);
+  const txt=JSON.stringify(snapshot(),null,1);if(desk?.fs)await desk.fs.writeFile(join(base(),DATAFILE),txt,'utf8');else await odWrite(rel,txt);
+  CORRUPT_T=0;window.__corruptNote=0;DIFF={n:0,t:Date.now(),src:label};LAST_SYNC_T=Date.now();
+  notify('Beschädigte hub-daten.json ersetzt','Die kaputte Datei liegt jetzt in _zu_loeschen ('+ziel.split('/').pop()+'), hub-daten.json enthält wieder den aktuellen Stand.','warn','#einstellungen')}
+ catch(x){notify('hub-daten.json beschädigt','Konnte nicht automatisch ersetzt werden: '+String(x.message||x).slice(0,120)+' – Sicherung in 00_HUB\\System\\backup prüfen.','fehler','#einstellungen')}}
 async function syncFile(rd,wr,label){if(syncBusy||!db||!ready)return;syncBusy=true;
- try{let f;try{f=await rd()}catch(e){DIFF={n:-1,t:Date.now(),src:label,err:'OneDrive nicht lesbar'};return}
-  if(f&&snapDiff(f)===0){DIFF={n:0,t:Date.now(),src:label};return}
+ try{let f;try{f=await rd()}catch(e){DIFF={n:-1,t:Date.now(),src:label,err:/beschädigt|ungültig/.test(e.message||'')?e.message:'OneDrive nicht lesbar'};if(/beschädigt|ungültig/.test(e.message||''))await corruptFix(label);return}
+  CORRUPT_T=0;
+  if(f&&snapDiff(f)===0){DIFF={n:0,t:Date.now(),src:label};LAST_SYNC_T=Date.now();return}
   const T=JSON.parse(JSON.stringify(S));if(f&&mergeInto(T,f)){const p=await pullInto(f);if(p)toast(p+' Änderung(en) von OneDrive übernommen')}
-  await wr(JSON.stringify(snapshot(T),null,1));DIFF={n:0,t:Date.now(),src:label}}
+  await wr(JSON.stringify(snapshot(T),null,1));DIFF={n:0,t:Date.now(),src:label};LAST_SYNC_T=Date.now()}
  catch(e){DIFF={n:-1,t:Date.now(),src:label,err:e.message}}
  finally{syncBusy=false;try{statusLine();ampel()}catch(e){}}}
-const odRd=async()=>{const u=await odRead('00_HUB/hub-daten.json');try{return JSON.parse(new TextDecoder().decode(u))}catch(e){return null}};
+const odRd=async()=>{const u=await odRead('00_HUB/hub-daten.json');let d;try{d=JSON.parse(new TextDecoder().decode(u).replace(/^\uFEFF/,''))}catch(e){throw new Error('hub-daten.json beschädigt – nichts überschrieben')}if(!hubValid(d))throw new Error('hub-daten.json ungültig – nichts überschrieben');return d};
 const odWr=t=>odWrite('00_HUB/hub-daten.json',t);
 function odSyncSoon(ms=8000){if(MODE!=='db'||desk?.fs||!canOD()||dsrc()==='db')return;clearTimeout(odTimer);odTimer=setTimeout(()=>{const w=30000-(Date.now()-odLast);if(w>0)return odSyncSoon(w);odLast=Date.now();syncFile(odRd,odWr,'OneDrive')},ms)}
 
@@ -1656,11 +1719,11 @@ function odSyncSoon(ms=8000){if(MODE!=='db'||desk?.fs||!canOD()||dsrc()==='db')r
 let loaded=0,deskSynced=false,dwt=null;
 async function deskReadFile(){try{return JSON.parse(await desk.fs.readFile(join(base(),DATAFILE),'utf8'))}catch(e){return null}}
 async function deskWriteFile(){try{if(!await ensureBase())return;await desk.fs.mkdir(join(base(),'00_HUB'),{recursive:true}).catch(()=>{});
- await syncFile(async()=>{let t;try{t=await desk.fs.readFile(join(base(),DATAFILE),'utf8')}catch(e){if(/ENOENT/.test(e.message||''))return null;throw e}try{return JSON.parse(t)}catch(e){return null}},t=>desk.fs.writeFile(join(base(),DATAFILE),t,'utf8'),'Ordner');
+ await syncFile(async()=>{let t;try{t=await desk.fs.readFile(join(base(),DATAFILE),'utf8')}catch(e){if(/ENOENT/.test(e.message||''))return null;throw e}let d;try{d=JSON.parse(String(t).replace(/^\uFEFF/,''))}catch(e){throw new Error('hub-daten.json beschädigt – nichts überschrieben')}if(!hubValid(d))throw new Error('hub-daten.json ungültig – nichts überschrieben');return d},t=>desk.fs.writeFile(join(base(),DATAFILE),t,'utf8'),'Ordner');
  $('modepill').textContent=DIFF&&DIFF.n<0?'Windows-App · Ordner nicht erreichbar':'Windows-App · Ordner synchron '+new Date().toTimeString().slice(0,5)}catch(e){$('modepill').textContent='Windows-App · Ordner nicht erreichbar'}}
 async function deskSync(){ // Datei-Änderungen (z. B. offline gemacht) in die Online-Datenbank übernehmen
  deskSynced=true;const f=await deskReadFile();let n=0;
- if(f){for(const[c,k]of Object.entries(C))for(const r of f[c]||[]){if(!r?.id)continue;const cur=S[k].find(x=>x.id===r.id);if(!cur||(r.geaendert||0)>(cur.geaendert||0)){await db.doc(c+'/'+r.id).set(r).catch(()=>{});n++}}
+ if(f){for(const[c,k]of Object.entries(C))for(const r of f[c]||[]){if(!r?.id)continue;const cur=S[k].find(x=>x.id===r.id);if(!cur||(r.geaendert||0)>(cur.geaendert||0)){const add={};if(cur)for(const ff of Object.keys(cur))if(!(ff in r))add[ff]=cur[ff];await db.doc(c+'/'+r.id).set({...add,...r}).catch(()=>{});n++}}
   if(f.printer&&(f.printer.geaendert||0)>(S.printer?.geaendert||0)){await db.doc('printer/status').set(f.printer).catch(()=>{});n++}}
  if(n)toast(n+' Offline-Änderungen übernommen');
  setTimeout(async()=>{await deskWriteFile();excelSync(true)},1500);
@@ -1825,19 +1888,20 @@ async function msgAll(){const E=[];const add=e=>{if(e&&e.id&&e.t)E.push(e)};
  for(const d of live(S.cfg||[])){if(d.id==='bericht'&&d.t)add({id:'bericht-'+d.t,t:d.t,quelle:'bericht',titel:(d.art||'')+'bericht',text:d.text||'',stufe:{gruen:'ok',gelb:'warn',rot:'fehler'}[d.ampel]||'info',link:'#mitteilungen',mehr:d.punkte||[]});
   if(d.id==='warenkorb'&&d.lauf&&d.lauf.t){const L=d.lauf,ok=L.ok||[],fe=L.fehler||[];add({id:'wk-'+L.t,t:L.t,quelle:L.via==='cloud'?'cloud':'laptopcheck',titel:ok.length?'Warenkorb gefüllt':'Warenkorb: nichts gefüllt',text:[ok.join(', '),fe.join(', ')].filter(Boolean).join(' · '),stufe:fe.length?'warn':ok.length?'ok':'still',link:'#einkaeufe'})}}
  MSG_LOCAL.forEach(add);const seen=new Set();return E.sort((a,b)=>b.t-a.t).filter(e=>!seen.has(e.id)&&seen.add(e.id))}
+const stufe3=s=>s==='fehler'?'rot':s==='warn'?'gelb':'gruen';const STUFE_TXT={rot:'Fehler – bitte handeln',gelb:'Hinweis – bei Gelegenheit prüfen',gruen:'Alles in Ordnung / zur Info'};let MT_L='';
 async function mtRender(force){const box=$('mt_list');if(!box)return;pushBox();
  if(!MT_CACHE||force||Date.now()-MT_CACHE.t>60000){if(mtBusy)return;mtBusy=true;try{MT_CACHE={t:Date.now(),l:await msgAll()}}finally{mtBusy=false}}
  const l=MT_CACHE.l,read=+(ls.get('hub-mt-read')||0);
  const cnt=q=>l.filter(e=>q==='alle'||e.quelle===q).length;
- $('mt_filter').innerHTML=['alle',...Object.keys(MQ)].filter(q=>q==='alle'||cnt(q)).map(q=>`<button class="btn ${MT_F===q?'':'alt'} sm" type="button" data-mtf="${q}">${q==='alle'?'Alle':MQ[q]} (${cnt(q)})</button>`).join('')+`<button class="btn alt sm" type="button" id="mt_ref">↻ Neu laden</button>`;
- $('mt_filter').querySelectorAll('[data-mtf]').forEach(b=>b.onclick=()=>{MT_F=b.dataset.mtf;mtRender()});$('mt_ref').onclick=()=>mtRender(true);
- const ic={fehler:'🔴',warn:'🟡',ok:'✅',info:'ℹ️',still:'·'};const sh=l.filter(e=>MT_F==='alle'||e.quelle===MT_F).slice(0,150);
+ $('mt_filter').innerHTML=['alle',...Object.keys(MQ)].filter(q=>q==='alle'||cnt(q)).map(q=>`<button class="btn ${MT_F===q?'':'alt'} sm" type="button" data-mtf="${q}">${q==='alle'?'Alle':MQ[q]} (${cnt(q)})</button>`).join('')+`<span style="display:inline-flex;gap:4px;margin-left:6px">${['','rot','gelb','gruen'].map(k=>`<button class="btn ${MT_L===k?'':'alt'} sm" type="button" data-mtl="${k}" title="${k?STUFE_TXT[k]:'Alle Stufen'}">${k?{rot:'🔴',gelb:'🟡',gruen:'🟢'}[k]+' '+l.filter(e=>stufe3(e.stufe)===k).length:'Alle Stufen'}</button>`).join('')}</span><button class="btn alt sm" type="button" id="mt_ref">↻ Neu laden</button>`;
+ $('mt_filter').querySelectorAll('[data-mtf]').forEach(b=>b.onclick=()=>{MT_F=b.dataset.mtf;mtRender()});$('mt_filter').querySelectorAll('[data-mtl]').forEach(b=>b.onclick=()=>{MT_L=b.dataset.mtl;mtRender()});$('mt_ref').onclick=()=>mtRender(true);
+ const ic={fehler:'🔴',warn:'🟡',ok:'🟢',info:'🟢',still:'🟢'};const sh=l.filter(e=>(MT_F==='alle'||e.quelle===MT_F)&&(!MT_L||stufe3(e.stufe)===MT_L)).slice(0,150);let ZU={};try{ZU=(JSON.parse(await rdTxt(PUSH_DIR+'/gesendet.json'))||{}).zugestellt||{}}catch(e){}
  // Offen / Erledigt: Probleme bleiben offen, bis ein späterer erfolgreicher Lauf derselben Quelle sie löst oder du sie abhakst; neue Mitteilungen sind offen, bis du sie gesehen hast
  const md=(S.cfg||[]).find(x=>x.id==='mt')||{id:'mt',erledigt:[]};const done=new Set(md.erledigt||[]);
  if(!window.MT_PREV)window.MT_PREV=read; // Stand vor diesem Besuch: was danach kam, gilt als neu
  const okLater=e=>['automatik','github','cloud','laptopcheck'].includes(e.quelle)&&l.some(x=>x.quelle===e.quelle&&x.t>e.t&&(x.stufe==='ok'||x.stufe==='still'||x.stufe==='info'));
  const state=e=>done.has(e.id)?'abgehakt':(e.stufe==='fehler'||e.stufe==='warn')?(okLater(e)?'gelöst':'offen'):(e.t>window.MT_PREV?'offen':'gelesen');
- const item=e=>{const st=state(e);return `<div class="row" style="display:block;padding:8px 10px;margin:4px 0;border-radius:10px;${e.stufe==='still'||st!=='offen'?'opacity:.7;':''}${st==='offen'?'border-left:3px solid var(--baby);':''}"><div style="display:flex;gap:8px;align-items:baseline;flex-wrap:wrap"><span>${st==='gelöst'||st==='abgehakt'?'☑️':(ic[e.stufe]||'ℹ️')}</span><b style="flex:1;min-width:160px">${e.link?`<a href="${esc(e.link)}" style="color:inherit">${esc(e.titel)}</a>`:esc(e.titel)}</b><span class="meta">${esc(MQ[e.quelle]||e.quelle)}${e.geraet&&e.quelle==='app'?' · '+esc(e.geraet==='laptop'?'Hauptapp':e.geraet==='online'?'Online-Hub':'Web-App'):''} · ${new Date(e.t).toLocaleString('de-CH',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</span>${st==='offen'?`<button class="btn alt sm" type="button" data-mtdone="${esc(e.id)}" title="Als erledigt markieren">✓ Erledigt</button>`:st==='abgehakt'?`<button class="btn alt sm" type="button" data-mtopen="${esc(e.id)}" title="Wieder offen">↩</button>`:''}</div>${e.text?`<div class="meta" style="margin-top:3px">${esc(e.text)}</div>`:''}${st==='gelöst'?'<div class="meta" style="margin-top:3px">✅ gelöst – ein späterer Lauf war wieder erfolgreich</div>':''}${(e.mehr||[]).length?`<details><summary class="meta">Details</summary>${e.mehr.map(x=>`<div class="meta">${esc(x)}</div>`).join('')}</details>`:''}</div>`};
+ const item=e=>{const st=state(e);return `<div class="row" style="display:block;padding:8px 10px;margin:4px 0;border-radius:10px;${e.stufe==='still'||st!=='offen'?'opacity:.7;':''}${st==='offen'?'border-left:3px solid var(--baby);':''}"><div style="display:flex;gap:8px;align-items:baseline;flex-wrap:wrap"><span title="${esc(STUFE_TXT[stufe3(e.stufe)])}">${st==='gelöst'||st==='abgehakt'?'☑️':(ic[e.stufe]||'🟢')}</span><b style="flex:1;min-width:160px">${e.link?`<a href="${esc(e.link)}" style="color:inherit">${esc(e.titel)}</a>`:esc(e.titel)}</b><span class="meta">${esc(MQ[e.quelle]||e.quelle)}${e.geraet&&e.quelle==='app'?' · '+esc(e.geraet==='laptop'?'Hauptapp':e.geraet==='online'?'Online-Hub':'Web-App'):''} · ${new Date(e.t).toLocaleString('de-CH',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}${ZU[e.id]?` · <span title="Push zugestellt ${new Date(ZU[e.id]).toLocaleString('de-CH')}">📲 gesendet</span>`:''}</span>${st==='offen'?`<button class="btn alt sm" type="button" data-mtdone="${esc(e.id)}" title="Als erledigt markieren">✓ Erledigt</button>`:st==='abgehakt'?`<button class="btn alt sm" type="button" data-mtopen="${esc(e.id)}" title="Wieder offen">↩</button>`:''}</div>${e.text?`<div class="meta" style="margin-top:3px">${esc(e.text)}</div>`:''}${st==='gelöst'?'<div class="meta" style="margin-top:3px">✅ gelöst – ein späterer Lauf war wieder erfolgreich</div>':''}${(e.mehr||[]).length?`<details><summary class="meta">Details</summary>${e.mehr.map(x=>`<div class="meta">${esc(x)}</div>`).join('')}</details>`:''}</div>`};
  const off=sh.filter(e=>state(e)==='offen'),rest=sh.filter(e=>state(e)!=='offen');
  box.innerHTML=!sh.length?'<p class="meta">Noch keine Mitteilungen.</p>':
   `<div class="card" style="padding:10px 12px;margin:8px 0"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="flex:1">🟦 Offen (${off.length})</b>${off.length?'<button class="btn alt sm" type="button" id="mt_alldone">Alle als erledigt</button>':''}</div>${off.length?off.map(item).join(''):'<p class="meta" style="margin:6px 0 0">Nichts offen – alles erledigt 👍</p>'}</div>
@@ -1861,8 +1925,10 @@ async function pushBox(){const b=$('mt_push');if(!b)return;const can=MODE==='gra
  else if(can)h+=`<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">${on?'<span>✅ Dieses Gerät bekommt Mitteilungen</span><button class="btn alt sm" type="button" id="mt_off">Ausschalten</button>':'<button class="btn sm" type="button" id="mt_on">🔔 Auf diesem Gerät einschalten</button>'}<button class="btn alt sm" type="button" id="mt_test">Test senden</button></div>`;
  else h+=`<div class="meta" style="margin-top:6px">Aufs Handy/den PC kommen sie über die installierte <b>Web-App</b> (dort im Tab «Mitteilungen» einschalten). Solange diese App offen ist, zeigt sie neue Mitteilungen auch hier an.${'Notification' in window&&Notification.permission==='default'?' <button class="btn alt sm" type="button" id="mt_desk">Auch als Windows-Hinweis</button>':''}${desk?.fs?' <button class="btn alt sm" type="button" id="mt_test">Test senden</button>':''}</div>`;
  h+=`<div class="meta" style="margin-top:6px">Angemeldete Geräte: ${dev.length?dev.map(d=>esc(d.name||'Gerät')).join(', '):'noch keine'}</div>`;
- h+=`<details style="margin-top:6px"><summary class="meta">Welche Mitteilungen?</summary>${Object.entries(MQ).map(([k,v])=>`<label class="meta" style="display:inline-flex;gap:4px;margin:4px 10px 0 0"><input type="checkbox" data-pq="${k}" ${cfg.quellen[k]!==false?'checked':''}> ${v}</label>`).join('')}<div class="meta" style="margin-top:8px">Auch Läufe ohne Neuigkeiten melden («nichts zu tun»):</div>${['automatik','cloud','laptopcheck','github'].map(k=>`<label class="meta" style="display:inline-flex;gap:4px;margin:4px 10px 0 0"><input type="checkbox" data-pa="${k}" ${(cfg.auch_ohne_neuigkeiten||{})[k]??(k!=='github')?'checked':''}> ${MQ[k]}${k==='github'?' (stündlich)':''}</label>`).join('')}</details>`;
+ const MOD=cfg.modus||'alle';h+=`<div class="meta" style="margin-top:8px"><b>Was kommt aufs Handy/den PC?</b> ${[['alle','Alle Meldungen (🔴🟡🟢, auch GitHub-Läufe ohne Neuigkeiten)'],['wichtig','Nur wichtige (🔴 Fehler, 🟡 Hinweise)'],['eigen','Eigene Auswahl (unten)']].map(([k,t])=>`<label style="display:inline-flex;gap:4px;margin:4px 10px 0 0"><input type="radio" name="pmod" value="${k}" ${MOD===k?'checked':''}> ${t}</label>`).join('')}</div><div class="meta" style="margin-top:4px">🔴 Fehler – bitte handeln · 🟡 Hinweis – bei Gelegenheit prüfen · 🟢 alles in Ordnung / zur Info</div>`;
+ h+=`<details style="margin-top:6px" ${MOD==='eigen'?'open':''}><summary class="meta">Eigene Auswahl${MOD!=='eigen'?' (gespeichert, gilt nur bei «Eigene Auswahl»)':''}</summary>${Object.entries(MQ).map(([k,v])=>`<label class="meta" style="display:inline-flex;gap:4px;margin:4px 10px 0 0"><input type="checkbox" data-pq="${k}" ${cfg.quellen[k]!==false?'checked':''}> ${v}</label>`).join('')}<div class="meta" style="margin-top:8px">Auch Läufe ohne Neuigkeiten melden («nichts zu tun»):</div>${['automatik','cloud','laptopcheck','github'].map(k=>`<label class="meta" style="display:inline-flex;gap:4px;margin:4px 10px 0 0"><input type="checkbox" data-pa="${k}" ${(cfg.auch_ohne_neuigkeiten||{})[k]??(k!=='github')?'checked':''}> ${MQ[k]}${k==='github'?' (stündlich)':''}</label>`).join('')}</details>`;
  b.innerHTML=h;
+ b.querySelectorAll('input[name=pmod]').forEach(c=>c.onchange=async()=>{PCFG.modus=c.value;try{await pushCfgSave();toast('Gespeichert – gilt für alle Geräte');pushBox()}catch(e){toast('Speichern fehlgeschlagen')}});
  b.querySelectorAll('[data-pa]').forEach(c=>c.onchange=async()=>{PCFG.auch_ohne_neuigkeiten={...(PCFG.auch_ohne_neuigkeiten||{}),[c.dataset.pa]:c.checked};try{await pushCfgSave();toast('Gespeichert – gilt für alle Geräte')}catch(e){toast('Speichern fehlgeschlagen')}});
  b.querySelectorAll('[data-pq]').forEach(c=>c.onchange=async()=>{PCFG.quellen[c.dataset.pq]=c.checked;try{await pushCfgSave();toast('Gespeichert – gilt für alle Geräte')}catch(e){toast('Speichern fehlgeschlagen')}});
  const on1=$('mt_on');if(on1)on1.onclick=async()=>{on1.disabled=true;try{await pushOn(pub);toast('Mitteilungen eingeschaltet');pushBox()}catch(e){toast('Einschalten: '+e.message);on1.disabled=false}};
@@ -1925,6 +1991,34 @@ function nbRender(){const box=$('nb_box');if(!box)return;const l=nbCand();box.hi
  box.querySelectorAll('[data-nbok]').forEach(b=>b.onclick=()=>go([b.dataset.nbok],true));box.querySelectorAll('[data-nbno]').forEach(b=>b.onclick=()=>go([b.dataset.nbno],false));
  const a=$('nb_all');if(a)a.onclick=()=>go(l.map(f=>f.id),true)}
 /* ---------- Selbsttest (Einstellungen) ---------- */
+// 🩺 Technischer Status: alle Zustände in einer Sprache (🟢 in Ordnung · 🟡 Hinweis · 🔴 Fehler)
+async function techStatus(){const o=$('tech_out');if(!o)return;const now=Date.now(),Z=[],z=(lv,t,h)=>Z.push([lv,t,h]),zt=t=>t?new Date(t).toLocaleString('de-CH',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' ('+ago(t)+')':'–';
+ z('g','App-Version',APP_VER+' · '+({db:'Online-Hub / Hauptapp',graph:'Web-App (OneDrive)',local:'nur dieser Browser'}[MODE]||MODE)+(desk?.fs?' · Hauptapp am Laptop':''));
+ if(MODE==='graph'){z(GREAD_OK?'g':'r','OneDrive lesen',GREAD_OK?'zuletzt fehlerfrei '+zt(GREAD_OK):'noch nicht fehlerfrei gelesen – es wird nichts hochgeladen');z(GSAVE_ERR?'r':'g','OneDrive speichern',GSAVE_ERR?'fehlgeschlagen '+zt(GSAVE_ERR)+' – neuer Versuch läuft automatisch':(LAST_SYNC_T?'gespeichert/abgeglichen '+zt(LAST_SYNC_T):'noch nichts zu speichern'))}
+ else if((()=>{try{return DIFF}catch(e){return null}})())z(DIFF.n<0?'r':'g','Abgleich mit dem Ordner',DIFF.n<0?(DIFF.err||'nicht erreichbar')+' · '+zt(DIFF.t):'synchron · '+zt(DIFF.t)+(DIFF.src?' · '+DIFF.src:''));
+ else z('y','Abgleich mit dem Ordner','noch kein Abgleich in dieser Sitzung');
+ z(KONFLIKTE.length?'y':'g','Gleichzeitige Änderungen',KONFLIKTE.length?KONFLIKTE.slice(0,5).map(k=>k.name+' ('+zt(k.t)+')').join(' · ')+' – die neuere Fassung gilt, bitte kurz prüfen':'keine in dieser Sitzung');
+ const wa=live(S.proj).filter(p=>p.rg_anfrage||p.rg_laeuft),fe=live(S.proj).filter(p=>p.rg_fehler);
+ z(wa.some(p=>now-(p.rg_anfrage||p.rg_laeuft)>24*3600e3)?'y':'g','Rechnungsaufträge beim Laptop',wa.length?wa.map(p=>p.name+' seit '+ago(p.rg_anfrage||p.rg_laeuft)).join(' · '):'keine wartenden');
+ if(fe.length)z('r','Rechnungsaufträge mit Fehler',fe.map(p=>p.name+': '+p.rg_fehler).join(' · '));
+ try{const cfg=await pushCfg();let dev=[],g={};try{dev=JSON.parse(await rdTxt(PUSH_DIR+'/geraete.json'))||[]}catch(e){}try{g=JSON.parse(await rdTxt(PUSH_DIR+'/gesendet.json'))||{}}catch(e){}
+  z(dev.length?'g':'y','Push-Mitteilungen',`${{alle:'alle Meldungen',wichtig:'nur wichtige',eigen:'eigene Auswahl'}[cfg.modus||'alle']} · ${dev.length} Gerät(e)${g.zuletzt?' · zuletzt zugestellt '+zt(g.zuletzt):' · noch nichts zugestellt'}`)}catch(e){z('y','Push-Mitteilungen','nicht lesbar')}
+ const ic={g:'🟢',y:'🟡',r:'🔴'};o.innerHTML=Z.map(([l,t,h])=>`<div style="margin:3px 0">${ic[l]} <b>${esc(t)}</b> <span class="meta">– ${esc(h)}</span></div>`).join('')+`<div style="margin-top:6px"><button class="btn alt sm" type="button" id="tech_ref">↻ Aktualisieren</button></div>`;$('tech_ref').onclick=()=>techStatus()}
+// Plausibilitätsprüfung der Daten (nur lesen, ändert nichts)
+function plausi(){const P=[],w=(t,l)=>{if(l.length)P.push([t,l])};
+ w('Spulen mit unmöglichem Rest',live(S.fil).filter(f=>f.rest!=null&&(+f.rest<0||+f.rest>(+f.netto||1000)*(+f.spulen||1)+50)).map(f=>[f.material,f.farbe].join(' ')+': '+f.rest+' g'));
+ w('Spulen leer, aber nicht als «Leer» markiert',live(S.fil).filter(f=>f.rest!=null&&+f.rest<=0&&f.status!=='Leer').map(f=>[f.material,f.farbe].join(' ')));
+ w('Mehr gedruckt als bestellt',live(S.proj).flatMap(p=>(p.positionen||[]).filter(x=>(+x.gedruckt||0)>(+x.anzahl||1)).map(x=>p.name+' · '+x.teil+' ('+x.gedruckt+'/'+(x.anzahl||1)+')')));
+ w('Kundenaufträge mit Teilen ohne Gramm',live(S.proj).filter(p=>(p.typ==='Kundenauftrag'||p.kunde)&&p.status!=='fertig'&&(p.positionen||[]).some(x=>!(+x.gramm>0))).map(p=>p.name));
+ w('Aufträge mit mehr als 12 Teilen (Rechnungstool fasst 12)',live(S.proj).filter(p=>(p.positionen||[]).length>12).map(p=>p.name));
+ const nrs={};live(S.inv).forEach(i=>{if(i.nr)nrs[i.nr]=(nrs[i.nr]||0)+1});w('Rechnungsnummer doppelt',Object.entries(nrs).filter(([,n])=>n>1).map(([k,n])=>k+' ('+n+'×)'));
+ w('Rechnungen ohne Betrag',live(S.inv).filter(i=>!(+i.betrag>0)).map(i=>i.nr||i.id));
+ w('Bezahlt vor dem Rechnungsdatum',live(S.inv).filter(i=>i.bezahlt_am&&i.datum&&i.bezahlt_am<i.datum).map(i=>i.nr));
+ w('Auftrag verweist auf fehlende Rechnung',live(S.proj).filter(p=>p.rechnung_nr&&!live(S.inv).some(i=>i.nr===p.rechnung_nr)&&!p.rg_anfrage).map(p=>p.name+' → '+p.rechnung_nr));
+ w('Bestellung seit über 30 Tagen unterwegs',live(S.pur).filter(p=>['Bestellt','Unterwegs'].includes(p.status)&&p.datum&&daysSince(p.datum)>30).map(p=>p.artikel));
+ w('Abos ohne Startmonat',live(S.abo||[]).filter(a=>!a.seit&&!a.von).map(a=>a.name));
+ for(const[c,k]of Object.entries(C)){const seen={};(S[k]||[]).forEach(r=>{if(r&&r.id)seen[r.id]=(seen[r.id]||0)+1});w('Doppelte ID in '+c,Object.entries(seen).filter(([,n])=>n>1).map(([i])=>i))}
+ return P}
 async function selfTest(){const out=$('st_out');if(!out)return;const R=[];const add=(ok,t,h)=>{R.push([ok,t,h]);out.innerHTML=R.map(([o,t,h])=>`<div style="margin:3px 0">${o===true?'✅':o===false?'❌':'⚠️'} <b>${esc(t)}</b>${h?` <span class="meta">– ${esc(h)}</span>`:''}</div>`).join('')+'<div class="meta">läuft …</div>'};
  const now=Date.now();const ageH=t=>(now-t)/3600e3;
  add(null,'Version',`diese App ${APP_VER}`+((()=>{const d=(S.cfg||[]).find(x=>x.id==='version');return d&&String(d.ver)>APP_VER?` · neuere ${d.ver} verfügbar – bitte neu laden`:' · aktuell'})()));R[0][0]=true;
@@ -1941,6 +2035,7 @@ async function selfTest(){const out=$('st_out');if(!out)return;const R=[];const 
  const io=live(S.inv).filter(i=>invSt(i)==='überfällig');add(io.length?null:true,'Rechnungen',io.length?io.length+' überfällig':'keine überfällig');
  const wd=live(S.wart).filter(m=>mdue(m)<=0);add(wd.length?null:true,'Wartung',wd.length?wd.length+' fällig':'nichts fällig');
  const nb=nbCand();add(nb.length?null:true,'Fast leere Spulen',nb.length?nb.length+' warten auf «nachbestellen?»':'nichts offen');
+ try{const pl=plausi();if(!pl.length)add(true,'Plausibilität der Daten','keine Auffälligkeiten');else pl.forEach(([t,l])=>add(null,'Plausibilität: '+t,l.slice(0,4).join(' · ')+(l.length>4?' … (+'+(l.length-4)+')':'')))}catch(e){add(null,'Plausibilität',String(e.message||e))}
  const bad=R.filter(x=>x[0]===false).length,warn=R.filter(x=>x[0]===null).length;out.innerHTML=R.map(([o,t,h])=>`<div style="margin:3px 0">${o===true?'✅':o===false?'❌':'⚠️'} <b>${esc(t)}</b>${h?` <span class="meta">– ${esc(h)}</span>`:''}</div>`).join('')+`<div style="margin-top:6px"><b>${bad?bad+' Problem(e)':warn?'Läuft – '+warn+' Hinweis(e)':'Alles in Ordnung'}</b> <span class="meta">· ${new Date().toTimeString().slice(0,5)}</span></div>`;try{ampel()}catch(e){}}
 async function statusLine(){const el=$('statusline');if(!el)return;const parts=[];let lap=null;
  const d=(S.cfg||[]).find(x=>x.id==='status');if(d&&d.laptop)lap=d.laptop;
@@ -2123,19 +2218,20 @@ async function liveRun(manual){if(LIVE_BUSY||!(desk?.childProcess&&desk?.fs)||(w
   let L=null;try{L=JSON.parse((await desk.fs.readFile(join(sys,'drucker_live.json'),'utf8')).replace(/^\uFEFF/,''))}catch(e){L={ok:false,fehler:'kein Ergebnis'}}
   LIVE_LAST=L;if(L.ok)await liveApply(L);try{liveBox()}catch(e){}return L}finally{LIVE_BUSY=false}}
 async function liveApply(L){const p=JSON.parse(JSON.stringify(S.printer||{ams:[]})),prev=p.druck||{};const old=p.ams||[];
- if(Array.isArray(L.ams)&&L.ams.length){p.ams=L.ams.map(s=>{if(s.empty)return{slot:s.slot,empty:true};const o=old.find(x=>x.slot===s.slot);
+ const used=new Set(),unklar=[];if(Array.isArray(L.ams)&&L.ams.length){p.ams=L.ams.map(s=>{if(s.empty)return{slot:s.slot,empty:true};const o=old.find(x=>x.slot===s.slot);
   const cd=(a,b)=>{const x=String(hex(a)).replace('#',''),y=String(hex(b)).replace('#','');if(x.length<6||y.length<6)return 999;let d=0;for(let i=0;i<3;i++)d+=Math.abs(parseInt(x.substr(i*2,2),16)-parseInt(y.substr(i*2,2),16));return d};
-  const keep=o&&!o.empty&&nm(o.material)===nm(s.material)&&o.filament_id&&cd(o.hex||o.color,s.color)<90;
-  const fits=live(S.fil).filter(f=>f.status!=='Leer'&&nm(f.material)===nm(s.material)&&cd(f.farbe,s.color)<90).sort((a,b)=>cd(a.farbe,s.color)-cd(b.farbe,s.color));
-  const fid=keep?o.filament_id:(o&&o.filament_id&&fits.some(f=>f.id===o.filament_id)?o.filament_id:(fits.length?fits[0].id:undefined));const f=fid&&S.fil.find(x=>x.id===fid);
+  const keep=o&&!o.empty&&nm(o.material)===nm(s.material)&&o.filament_id&&!used.has(o.filament_id)&&cd(o.hex||o.color,s.color)<90;
+  const fits=live(S.fil).filter(f=>f.status!=='Leer'&&!used.has(f.id)&&nm(f.material)===nm(s.material)&&cd(f.farbe,s.color)<90).sort((a,b)=>cd(a.farbe,s.color)-cd(b.farbe,s.color));
+  const eind=fits.length===1||fits.length>1&&cd(fits[1].farbe,s.color)-cd(fits[0].farbe,s.color)>30;const fid=keep?o.filament_id:(o&&o.filament_id&&fits.some(f=>f.id===o.filament_id)?o.filament_id:(fits.length&&eind?fits[0].id:undefined));if(!fid&&fits.length>1)unklar.push(s.slot);if(fid)used.add(fid);const f=fid&&S.fil.find(x=>x.id===fid);
   return{slot:s.slot,material:s.material,color:f?(f.farbe||'').replace(/\s*\(.*\)\s*$/,''):s.color,hex:s.color,...(f?{hersteller:f.hersteller||'',filament_id:f.id,spule:f.id}:{}),...(s.rest_prozent!=null?{rest_prozent:s.rest_prozent}:{})}})}
+ if(unklar.length&&ls.get('hub-ams-unklar')!==unklar.join()){ls.set('hub-ams-unklar',unklar.join());notify('AMS-Spule nicht eindeutig','Slot '+unklar.join(', ')+': mehrere passende Spulen im Lager – Bestand wird dort nicht automatisch geändert. In Ausstattung → AMS die Spule wählen.','warn','#ausstattung')}
  if(L.feuchte!=null){p.humidity=L.feuchte;p.humidity_t=L.t}
  p.druck={status:L.status||'',prozent:L.prozent??null,rest_min:L.rest_min??null,auftrag:L.auftrag||'',schicht:L.schicht??null,schichten:L.schichten??null,t:L.t};p.live_t=L.t;
  const sig=o=>JSON.stringify([(o.ams||[]).map(a=>[a.slot,a.empty,a.material,a.color,a.filament_id]),o.humidity,o.druck&&o.druck.status,o.druck&&Math.round((+o.druck.prozent||0)/5)]);
  if(prev.status&&['RUNNING','PREPARE','PAUSE'].includes(prev.status)&&L.status==='FINISH'){p.fertig={auftrag:L.auftrag||prev.auftrag||'',t:L.t||Date.now()};notify('✅ Druck fertig: '+(L.auftrag||prev.auftrag||'?'),'Startseite → «Heute zu tun» antippen: Teil wählen, +1 gedruckt, Filament wird abgebucht','ok','#start')}
  if(L.feuchte!=null&&+L.feuchte>=40&&ls.get('hub-feuchte-warn')!==today()){ls.set('hub-feuchte-warn',today());notify('💧 AMS-Feuchte '+L.feuchte+' %','Über 40 %: Trockenmittel wechseln oder Filament trocknen','warn','#ausstattung')}
  if(!['RUNNING','PREPARE','PAUSE'].includes(L.status||''))for(const a of p.ams||[]){if(a.empty||!a.filament_id||a.rest_prozent==null||+a.rest_prozent<0)continue;const f=S.fil.find(x=>x.id===a.filament_id);if(!f||!/bambu/i.test(f.hersteller||'')||(+f.spulen||1)>1)continue;const nr=Math.round((+f.netto||1000)*(+a.rest_prozent)/100);if(Math.abs(nr-restOf(f))<25)continue;
-  await save('filaments',f.id,{rest:nr,status:nr<=0?'Leer':nr<=150?'Fast leer':(f.status==='Neu / verschlossen'&&a.rest_prozent<98?'Angebrochen':f.status),rest_quelle:'AMS '+a.slot+' '+a.rest_prozent+' % ('+today()+')'},'Rest von '+(f.farbe||'')+' vom AMS übernommen: '+nr+' g')} // Bambu-Spulen (RFID): Rest vom AMS übernehmen
+  await save('filaments',f.id,{rest:nr,status:nr<=0?'Leer':nr<=150?'Fast leer':(f.status==='Neu / verschlossen'&&a.rest_prozent<98?'Angebrochen':f.status),rest_quelle:'AMS '+a.slot+' '+a.rest_prozent+' % ('+today()+')',mess_t:Date.now(),ams_pct:+a.rest_prozent},'Rest von '+(f.farbe||'')+' vom AMS übernommen: '+nr+' g')} // Bambu-Spulen (RFID): Rest vom AMS übernehmen
  if(prev.status&&prev.status!=='FAILED'&&L.status==='FAILED')notify('⚠ Druck abgebrochen: '+(L.auftrag||prev.auftrag||'?'),'Am Drucker nachsehen','fehler','#ausstattung');
  if(sig(p)!==sig(S.printer||{})||!S.printer?.live_t||L.t-S.printer.live_t>10*60000){const d=new Date();await savePrinter({...p,updated:d.toLocaleDateString('de-CH')+' '+d.toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'})},'')}}
 async function liveBox(){const b=$('set_live');if(!b)return;const p=S.printer||{};let L=null;try{L=LIVE_LAST}catch(e){}
