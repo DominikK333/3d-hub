@@ -42,6 +42,13 @@ def get(rel, dest):
     ts = datetime.fromisoformat(m["lastModifiedDateTime"].replace("Z", "+00:00")).timestamp()
     os.utime(dest, (ts, ts))
     return m
+def get_v(rel, dest):
+    """Wie get, aber eine vorhandene Datei ohne Versionskennung wird bis zu zweimal nochmals gelesen (kommt bei OneDrive einzeln vor)."""
+    m = get(rel, dest)
+    for _ in range(2):
+        if not m or m.get("eTag"): break
+        m = get(rel, dest)
+    return m
 class Unklar(RuntimeError):
     """OneDrive hat nicht geantwortet (z. B. HTTP 503): NICHT als «Datei fehlt» behandeln."""
 def put(rel, src, etag=None, neu=False, frei=False):
@@ -102,10 +109,11 @@ def log(entry):
         t = tempfile.mktemp(); old = []
         try: m = get(rel, t)
         except Exception: print("Hinweis: Verlauf gerade nicht lesbar – nicht überschrieben"); return  # sonst ginge der bisherige Verlauf verloren
+        if m and not m.get("eTag"): continue  # ohne Versionskennung: nochmals lesen statt den Eintrag zu verwerfen
         if m:
-            try: old = json.load(open(t, encoding="utf-8"))
+            try: old = json.load(open(t, encoding="utf-8-sig"))
             except Exception: print("Hinweis: Verlauf beschädigt – nicht überschrieben"); return
-        old = (old if isinstance(old, list) else [])[-199:] + [entry]
+        old = (old if isinstance(old, list) else [old] if isinstance(old, dict) and old else [])[-199:] + [entry]  # ein einzelner Eintrag (ohne Liste) bleibt erhalten
         json.dump(old, open(t, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
         try: put(rel, t, m.get("eTag") if m else None, neu=not m); return
         except RuntimeError as e:
@@ -211,8 +219,12 @@ def push_step():
         try: t_am = datetime.fromisoformat(am["lastModifiedDateTime"].replace("Z", "+00:00")).timestamp()
         except Exception: return "Mitteilungen: übersprungen (Zeit der Windows-Automatik unbekannt)"  # im Zweifel nicht zweiter Absender
         if time.time() - t_am < 45 * 60: return "Laptop sendet selbst"
-    gm_ger = get("00_HUB/System/push/geraete.json", os.path.join(sysd, "push", "geraete.json"))
+    gm_ger = get_v("00_HUB/System/push/geraete.json", os.path.join(sysd, "push", "geraete.json"))
     if not gm_ger: return
+    try: ger = json.load(open(os.path.join(sysd, "push", "geraete.json"), encoding="utf-8-sig"))
+    except Exception: ger = None
+    if not isinstance(ger, list): return "Mitteilungen: Fehler – Geräteliste beschädigt"
+    if not ger: return  # kein Gerät angemeldet: nichts zu senden
     gm = None
     for rel in ("00_HUB/hub-daten.json", "00_HUB/System/automatik_log.txt", "00_HUB/System/github_abgleich_log.json", "00_HUB/System/cloud/cloud_log.json",
                 "00_HUB/System/push/einstellungen.json", "00_HUB/System/push/gesendet.json"):
@@ -226,12 +238,12 @@ def push_step():
             except Unklar: return "Mitteilungen: übersprungen (Meldung nicht lesbar)"
             if not gm1: return "Mitteilungen: übersprungen (gelistete Meldung nicht lesbar)"  # in der Liste, aber 404: nie still ohne diese Meldung senden
     ps = os.path.join(b, "push_senden.py")
-    if not get("00_HUB/System/push_senden.py", ps): return
+    if not get("00_HUB/System/push_senden.py", ps): return "Mitteilungen: Fehler – Sender push_senden.py fehlt in OneDrive, nichts zugestellt"
     alt = {n: open(os.path.join(sysd, "push", n), "rb").read() if os.path.exists(os.path.join(sysd, "push", n)) else None for n in ("gesendet.json", "geraete.json")}
     key = None  # Sende-Schlüssel: Secret VAPID_PRIVATE_KEY oder direkt aus OneDrive (00_HUB/System/schluessel) – wird nie ausgegeben
     if not os.environ.get("VAPID_PRIVATE_KEY", "").strip():
         key = os.path.join(tempfile.mkdtemp(), "k.pem")
-        if not get("00_HUB/System/schluessel/push_vapid_privat.pem", key): return
+        if not get("00_HUB/System/schluessel/push_vapid_privat.pem", key): return "Mitteilungen: Fehler – Sende-Schlüssel fehlt, nichts zugestellt"
     try: r = subprocess.run([sys.executable, ps, "--basis", b] + (["--key", key] if key else []), capture_output=True, text=True)
     finally:
         if key and os.path.exists(key): os.remove(key)
@@ -268,24 +280,27 @@ def _natcmp(a, b):
         if x.isdigit() and y.isdigit():
             if int(x) != int(y): return -1 if int(x) < int(y) else 1
         elif x != y: return -1 if x < y else 1
-    return 0
-def _preis_spule(fil, mat, farbe, hersteller=None):
+    sa, sb = str(a if a is not None else ""), str(b if b is not None else "")  # R1 und R01 haben eine feste Reihenfolge
+    return -1 if sa < sb else 1 if sa > sb else 0
+def _preis_spule(fil, mat, farbe, hersteller=None, g=0):
     """Preisquelle wie preisSpule() in der App: gleiche Art (PLA/PLA+), gewünschte Marke, dann Rollenwahl B – unabhängig von der Reihenfolge im Lager."""
     import functools
     plus = bool(re.search(r"\+|plus", str(mat or ""), re.I)); hk = str(hersteller).split()[0].lower() if hersteller and str(hersteller).split() else ""
     pl = lambda f: bool(re.search(r"\+|plus", str(f.get("material") or "") + " " + str(f.get("hersteller") or ""), re.I))
-    mk = lambda f: (not hk) or str(f.get("hersteller") or "").lower().startswith(hk)
+    mk = lambda f: (not hk) or hk in str(f.get("hersteller") or "").lower()
+    rs = lambda f: 0 if f.get("status") == "Leer" else (_n(f.get("netto")) or 1000) if f.get("rest") in (None, "") else _n(f.get("rest"))
+    zw = lambda f: 2 if rs(f) <= 0 else 1 if g > 0 and rs(f) < g else 0  # leere Rollen zuletzt, zu kleine nach den ausreichenden – dieselbe Rolle wie «+1»
     l = [f for f in fil if not f.get("geloescht") and f.get("preis") and _nm(f.get("material")) == _nm(mat) and (not farbe or str(f.get("farbe") or "").lower() == str(farbe).lower())]
     def cmp(a, b):
-        for ka, kb in (((pl(a) != plus), (pl(b) != plus)), ((not mk(a)), (not mk(b))), ((a.get("status") == "Neu / verschlossen"), (b.get("status") == "Neu / verschlossen"))):
+        for ka, kb in (((pl(a) != plus), (pl(b) != plus)), ((not mk(a)), (not mk(b))), (zw(a), zw(b)), ((a.get("status") == "Neu / verschlossen"), (b.get("status") == "Neu / verschlossen"))):
             if ka != kb: return int(ka) - int(kb)
         sa, sb = str(a.get("angelegt") or ""), str(b.get("angelegt") or "")
         if sa != sb: return -1 if sa < sb else 1
         return _natcmp(a.get("id"), b.get("id"))
     l.sort(key=functools.cmp_to_key(cmp))
     return l[0] if l else None
-def _kg(fil, mat, farbe, hersteller=None):
-    f = _preis_spule(fil, mat, farbe, hersteller)
+def _kg(fil, mat, farbe, hersteller=None, g=0):
+    f = _preis_spule(fil, mat, farbe, hersteller, g)
     if f: return _n(f["preis"]) / ((_n(f.get("netto")) or 1000) / 1000)
     m = str(mat or "").lower()
     return 35 if "tpu" in m else 30 if "asa" in m else 28 if ("silk" in m or "matt" in m) else 25 if ("petg" in m or "pla" in m) else 30
@@ -293,9 +308,9 @@ def _kgx(fil, x):
     if x.get("spule"):  # feste Spule: deren Preis zählt (wie die App)
         for f in fil:
             if f.get("id") == x["spule"] and f.get("preis") and not f.get("geloescht"): return _n(f["preis"]) / ((_n(f.get("netto")) or 1000) / 1000)
-    return _kg(fil, x.get("material"), x.get("farbe"), x.get("hersteller"))
+    return _kg(fil, x.get("material"), x.get("farbe"), x.get("hersteller"), _n(x.get("gramm")))
 def ptyp(p): return p.get("preistyp") or ("Nur Filament" if re.search("nur filament", str(p.get("abrechnung") or ""), re.I) else "Freunde")
-def ceil05(v): return math.ceil(_jr(v * 1000) / 1000 / FS["rund"]) * FS["rund"]
+def ceil05(v): return math.ceil(_jr(v / FS["rund"] * 1e9) / 1e9) * FS["rund"]  # wie AUFRUNDEN(x/0.05;0)*0.05 im Rechnungstool
 def ready(p):
     pos = [x for x in (p.get("positionen") or []) if (_n(x.get("anzahl")) or 1) > 0]
     return 0 < len(pos) <= 12 and all(_n(x.get("gramm")) > 0 for x in pos)
@@ -466,6 +481,45 @@ def fix_vert(P, M, D, st, ok):
         K = best[1][k]; c = len(g["ix"]); q = int(K / c); r = K - q * c; sg = (r > 0) - (r < 0)
         for j, i in enumerate(g["ix"]): out[i] = (q + (sg if j < abs(r) else 0)) * st
     return out if all(ok(i, v) for i, v in enumerate(out)) and sum(v * M[i] for i, v in enumerate(out)) == D else None
+def fix_voll(P, M, T, frei):
+    """Vollständige Suche – genau gleich wie fixVoll in der App. Rückgabe (Stückpreise in Rappen, Rundungsausgleich) oder None."""
+    n = len(P)
+    if not n or not all(isinstance(v, int) and v > 0 for v in M) or T < 0: return None
+    m = min(M); INF = float("inf")
+    if m > 20000: return None
+    N = [INF] * m; via = [-1] * m; N[0] = 0
+    for i in range(n):
+        c = M[i]; d = math.gcd(m, c)
+        if c % m == 0: continue
+        for r in range(d):
+            v = min(N[r::d])
+            if v == INF: continue
+            for _ in range(2 * m // d):
+                w = v + c; z = w % m
+                if w < N[z]: N[z] = w; via[z] = i; v = w
+                else: v = N[z]
+    unter = lambda k: [max(1 if p > 0 else 0, p * k // 100) for p in P]
+    rest = lambda b: T - sum(v * M[i] for i, v in enumerate(b))
+    def luft(R):
+        if R < 0: return None
+        e = z = None
+        for r in range(m):
+            if N[r] > R: continue
+            x = (R - r) % m
+            if e is None or x < e: e = x; z = r
+        return None if e is None else (e, z)
+    g = luft(rest(unter(0)))
+    if not g or (g[0] > 0 and not frei): return None
+    for k in range(100, -1, -1):
+        b = unter(k); R = rest(b); l = luft(R)
+        if not l or l[0] != g[0]: continue
+        q = list(b); v = N[l[1]]; r = l[1]; x = (R - l[0] - v) // m
+        while v > 0:
+            i = via[r]; q[i] += 1; v -= M[i]; r = v % m
+        I0 = [i for i in range(n) if M[i] == m]; qq = x // len(I0); rr = x - qq * len(I0)
+        for j, i in enumerate(I0): q[i] += qq + (1 if j < rr else 0)
+        return q, l[0]
+    return None
 def positionen(p, fil):
     pos = [x for x in (p.get("positionen") or []) if (_n(x.get("anzahl")) or 1) > 0]
     if not pos: raise ValueError("Keine Teile im Projekt")  # gleiche Prüfungen wie invPositions in der App
@@ -476,7 +530,8 @@ def positionen(p, fil):
     for x in pos:
         n = _n(x.get("anzahl")) or 1; g = _n(x.get("gramm")); kg = _kgx(fil, x)
         h = _n(x.get("minuten")) / 60 if _n(x.get("minuten")) else g / FS["gph"]
-        filk = g / 1000 * kg; mat = g * (1 + FS["fehl"]) / 1000 * kg; kost = mat + h * FS["kw"] * FS["strom"] + h * FS["masch"]; arb = (FS["nach"] + FS["einr"] / stk) / 60
+        filk = g / 1000 * kg; kost = (filk + (h * FS["kw"] * FS["strom"] + h * FS["masch"])) * (1 + FS["fehl"]);  # Zuschlag auf Material, Strom und Maschine – wie Spalte L im Rechnungstool
+        arb = (FS["nach"] + FS["einr"] / stk) / 60
         u = filk if t == "Nur Filament" else kost if t == "Material (ohne Lohn)" else kost + arb * FS["freunde"] if t == "Freunde" else kost + arb * FS["gewerbe"]
         if t == "Gewerblich + Marge": u *= 1 + FS["marge"]
         suf = " (" + " ".join(v for v in [x.get("material"), x.get("farbe")] if v) + (", %d g" % _jr(g) if t == "Nur Filament" else "") + ")"
@@ -488,6 +543,12 @@ def positionen(p, fil):
         for r in rows: r["preis"] = _jr(_jr(r["u"] * fix / su * 20 * 1e9) / 1e9) / 20  # wie die App: Rechenungenauigkeit vor dem Runden entfernen
         T = _jr(fix * 100); P = [_jr(r["preis"] * 100) for r in rows]; M = [int(r["menge"]) if float(r["menge"]).is_integer() else r["menge"] for r in rows]
         D = T - sum(P[i] * M[i] for i in range(len(rows)))
+        def voll():  # letzte Stufe: findet jede überhaupt mögliche Aufteilung (wie fixVoll in der App)
+            v = fix_voll(P, M, T, len(rows) < 12)
+            if not v: return False
+            for i, q in enumerate(v[0]): rows[i]["preis"] = q / 100
+            if v[1]: rows.append({"beschreibung": "Rundungsausgleich", "menge": 1, "preis": v[1] / 100})
+            return True
         if D:
             a = fix_rest(P, M, D)
             if a:
@@ -498,10 +559,11 @@ def positionen(p, fil):
                 for i in range(len(rows)):
                     r = -((D) // M[i]); d2 = D + M[i] * r
                     if P[i] - r > 0 and (wb is None or d2 < wb[2] or (d2 == wb[2] and r < wb[1])): wb = (i, r, d2)
+                if not wb and voll(): wb = "voll"
                 if not wb: raise ValueError("Fixpreis lässt sich mit diesen Teilen (höchstens 12 Positionen) nicht ohne negative Stückpreise auf den Rappen genau verteilen (Rest CHF %.2f) – Fixpreis leicht anpassen" % (D / 100))
-                rows[wb[0]]["preis"] = (P[wb[0]] - wb[1]) / 100
-                if wb[2]: rows.append({"beschreibung": "Rundungsausgleich", "menge": 1, "preis": wb[2] / 100})
-            else: raise ValueError("Fixpreis lässt sich mit diesen Teilen (höchstens 12 Positionen) nicht ohne negative Stückpreise auf den Rappen genau verteilen (Rest CHF %.2f) – Fixpreis leicht anpassen" % (D / 100))
+                if wb != "voll": rows[wb[0]]["preis"] = (P[wb[0]] - wb[1]) / 100
+                if wb != "voll" and wb[2]: rows.append({"beschreibung": "Rundungsausgleich", "menge": 1, "preis": wb[2] / 100})
+            elif not voll(): raise ValueError("Fixpreis lässt sich mit diesen Teilen (höchstens 12 Positionen) nicht ohne negative Stückpreise auf den Rappen genau verteilen (Rest CHF %.2f) – Fixpreis leicht anpassen" % (D / 100))
     else:
         for r in rows: r["preis"] = ceil05(r["u"])
     def num(v): return int(v) if float(v).is_integer() else v
@@ -527,7 +589,35 @@ def fehler_erledigt(p):
     if "Offerte" in fe and not str(p.get("offerte_datum") or "") > tag: return False
     if ("Rechnung" in fe or "Offerte" not in fe) and not str(p.get("rechnung_datum") or "") > tag: return False
     return True
-def _kn(v): return " ".join(str(v or "").split()).casefold()
+def _kn(v):  # Kundenname vergleichen – gleiche Regel wie kn in index.html
+    import unicodedata
+    s = re.sub(r"[\t-\r \xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]+", " ", unicodedata.normalize("NFC", str(v or ""))).strip(" ")
+    return s.lower().replace("ß", "ss").replace("ς", "σ")
+def _da(v): return not (v is None or v == "" or v is False or (isinstance(v, (int, float)) and v == 0))  # vorhanden wie in JavaScript ({} und [] gelten als vorhanden)
+def _nr(v): return v.strip() if isinstance(v, str) else (("%g" % v if isinstance(v, float) else str(v)) if isinstance(v, (int, float)) and not isinstance(v, bool) else "")  # Belegnummer: nur Text oder Zahl
+RG_FREI = dict(rg_anfrage=None, rg_art=None, rg_anfrage_sig=None, rg_anfrage_total=None, rg_anfrage_nr=None, rg_anfrage_of_nr=None, rg_anfrage_rid=None, rg_anfrage_kunde=None, rg_anfrage_fp=None, rg_anfrage_fehlt=None)
+def fe_rest(fe, art): return [x for x in str(fe or "").split(" · ") if x and ((art == "offerte" and re.match(r"Rechnung\b", x)) or (art == "rechnung" and re.match(r"Offerte\b", x)))]  # Fehler des nicht angeforderten Belegs bleibt stehen
+def rg_fp(l):
+    """Inhalt der Beleg-Positionen (wie rgFp in index.html): unterscheidet Anfragen mit gleichem Betrag."""
+    if isinstance(l, dict): l = [l]
+    if not isinstance(l, list) or not l: return None
+    num = lambda v: int(v) if float(v).is_integer() else float(v)
+    try: return json.dumps([[str(r.get("beschreibung") if r.get("beschreibung") is not None else "").strip(), num(float(r.get("menge") or 1)), (_jr(float(r["preis"]) * 100) if r.get("preis") not in (None, "") else None)] for r in l], ensure_ascii=False, separators=(",", ":"))
+    except Exception: return None
+def rg_belegt(d, p, neu):
+    """Gehört die zurückgemeldete Nummer schon jemand anderem? (wie rgBelegt in index.html)"""
+    def f(nr, art):
+        F = "rechnung_nr" if art == "rg" else "offerte_nr"; k = _kn(p.get("kunde")); pr = [o for o in (d.get("projects") or []) if isinstance(o, dict)]
+        if art == "rg":
+            z = [i for i in (d.get("invoices") or []) if isinstance(i, dict) and not i.get("geloescht") and str(i.get("nr") or "").strip() == nr]
+            if z and not any(not _kn(i.get("kunde")) or _kn(i.get("kunde")) == k for i in z): return z[0].get("kunde")
+            if neu:
+                for i in z:
+                    m = re.search(r"Hub-Auftrag (\S+)", str(i.get("bemerkung") or "")); o = next((o for o in pr if m and o.get("id") == m.group(1) and o.get("id") != p.get("id")), None)
+                    if o: return "Projekt «%s»" % o.get("name")
+        o = next((o for o in pr if not o.get("geloescht") and o.get("id") != p.get("id") and str(o.get(F) or "").strip() == nr and (neu or _kn(o.get("kunde")) != k)), None)
+        return None if not o else (o.get("kunde") if _kn(o.get("kunde")) != k else "Projekt «%s»" % o.get("name"))
+    return f
 def _erst(p):
     m = re.match(r"^pr([0-9a-z]{6,})$", str(p.get("id") or ""))
     return int(m.group(1), 36) if m else 0
@@ -535,45 +625,54 @@ RG_ARTEN = ("offerte", "rechnung", "beide")
 def _betr(v):
     try:
         if v is None or v == "" or isinstance(v, bool): return None
+        if not (isinstance(v, (int, float)) or (isinstance(v, str) and re.fullmatch(r"\s*[-+]?\d+(\.\d+)?\s*", v, re.A))): return None  # wie rgBetr in index.html
         x = float(v); return x if x == x and abs(x) != float("inf") else None
     except Exception: return None
+def _wahr(v): return not (v is None or v is False or (isinstance(v, (int, float)) and v == 0) or v == "")  # «vorhanden» wie in der App: auch [] und {} zählen als (fremder) Wert
 def rg_pruefe(a, e):
     """Rückmeldung gegen GENAU die gestellte Anfrage prüfen – dieselbe Regel wie rgPruefe in index.html (Web und Desktop).
-    a = {id, anfrage, art, sig, kunde, total, nr}. Rückgabe (ok, grund, of, rg, fe)."""
+    a = {id, anfrage, rid, art, sig, fp, kunde, total, nr, ofnr, belegt}. Rückgabe (ok, grund, of, rg, fe)."""
     if not isinstance(e, dict): return False, "Rückmeldung des Rechnungstools ist unlesbar – nichts übernommen.", None, None, []
     if e.get("anfrage") in (None, ""): return False, "Rückmeldung des Rechnungstools ohne Anfragezeit – nichts übernommen, bitte im Rechnungstool prüfen.", None, None, []
-    try: an = int(e.get("anfrage"))
-    except Exception: return False, "andere", None, None, []
-    if an != int(a["anfrage"]) or e.get("job_id") != a["id"]: return False, "andere", None, None, []
+    an = _betr(e.get("anfrage"))
+    if an is None or an != float(a["anfrage"]) or e.get("job_id") != a["id"] or (_wahr(e.get("rid")) and _wahr(a.get("rid")) and e["rid"] != a["rid"]): return False, "andere", None, None, []
     if a.get("art") not in RG_ARTEN or e.get("art") != a.get("art"):
-        return False, "Rückmeldung ohne passende Belegart (%s statt %s) – nichts übernommen, bitte im Rechnungstool prüfen." % ("fehlt" if e.get("art") is None else str(e.get("art"))[:20], a.get("art")), None, None, []
-    if e.get("sig") and a.get("sig") and "unbekannt" not in (e.get("sig"), a.get("sig")) and e.get("sig") != a.get("sig"): return False, "andere", None, None, []
+        return False, "Rückmeldung ohne passende Belegart (%s statt %s) – nichts übernommen, bitte im Rechnungstool prüfen." % ("fehlt" if e.get("art") is None else str(e.get("art"))[:20], {"offerte": "Offerte", "rechnung": "Rechnung", "beide": "Offerte + Rechnung"}.get(a.get("art"), a.get("art"))), None, None, []
+    if _wahr(e.get("sig")) and _wahr(a.get("sig")) and "unbekannt" not in (e.get("sig"), a.get("sig")) and e.get("sig") != a.get("sig"): return False, "andere", None, None, []
+    sig_ok = _wahr(e.get("sig")) and _wahr(a.get("sig")) and "unbekannt" not in (e.get("sig"), a.get("sig"))
+    if not (_wahr(e.get("rid")) and _wahr(a.get("rid"))) and not sig_ok and a.get("fp") and rg_fp(e.get("positionen")) and rg_fp(e.get("positionen")) != a["fp"]: return False, "andere", None, None, []  # ohne Kennung und Signatur entscheidet der Inhalt der Positionen, nie nur der Betrag
     ek = e.get("kunde"); ekn = ek.get("name") if isinstance(ek, dict) else ek
-    hat = bool(e.get("nr") or e.get("offerte"))
+    hat = _da(e.get("nr")) or _da(e.get("offerte"))
     if (hat and not str(ekn or "").strip()) or (str(ekn or "").strip() and _kn(ekn) != _kn(a.get("kunde"))): return False, "andere", None, None, []
     w_of, w_rg = a["art"] != "rechnung", a["art"] != "offerte"; fe = []; soll = _betr(a.get("total")); of = rg = None
     passt = lambda b: soll is None or abs(b - soll) <= 0.05 + 1e-9
     if w_of:
         o = e.get("offerte")
         if isinstance(o, dict) and o:
-            nr = str(o.get("nr") or "").strip(); b = _betr(o.get("total"))
+            nr = _nr(o.get("nr")); b = _betr(o.get("total")); wem = a["belegt"](nr, "of") if nr and a.get("belegt") else None
             if not nr: fe.append("Offerte: Rückmeldung ohne Nummer – nicht übernommen")
+            elif e.get("offerte_fehler"): fe.append("Offerte %s: %s – nicht übernommen, bitte im Rechnungstool prüfen" % (nr, e["offerte_fehler"]))
+            elif a.get("ofnr") and nr != str(a["ofnr"]): fe.append("Offerte %s statt %s zurückgemeldet – nicht übernommen, bitte im Rechnungstool prüfen" % (nr, a["ofnr"]))
+            elif wem: fe.append("Offerte %s gehört schon zu %s – nicht übernommen, bitte im Rechnungstool prüfen" % (nr, wem))
             elif b is None: fe.append("Offerte %s: Rückmeldung ohne Betrag – nicht übernommen" % nr)
             elif not passt(b): fe.append("Offerte %s: Betrag CHF %.2f statt CHF %.2f angefragt – nicht übernommen, bitte im Rechnungstool prüfen" % (nr, b, soll))
-            else: of = {"nr": nr, "total": o.get("total"), "pdf": o.get("pdf"), "datum": o.get("datum"), "gueltig": o.get("gueltig")}
+            else: of = {"nr": nr, "total": b if isinstance(o.get("total"), str) else o.get("total"), "pdf": o.get("pdf"), "datum": o.get("datum"), "gueltig": o.get("gueltig")}
         elif e.get("offerte_fehler"): fe.append("Offerte: " + str(e["offerte_fehler"]))
         else: fe.append("Offerte: Rückmeldung ohne Beleg und ohne Fehlermeldung")
-    elif e.get("offerte"): fe.append("Offerte %s zurückgemeldet, aber nicht angefordert – nicht eingetragen" % ((e["offerte"] or {}).get("nr") if isinstance(e["offerte"], dict) else "?"))
+    elif _da(e.get("offerte")): fe.append("Offerte %s zurückgemeldet, aber nicht angefordert – nicht eingetragen" % ((_nr(e["offerte"].get("nr")) or "?") if isinstance(e["offerte"], dict) else "?"))
     if w_rg:
-        if e.get("ok") and str(e.get("nr") or "").strip():
-            nr = str(e["nr"]).strip(); b = _betr(e.get("total"))
+        nr = _nr(e.get("nr"))
+        if nr and (e.get("ok") is not True or e.get("fehler")): fe.append("Rechnung %s: %s – nicht übernommen, bitte im Rechnungstool prüfen" % (nr, e.get("fehler") or "Rückmeldung ohne eindeutige Erfolgsmeldung"))
+        elif nr:
+            b = _betr(e.get("total")); wem = a["belegt"](nr, "rg") if a.get("belegt") else None
             if a.get("nr") and nr != str(a["nr"]): fe.append("Rechnung %s statt %s zurückgemeldet – nicht übernommen, bitte im Rechnungstool prüfen" % (nr, a["nr"]))
+            elif wem: fe.append("Rechnung %s gehört schon zu %s – nicht übernommen, bitte im Rechnungstool prüfen" % (nr, wem))
             elif b is None: fe.append("Rechnung %s: Rückmeldung ohne Betrag – nicht übernommen" % nr)
             elif not passt(b): fe.append("Rechnung %s: Betrag CHF %.2f statt CHF %.2f angefragt – nicht übernommen, bitte im Rechnungstool prüfen" % (nr, b, soll))
-            else: rg = {"nr": nr, "total": e.get("total"), "pdf": e.get("pdf"), "datum": e.get("datum")}
+            else: rg = {"nr": nr, "total": b if isinstance(e.get("total"), str) else e.get("total"), "pdf": e.get("pdf"), "datum": e.get("datum")}
         elif e.get("fehler"): fe.append("Rechnung: " + str(e["fehler"]))
-        else: fe.append("Rechnung: Rückmeldung ohne Beleg und ohne Fehlermeldung")
-    elif e.get("nr"): fe.append("Rechnung %s zurückgemeldet, aber nur eine Offerte angefordert – nicht eingetragen, bitte im Rechnungstool prüfen" % e["nr"])
+        else: fe.append("Rechnung: Rückmeldung ohne gültige Nummer – nicht übernommen" if _da(e.get("nr")) else "Rechnung: Rückmeldung ohne Beleg und ohne Fehlermeldung")
+    elif _da(e.get("nr")): fe.append("Rechnung %s zurückgemeldet, aber nur eine Offerte angefordert – nicht eingetragen, bitte im Rechnungstool prüfen" % (_nr(e["nr"]) or "?"))
     return True, None, of, rg, fe
 def rg_soll(p, fil):
     """Erwarteter Betrag der Anfrage: gespeichert bei der Anfrage, sonst – wenn Signatur unverändert – heutige Kalkulation (gleiche Preise)."""
@@ -586,12 +685,13 @@ def rg_soll(p, fil):
 def _gleich(x, y):
     """Zwei Auftragsdateien = dieselbe Anfrage (Zeit, Art, Signatur, Kunde) – für Storno."""
     k = lambda v: _kn(v.get("name") if isinstance(v, dict) else v)
-    return isinstance(x, dict) and isinstance(y, dict) and str(x.get("anfrage")) == str(y.get("anfrage")) and x.get("job_id") == y.get("job_id") and (x.get("art") or "") == (y.get("art") or "") and (x.get("sig") or "") == (y.get("sig") or "") and k(x.get("kunde")) == k(y.get("kunde"))
+    return isinstance(x, dict) and isinstance(y, dict) and str(x.get("anfrage")) == str(y.get("anfrage")) and (x.get("rid") or "") == (y.get("rid") or "") and x.get("job_id") == y.get("job_id") and (x.get("art") or "") == (y.get("art") or "") and (x.get("sig") or "") == (y.get("sig") or "") and k(x.get("kunde")) == k(y.get("kunde"))
 def rg_step(w, hubfile):
     """Liest hub-daten (Ergebnis von hub_sync), trägt fertige Offerten/Rechnungen ein und legt Aufträge fürs Rechnungstool ab.
     Die Windows-Automatik am Laptop erstellt daraus Offerte + Rechnung im Excel. Gibt (geändert, Anzahl neue Aufträge, Anzahl übernommen) zurück."""
     d = json.load(open(hubfile, encoding="utf-8")); now = int(time.time() * 1000); fil = d.get("filaments") or []
     changed = False; RG_UNKLAR.clear(); RG_JOBS.clear(); RG_Z.update(neu=0, uebern=0, unlesbar=0, storno_fehler=0)
+    rg_waisen(d, w)
     for p in d.get("projects") or []:
         if p.get("geloescht") or not rg_faehig(p) or not str(p.get("kunde") or "").strip(): continue
         try: changed = _rg_eins(p, d, w, now, fil) or changed
@@ -600,28 +700,89 @@ def rg_step(w, hubfile):
             rg_zurueck(w); raise  # z. B. Upload eines späteren Auftrags gescheitert: schon abgelegte Aufträge dieses Laufs zurückziehen (sonst Datei ohne Anfrage im Hub)
     if changed: json.dump(d, open(hubfile, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     return changed, RG_Z["neu"], RG_Z["uebern"]
+def rg_storno(w, rel, a, m, grund, abstand=2):
+    """Auftragsdatei zurückziehen: nur genau diese Fassung (If-Match), bis zu drei Versuche. True = sicher erledigt."""
+    for i in range(3):
+        try:
+            cur = os.path.join(w, "stc_%d.json" % abs(hash(rel))); m = get(rel, cur)
+            if not m: return True
+            try: c = json.load(open(cur, encoding="utf-8-sig"))
+            except Exception: return False
+            if not _gleich(c, a) or c.get("abgebrochen"): return True  # inzwischen ein anderer Auftrag oder schon zurückgezogen: nicht anfassen
+            f = os.path.join(w, "storno_%d.json" % abs(hash(rel))); json.dump({**c, "abgebrochen": True, "grund": grund}, open(f, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+            put(rel, f, m.get("eTag")); return True
+        except Exception:
+            if i < 2:
+                from time import sleep
+                sleep(abstand)
+    return False
+def rg_waisen(d, w):
+    """Eigene (Cloud-)Aufträge, deren Projekt inzwischen kein Kundenauftrag mehr ist oder gelöscht wurde, zurückziehen – sonst entstünde ein Beleg ohne Anfrage im Hub."""
+    try: L = children("00_HUB/System/rechnungen") or []
+    except Exception: return
+    pr = {str(p.get("id")): p for p in (d.get("projects") or []) if isinstance(p, dict)}
+    for x in L:
+        n = str((x or {}).get("name") or "") if isinstance(x, dict) else ""
+        if not n.endswith(".json") or n == "journal_updates.json": continue
+        p = pr.get(n[:-5])
+        if p and not p.get("geloescht") and rg_faehig(p) and str(p.get("kunde") or "").strip(): continue
+        rel = "00_HUB/System/rechnungen/" + n; f = os.path.join(w, "waise.json")
+        try:
+            m = get(rel, f); a = json.load(open(f, encoding="utf-8-sig")) if m else None
+        except Exception: continue
+        if isinstance(a, dict) and a.get("quelle") == "cloud" and not a.get("abgebrochen") and not rg_storno(w, rel, a, m, "Projekt ist kein Kundenauftrag mehr"): RG_Z["storno_fehler"] = RG_Z.get("storno_fehler", 0) + 1
 RG_UNKLAR = []; RG_Z = {"neu": 0, "uebern": 0}; RG_JOBS = []
 def rg_zurueck(w):
     """Hub-Stand konnte nicht gespeichert werden: in diesem Lauf abgelegte Aufträge als abgebrochen markieren (sonst Auftrag ohne Anfrage im Hub)."""
     for rel, a in RG_JOBS:
-        try:
-            cur = os.path.join(w, "stc_%d.json" % abs(hash(rel))); m = get(rel, cur)
-            if not m: continue
-            try: c = json.load(open(cur, encoding="utf-8-sig"))
-            except Exception: continue
-            if not _gleich(c, a) or c.get("abgebrochen"): continue  # inzwischen ein neuerer Auftrag (anderes Gerät): nicht anfassen
-            f = os.path.join(w, "storno_%d.json" % abs(hash(rel))); json.dump({**a, "abgebrochen": True, "grund": "Hub-Stand nicht gespeichert"}, open(f, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-            put(rel, f, m.get("eTag"))  # nur genau diese Fassung überschreiben (sonst 412)
-        except Exception: RG_Z["storno_fehler"] = RG_Z.get("storno_fehler", 0) + 1  # Rückzug gescheitert: rot protokollieren (der nächste Lauf übernimmt ein trotzdem erstelltes Ergebnis über den rgalt-Weg)
+        if not rg_storno(w, rel, a, None, "Hub-Stand nicht gespeichert"): RG_Z["storno_fehler"] = RG_Z.get("storno_fehler", 0) + 1  # Rückzug gescheitert: rot protokollieren; der nächste Lauf übernimmt den noch wartenden eigenen Auftrag als Anfrage
     RG_JOBS.clear()
 # Kerninhalt je Datenart – gleiche Liste wie KERN in index.html (gekürzter Datensatz = unvollständig)
 KERN = {"projects": ["name", "positionen", "typ", "status"], "filaments": ["material", "farbe", "rest", "netto"], "invoices": ["nr", "betrag", "kunde"],
         "purchases": ["artikel", "status"], "maintenance": ["aufgabe"], "jobs": ["titel"], "equipment": ["name"], "requests": ["typ"], "inputs": ["titel"], "station": ["name"]}
-def _leer(v): return v is None or v == "" or (isinstance(v, (list, dict)) and not v)
+def _leer(v): return v is None or (isinstance(v, str) and not v.strip()) or (isinstance(v, float) and (v != v or abs(v) == float("inf"))) or (isinstance(v, (list, dict)) and not v)  # Leerzeichen allein sind kein Inhalt (wie leerW)
+def pos_defekt(l): return isinstance(l, list) and any(not isinstance(x, dict) or not any(not _leer(v) for v in x.values()) for x in l)  # wie posDefekt in index.html
+def pos_verlust(a, n):
+    if not isinstance(a, list) or not a: return False
+    if not isinstance(n, list) or not n: return True
+    if pos_defekt(n) and not pos_defekt(a): return True
+    for i, x in enumerate(n):
+        if not isinstance(x, dict): continue
+        o = next((y for y in a if isinstance(y, dict) and not _leer(y.get("teil")) and y.get("teil") == x.get("teil")), None)
+        if o is None: o = a[i] if len(a) == len(n) else None
+        if isinstance(o, dict) and any(not _leer(o.get(f)) and _leer(x.get(f)) for f in ("teil", "material", "gramm", "anzahl")): return True
+    return False
+def _typ_defekt(f, v): return v is not None and (not isinstance(v, list) if f == "positionen" else isinstance(v, (dict, list)))  # wie typDefekt in index.html
 def kern_verlust(c, alt, neu):
     for f in KERN.get(c, []):
-        if not _leer(alt.get(f)) and _leer(neu.get(f)): return f
+        if not _leer(alt.get(f)) and (_leer(neu.get(f)) or (_typ_defekt(f, neu.get(f)) and not _typ_defekt(f, alt.get(f)))): return f
+        if f == "positionen" and pos_verlust(alt.get(f), neu.get(f)): return f
     return None
+def dr_verlust(a, n):  # Druckerwerte verloren? (wie drVerlust in index.html)
+    if n is not None and not isinstance(n, dict): return True
+    if not isinstance(a, dict) or not a: return False
+    if not isinstance(n, dict) or not n: return True
+    return any(k not in ("geaendert", "_ft") and not _leer(a[k]) and _leer(n.get(k)) for k in a)
+BEREICHE = ["filaments", "equipment", "purchases", "jobs", "requests", "projects", "maintenance", "invoices", "station", "inputs", "chats", "kiusage", "abos", "einstellungen"]  # gleiche Datenarten wie C in index.html
+ZAHLF = {"filaments": ["rest", "netto", "preis"], "purchases": ["menge", "preis", "bedarf"], "invoices": ["betrag"], "projects": ["verkaufspreis"]}
+def norm_zahlen(d, alt=None):
+    """Zahlfelder aus Excel mit Dezimalkomma oder als Text überall als Zahl führen (wie normZahl in index.html). Gibt die Anzahl Korrekturen zurück."""
+    n = 0; zahl = lambda v: float(v.strip().replace(",", ".")) if isinstance(v, str) and re.fullmatch(r"\s*-?\d+(?:[.,]\d+)?\s*", v, re.A) else v
+    schoen = lambda v: int(v) if isinstance(v, float) and v.is_integer() else v
+    for c in BEREICHE:
+        am = {str(r.get("id")): r for r in ((alt or {}).get(c) or []) if isinstance(r, dict)} if isinstance((alt or {}).get(c), list) else {}
+        for r in (d.get(c) if isinstance(d.get(c), list) else []):
+            if not isinstance(r, dict): continue
+            a = am.get(str(r.get("id"))) or {}
+            for f in list(r):
+                if isinstance(r[f], str) and (f in ZAHLF.get(c, []) or (isinstance(a.get(f), (int, float)) and not isinstance(a.get(f), bool))):
+                    v = zahl(r[f])
+                    if not isinstance(v, str): r[f] = schoen(v); n += 1
+            if c == "projects" and isinstance(r.get("positionen"), list):
+                for x in r["positionen"]:
+                    for f in ("gramm", "anzahl", "minuten", "gedruckt"):
+                        if isinstance(x, dict) and isinstance(x.get(f), str) and not isinstance(zahl(x[f]), str): x[f] = schoen(zahl(x[f])); n += 1
+    return n
 def hub_voll(alt, neu):
     """Ergebnis des Listen-Abgleichs vollständig? Alle Datenarten als Listen, keine doppelten oder fehlenden IDs, jeder Eintrag ein Objekt."""
     def _streng(c): raise ValueError("ungültige Zahl " + c)  # NaN/Infinity sind kein gültiges JSON (die App lehnt sie ab)
@@ -629,32 +790,50 @@ def hub_voll(alt, neu):
     except Exception: return "kein gültiges JSON"
     if not isinstance(n, dict): return "kein Objekt"
     if not isinstance(a, dict): a = {}
-    for k in list(a) + [x for x in n if x not in a]:  # auch Bereiche, die vorher fehlten (z. B. jobs): ihre Einträge müssen ebenso gültig sein
-        nv = n.get(k)
-        if k in a:
-            if not isinstance(a[k], list): continue
-            v = a[k]
-        else:
-            if k not in KERN or nv is None: continue
-            if not isinstance(nv, list): return "%s ungültig" % k
-            v = []
-        if not isinstance(nv, list): return "%s fehlt" % k
+    inh = lambda r: [f for f in r if f not in ("id", "geaendert", "_ft")]
+    if not any(isinstance(n.get(k), list) for k in BEREICHE): return "keine Datenbereiche"
+    for k in BEREICHE:  # genau dieselbe Reihenfolge und Regel wie hubValid/hubVoll in index.html
+        nv = n.get(k); av = a.get(k) if isinstance(a.get(k), list) else None
+        if nv is None:
+            if av: return "%s fehlt" % k
+            continue
+        if not isinstance(nv, list): return "%s ungültig" % k
         if any(not isinstance(x, dict) or x.get("id") in (None, "") for x in nv): return "%s: ungültige Einträge" % k
         ids = [str(x["id"]) for x in nv]
         if len(ids) != len(set(ids)): return "%s: doppelte IDs" % k
-        weg = {str(x.get("id")) for x in v if isinstance(x, dict)} - set(ids)
+        am = {str(y.get("id")): y for y in (av or []) if isinstance(y, dict) and y.get("id") is not None}
+        weg = set(am) - set(ids)
         if weg: return "%s: %d Einträge fehlen" % (k, len(weg))
-        leer = [x for x in nv if len([f for f in x if f not in ("id", "geaendert", "_ft")]) == 0 and any(isinstance(y, dict) and str(y.get("id")) == str(x["id"]) and len([f for f in y if f not in ("id", "geaendert", "_ft")]) for y in v)]
-        if leer: return "%s: %d Einträge ohne Inhalt" % (k, len(leer))
-        am = {str(y.get("id")): y for y in v if isinstance(y, dict)}
+        leer = [x for x in nv if not inh(x) and (inh(am[str(x["id"])]) if str(x["id"]) in am else True)]
+        if leer: return ("%s: %d Einträge ohne Inhalt" % (k, len(leer))) if str(leer[0]["id"]) in am else "%s: neuer Eintrag nur mit ID" % k
+        if av is None: continue
         kv = [x for x in nv if str(x["id"]) in am and kern_verlust(k, am[str(x["id"])], x)]
         if kv: return "%s: %s gekürzt (%s leer)" % (k, kv[0]["id"], kern_verlust(k, am[str(kv[0]["id"])], kv[0]))
-        altids = {str(y.get("id")) for y in v if isinstance(y, dict)}
-        if any(str(x["id"]) not in altids and len([f for f in x if f not in ("id", "geaendert", "_ft")]) == 0 for x in nv): return "%s: neuer Eintrag nur mit ID" % k
-    if n.get("printer") is not None and not isinstance(n.get("printer"), dict): return "Druckerstatus ungültig"
-    _pi = lambda p: isinstance(p, dict) and any(f not in ("geaendert", "_ft") for f in p)
-    if _pi(a.get("printer")) and not _pi(n.get("printer")): return "Druckerstatus fehlt oder leer"
+        if k == "projects" and any(pos_defekt(x.get("positionen")) and not pos_defekt((am.get(str(x["id"])) or {}).get("positionen")) for x in nv): return "projects: ungültige Teile"
+        if KERN.get(k) and any(str(x["id"]) not in am and all(_leer(x[f]) for f in inh(x)) for x in nv): return "%s: neuer Eintrag ohne Inhalt" % k
+    if dr_verlust(a.get("printer"), n.get("printer")): return "Druckerstatus ungültig, fehlt oder gekürzt"
     return None
+def _rg_merk(p, a, now):
+    """Abgelegten Auftrag als offene Anfrage im Projekt führen."""
+    pos = a.get("positionen") or []; p.update(RG_FREI)
+    p.update(rg_anfrage=int(_betr(a["anfrage"])), rg_art=a["art"], rg_anfrage_sig=a.get("sig"), rg_anfrage_total=round(sum(round(float(r["preis"]) * 100) * float(r["menge"]) for r in pos) / 100, 2),
+             rg_anfrage_rid=a.get("rid"), rg_letzte_rid=a.get("rid"), rg_anfrage_fp=rg_fp(pos), rg_anfrage_kunde=str(p["kunde"]).strip(), rg_letzte_anfrage=int(_betr(a["anfrage"])), rg_auto_versuch=now, geaendert=now)
+def _fp_soll(p, fil):
+    if p.get("rg_anfrage_fp"): return p["rg_anfrage_fp"]
+    try: return rg_fp(positionen(p, fil)) if p.get("rg_anfrage_sig") and p["rg_anfrage_sig"] == sig(p, fil) else None
+    except Exception: return None
+def _rg_fehlt(p, now):
+    """Offene Anfrage ohne eigene Rückmeldung: liegt auch der Auftrag nicht mehr da, nach 2 Stunden sichtbar machen (wie rgApply in index.html)."""
+    if now - int(p["rg_anfrage"]) < 600000: return False
+    if meta("00_HUB/System/rechnungen/%s.json" % p["id"]):
+        if p.get("rg_anfrage_fehlt"): p["rg_anfrage_fehlt"] = None; p["geaendert"] = now; return True
+        return False
+    f = _betr(p.get("rg_anfrage_fehlt"))
+    if not f: p["rg_anfrage_fehlt"] = now; p["geaendert"] = now; return True
+    if now - f <= 2 * 3600000: return False
+    p.update(RG_FREI); p["rg_fehler"] = "Der Auftrag liegt nicht mehr beim Rechnungstool und es gibt keine Rückmeldung dazu – bitte im Rechnungstool prüfen und bei Bedarf neu anstossen."; p["rg_fehler_t"] = now; p["rg_auto_versuch"] = now; p["geaendert"] = now
+    if p.get("rechnung") == "angefordert": p["rechnung"] = "erstellt" if p.get("rechnung_nr") else None
+    RG_Z["unlesbar"] = RG_Z.get("unlesbar", 0) + 1; return True
 def _rg_eins(p, d, w, now, fil):
     changed = False
     # 0. Veraltete Fehlermeldung entfernen: Rechnung existiert schon, kein Auftrag offen
@@ -673,15 +852,14 @@ def _rg_eins(p, d, w, now, fil):
                 if p.get("rg_fehler") != t: p["rg_fehler"] = t; p["rg_fehler_t"] = now; p["geaendert"] = now; changed = True
                 RG_Z["unlesbar"] = RG_Z.get("unlesbar", 0) + 1
                 return changed
-            frei = dict(rg_anfrage=None, rg_art=None, rg_anfrage_sig=None, rg_anfrage_total=None, rg_anfrage_nr=None)
-            if e.get("job_id") == p["id"] and e.get("anfrage") in (None, ""):  # ohne Anfragezeit: sichtbar, nie endlos «wartet»
+            frei = RG_FREI
+            if e.get("job_id") in (None, p["id"]) and e.get("anfrage") in (None, ""):  # ohne Anfragezeit: sichtbar, nie endlos «wartet»
                 p.update(frei); p["rg_fehler"] = "Rückmeldung des Rechnungstools ohne Anfragezeit – nichts übernommen, bitte im Rechnungstool prüfen und bei Bedarf neu anstossen."; p["rg_fehler_t"] = now
                 if p.get("rechnung") == "angefordert": p["rechnung"] = "erstellt" if p.get("rechnung_nr") else None
                 p["geaendert"] = now; RG_Z["unlesbar"] = RG_Z.get("unlesbar", 0) + 1; return True
-            try: an_e = int(e.get("anfrage"))
-            except Exception: an_e = -1
-            if an_e < int(p["rg_anfrage"]): return changed  # ältere Rückmeldung: weiter warten
-            ok, grund, of, rg, fe_x = rg_pruefe({"id": p["id"], "anfrage": p["rg_anfrage"], "art": p.get("rg_art") or (e.get("art") if e.get("art") in RG_ARTEN else ""), "sig": p.get("rg_anfrage_sig"), "kunde": p.get("kunde"), "total": rg_soll(p, fil), "nr": p.get("rg_anfrage_nr")}, e)
+            an_e = _betr(e.get("anfrage"))
+            if an_e is None or an_e < int(p["rg_anfrage"]) - (1000 if e.get("rid") and p.get("rg_anfrage_rid") else 0): return _rg_fehlt(p, now) or changed  # ältere Rückmeldung: weiter warten
+            ok, grund, of, rg, fe_x = rg_pruefe({"id": p["id"], "anfrage": p["rg_anfrage"], "art": p.get("rg_art") or (e.get("art") if e.get("art") in RG_ARTEN else ""), "sig": p.get("rg_anfrage_sig"), "kunde": p.get("kunde"), "total": rg_soll(p, fil), "nr": p.get("rg_anfrage_nr"), "rid": p.get("rg_anfrage_rid"), "fp": _fp_soll(p, fil), "ofnr": p.get("rg_anfrage_of_nr"), "belegt": rg_belegt(d, p, not p.get("rg_anfrage_nr"))}, e)
             if not ok and grund == "andere" and now - int(p["rg_anfrage"]) < 48 * 3600000:  # fremde Rückmeldung: melden, weiter auf die eigene warten
                 ek = e.get("kunde"); key = json.dumps([e.get("anfrage"), e.get("art"), ek.get("name") if isinstance(ek, dict) else ek, e.get("nr"), (e.get("offerte") or {}).get("nr") if isinstance(e.get("offerte"), dict) else None], ensure_ascii=False)
                 if p.get("rg_fehler_key") != key:
@@ -699,16 +877,28 @@ def _rg_eins(p, d, w, now, fil):
             if of: p.update(offerte_nr=of["nr"], offerte_betrag=of["total"], offerte_pdf=of.get("pdf"), offerte_datum=of.get("datum"), offerte_gueltig=of.get("gueltig"), rg_sig_of=sg)
             if rg: p.update(rechnung="erstellt", rechnung_nr=rg["nr"], rechnung_betrag=rg["total"], rechnung_pdf=rg.get("pdf"), rechnung_datum=rg.get("datum"), rg_sig_rg=sg)
             elif p.get("rechnung") == "angefordert": p["rechnung"] = "erstellt" if p.get("rechnung_nr") else None
-            fe = list(fe_x) + [x for x in str(p.get("rg_fehler") or "").split(" · ") if x and ((art == "offerte" and x.startswith("Rechnung")) or (art == "rechnung" and x.startswith("Offerte")))]
+            fe = list(fe_x) + fe_rest(p.get("rg_fehler"), art)
             p["rg_fehler"] = " · ".join(fe)[:250] if fe else None; p["rg_fehler_t"] = now if fe else None; p["rg_fehler_key"] = None
-            p.update(frei); p["geaendert"] = now; changed = True; RG_Z["uebern"] += 1
+            p.update(frei); p["geaendert"] = now; changed = True
+            if of or rg: RG_Z["uebern"] += 1
+            if fe_x: RG_Z["unlesbar"] = RG_Z.get("unlesbar", 0) + 1  # (ganz oder teilweise) nicht übernommen: nie als Erfolg protokollieren
+        else: return _rg_fehlt(p, now) or changed
         return changed
     # 2. Neuer Kundenauftrag, alle Teile geslict -> Auftrag Offerte + Rechnung
     if p.get("offerte_nr") or p.get("rechnung_nr") or p.get("rg_auto_aus") or _erst(p) < RG_AB or not ready(p): return changed
     if now - int(p.get("geaendert") or 0) < 120000: return changed
     if p.get("rg_laeuft") and now - int(p["rg_laeuft"]) < 20 * 60000: return changed
     if p.get("rg_auto_versuch") and now - int(p["rg_auto_versuch"]) < 6 * 3600000: return changed
-    if meta("00_HUB/System/rechnungen/%s.json" % p["id"]): return changed
+    fj = os.path.join(w, "rgjob_%s.json" % re.sub(r"[^\w\-]", "_", p["id"])); mj = get("00_HUB/System/rechnungen/%s.json" % p["id"], fj)
+    if mj:  # wartender Auftrag: gehört er der Cloud und fehlt er nur im Hub (Hub-Stand wurde damals nicht gespeichert), wird er als offene Anfrage geführt
+        try: aj = json.loads(open(fj, encoding="utf-8-sig").read())
+        except Exception: aj = None
+        if isinstance(aj, dict) and aj.get("quelle") == "cloud" and not aj.get("abgebrochen") and not p.get("rg_anfrage") and aj.get("job_id") == p["id"]:
+            ka = aj.get("kunde"); ka = ka.get("name") if isinstance(ka, dict) else ka
+            if _kn(ka) == _kn(p["kunde"]) and aj.get("sig") == sig(p, fil) and aj.get("art") in RG_ARTEN and _betr(aj.get("anfrage")) is not None:
+                _rg_merk(p, aj, now); return True
+            if not rg_storno(w, "00_HUB/System/rechnungen/%s.json" % p["id"], aj, mj, "Projekt inzwischen geändert"): RG_Z["storno_fehler"] = RG_Z.get("storno_fehler", 0) + 1
+        return changed
     # Ergebnis eines früheren Auftrags liegt schon vor (Hub-Stand wurde damals nicht gespeichert): übernehmen statt neu bestellen
     fe0 = os.path.join(w, "rgalt_%s.json" % re.sub(r"[^\w\-]", "_", p["id"]))
     if get("00_HUB/System/rechnungen/erledigt/%s.ergebnis.json" % p["id"], fe0):
@@ -721,27 +911,28 @@ def _rg_eins(p, d, w, now, fil):
             return changed
         alte = ({b.get("rechnung_nr") for b in (p.get("belege_alt") or [])} | {b.get("offerte_nr") for b in (p.get("belege_alt") or [])}) - {None, ""}  # leere Nummern zählen nicht als archivierter Beleg
         k0 = (e0 or {}).get("kunde"); k0 = k0.get("name") if isinstance(k0, dict) else k0
-        beleg0 = bool(e0 and ((e0.get("ok") and e0.get("nr")) or e0.get("offerte")))
+        beleg0 = bool(e0 and (e0.get("nr") or e0.get("offerte"))); of0 = e0.get("offerte") if isinstance(e0.get("offerte"), dict) else {}; nrn = [x for x in (_nr(e0.get("nr")), _nr(of0.get("nr"))) if x]; alte = {str(x) for x in alte}
+        if beleg0 and nrn and all(x in alte for x in nrn): beleg0 = False; e0 = {"fehler": "archiviert"}  # Belege des früheren Kunden: schon archiviert, ein neuer Auftrag ist richtig
         if beleg0 and e0.get("art") not in RG_ARTEN and e0.get("job_id") == p["id"]:  # unbekannte/fehlende Belegart: nie selbst zur Anfrage machen
             t = "Rückmeldung des Rechnungstools mit unbekannter Belegart (%s) – nichts übernommen, kein neuer Auftrag, bitte im Rechnungstool prüfen." % str(e0.get("art"))[:20]
             if p.get("rg_fehler") != t: p["rg_fehler"] = t; p["rg_fehler_t"] = now; p["rg_auto_versuch"] = now; p["geaendert"] = now; changed = True
             RG_Z["unlesbar"] = RG_Z.get("unlesbar", 0) + 1; return changed
         if beleg0 and e0.get("anfrage") is not None and e0.get("job_id") == p["id"] and _kn(k0) == _kn(p["kunde"]) \
-                and e0.get("nr") not in alte and (e0.get("offerte") or {}).get("nr") not in alte:
-            p["rg_anfrage"] = int(e0["anfrage"]); p["rg_art"] = e0["art"]; p["rg_anfrage_sig"] = e0.get("sig") or "unbekannt"; p["geaendert"] = now; changed = True; return changed  # Art aus der Rückmeldung nur, wenn gültig; Betrag unbekannt -> Prüfung über Signatur/Kalkulation  # Stand der damaligen Anfrage unbekannt -> «geändert»-Hinweis statt stiller Übernahme
+                and _betr(e0.get("anfrage")) is not None and not any(x in alte for x in nrn):
+            p.update(RG_FREI); p["rg_anfrage_rid"] = e0.get("rid"); p["rg_anfrage_kunde"] = str(p["kunde"]).strip(); p["rg_anfrage"] = int(_betr(e0["anfrage"])); p["rg_art"] = e0["art"]; p["rg_anfrage_sig"] = e0.get("sig") or "unbekannt"; p["geaendert"] = now; changed = True; return changed  # Art aus der Rückmeldung nur, wenn gültig; Betrag unbekannt -> Prüfung über Signatur/Kalkulation  # Stand der damaligen Anfrage unbekannt -> «geändert»-Hinweis statt stiller Übernahme
         if isinstance(e0, dict) and not beleg0 and not e0.get("fehler") and not e0.get("offerte_fehler") and e0.get("job_id") in (None, p["id"]):  # Rückmeldung ohne Beleg und ohne Fehler ({} oder nur job_id): unklar – kein zweiter Auftrag
             t = "Rückmeldung des Rechnungstools ohne Beleg und ohne Fehlermeldung – kein neuer Auftrag, bitte im Rechnungstool prüfen."
             if p.get("rg_fehler") != t: p["rg_fehler"] = t; p["rg_fehler_t"] = now; p["rg_auto_versuch"] = now; p["geaendert"] = now; changed = True
             RG_Z["unlesbar"] = RG_Z.get("unlesbar", 0) + 1; return changed
-        if beleg0 and (e0.get("nr") not in alte and (e0.get("offerte") or {}).get("nr") not in alte):  # Beleg vorhanden, aber nicht eindeutig zuzuordnen: keinen zweiten Auftrag erzeugen
-            p["rg_fehler"] = "Rückmeldung des Rechnungstools konnte nicht eindeutig zugeordnet werden (Kunde oder Kennung fehlt) – kein neuer Auftrag, bitte im Rechnungstool prüfen."; p["rg_fehler_t"] = now; p["rg_auto_versuch"] = now; p["geaendert"] = now; changed = True; return changed
+        if beleg0:  # Beleg vorhanden, aber nicht eindeutig zuzuordnen (auch: nur einer von zweien schon archiviert): keinen zweiten Auftrag erzeugen
+            RG_Z["unlesbar"] = RG_Z.get("unlesbar", 0) + 1; p["rg_fehler"] = "Rückmeldung des Rechnungstools konnte nicht eindeutig zugeordnet werden (Kunde oder Kennung fehlt oder nur ein Teil der Belege gehört zum früheren Kunden) – kein neuer Auftrag, bitte im Rechnungstool prüfen."; p["rg_fehler_t"] = now; p["rg_auto_versuch"] = now; p["geaendert"] = now; changed = True; return changed
     adr = p.get("kunde_adresse") or {}
     if adr.get("fuer") and adr.get("fuer") != str(p["kunde"]).strip(): adr = {}  # Adresse gehört zu einem anderen Kunden
     try: pos = positionen(p, fil)
     except ValueError as x:
         p["rg_fehler"] = str(x)[:250]; p["rg_fehler_t"] = now; p["rg_auto_versuch"] = now; p["geaendert"] = now; changed = True; return changed
-    sg_now = sig(p, fil)
-    auftrag = {"job_id": p["id"], "art": "beide", "anfrage": now, "quelle": "cloud", "sig": sg_now, "kunde": {"name": str(p["kunde"]).strip(), **({k: adr[k] for k in ("strasse", "plzort") if adr.get(k)})},
+    sg_now = sig(p, fil); stempel = max(now - now % 1000, *[int(_betr(p.get(k)) or 0) // 1000 * 1000 + 1000 if p.get(k) else 0 for k in ("rg_letzte_anfrage", "rg_anfrage")]); rid = "cl" + os.urandom(8).hex()  # letzte Stellen 000 = Cloud, nie dieselbe Anfragezeit wie ein Gerät
+    auftrag = {"job_id": p["id"], "art": "beide", "anfrage": stempel, "rid": rid, "quelle": "cloud", "sig": sg_now, "kunde": {"name": str(p["kunde"]).strip(), **({k: adr[k] for k in ("strasse", "plzort") if adr.get(k)})},
                "betreff": p.get("name"), "positionen": pos, "rabatt": None, **({} if adr.get("strasse") else {"nur_bekannt": True})}
     f = os.path.join(w, "auftrag_%d.json" % RG_Z["neu"])
     json.dump(auftrag, open(f, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
@@ -752,8 +943,7 @@ def _rg_eins(p, d, w, now, fil):
         if str(x) == "geändert": return changed  # gleichzeitig angelegt (409): den fremden Auftrag stehen lassen
         raise
     RG_JOBS.append((rel_j, auftrag))
-    p["rg_anfrage"] = now; p["rg_art"] = "beide"; p["rg_anfrage_sig"] = sg_now; p["rg_anfrage_total"] = round(sum(round(float(r["preis"]) * 100) * float(r["menge"]) for r in pos) / 100, 2); p["rg_anfrage_nr"] = None; p["rg_letzte_anfrage"] = now
-    p["rg_auto_versuch"] = now; p["geaendert"] = now; changed = True; RG_Z["neu"] += 1
+    _rg_merk(p, auftrag, now); changed = True; RG_Z["neu"] += 1
     return changed
 
 
@@ -796,18 +986,27 @@ def main():
     if extra: cmd += ["--extra"] + [p for _, _, p in extra]
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode != 0: die("hub_sync.py Fehler")
+    try:  # Zahlen mit Dezimalkomma aus Excel überall als Zahl
+        with open(os.path.join(out, "hub-daten.json"), encoding="utf-8-sig") as f0: hn = json.load(f0)
+        with open(P("hub-daten.json"), encoding="utf-8-sig") as f0: ha = json.load(f0)
+        if isinstance(hn, dict) and norm_zahlen(hn, ha if isinstance(ha, dict) else None):
+            with open(os.path.join(out, "hub-daten.json"), "w", encoding="utf-8") as f0: json.dump(hn, f0, ensure_ascii=False, indent=1)
+    except Exception: pass  # ungültiges JSON meldet die Prüfung danach
     hv = hub_voll(P("hub-daten.json"), os.path.join(out, "hub-daten.json"))
     if hv:  # unvollständiges oder kaputtes Ergebnis: nichts hochladen (nie einen vollständigen Stand ersetzen)
         log({"zeit": datetime.now(timezone.utc).isoformat(), "ok": False, "text": "Listen-Abgleich lieferte ein unvollständiges Ergebnis (%s) – nichts hochgeladen" % hv, **({"backup": BK} if BK else {})}); print("FEHLER: Ergebnis unvollständig – nichts hochgeladen"); return
-    bericht = open(os.path.join(out, "bericht.txt"), encoding="utf-8").read() if os.path.exists(os.path.join(out, "bericht.txt")) else ""
+    try: bericht = open(os.path.join(out, "bericht.txt"), encoding="utf-8").read() if os.path.exists(os.path.join(out, "bericht.txt")) else ""
+    except Exception: bericht = "FEHLER Bericht nicht lesbar"
+    if "FEHLER" in bericht:  # gemeldeter Listenfehler: wie die Hauptapp nichts hochladen
+        log({"zeit": datetime.now(timezone.utc).isoformat(), "ok": False, "text": "Listen-Abgleich mit Fehler – nichts hochgeladen, der nächste Lauf versucht es nochmals", **({"backup": BK} if BK else {})}); print("FEHLER: Listen-Abgleich – nichts hochgeladen"); return
     rg_err = None
     try: _, rg_neu, rg_ue = rg_step(w, os.path.join(out, "hub-daten.json"))
     except Exception as e: rg_neu = rg_ue = 0; rg_err = type(e).__name__; print("Hinweis: Offerte/Rechnung übersprungen (%s)" % rg_err)
-    up = 0
-    def up1(rel, src, local, m):
+    up = 0; fehler = ""
+    def up1(rel, src, local, m, hilf=False):
         nonlocal up
         if not os.path.exists(src) or (local and same(src, local)): return
-        put(rel, src, m.get("eTag") if m else None, frei=not m); up += 1  # Listen/Excel nur mit Version; Standdateien sind eigene Hilfsdateien
+        put(rel, src, m.get("eTag") if m else None, **({"frei": True} if hilf else {} if m else {"neu": True})); up += 1  # Listen/Excel nur mit Version, fehlende nur neu anlegen (nie über eine inzwischen erstellte Datei); Standdateien sind eigene Hilfsdateien
     try:
         def norm(f):
             try: d = json.load(open(f, encoding="utf-8")); d.pop("gespeichert", None); return json.dumps(d, sort_keys=True, ensure_ascii=False)
@@ -815,28 +1014,33 @@ def main():
         if norm(os.path.join(out, "hub-daten.json")) != norm(P("hub-daten.json")):
             put("00_HUB/hub-daten.json", os.path.join(out, "hub-daten.json"), M["hub"].get("eTag")); up += 1
         if M["xlsx"]: up1("01_Material/Materialbestand.xlsx", os.path.join(out, "Materialbestand.xlsx"), P("Materialbestand.xlsx"), M["xlsx"])
-        up1("00_HUB/System/excel_stand.json", os.path.join(out, "excel_stand.json"), P("excel_stand.json"), None)
-        up1("00_HUB/System/journal_stand.json", os.path.join(out, "journal_stand.json"), P("journal_stand.json"), None)
-        up1("00_HUB/System/listen_stand.json", os.path.join(out, "listen_stand.json"), P("listen_stand.json"), None)
+        up1("00_HUB/System/excel_stand.json", os.path.join(out, "excel_stand.json"), P("excel_stand.json"), None, True)
         for n, m in lists.items():
             up1("00_HUB/Listen/" + n, os.path.join(out, "Listen", n), os.path.join(L, n), m)
+        up1("00_HUB/System/listen_stand.json", os.path.join(out, "listen_stand.json"), P("listen_stand.json"), None, True)  # erst nach allen Listen: scheitert eine Liste, bleibt der alte Stand und der nächste Lauf prüft sie nochmals
         ju = os.path.join(out, "journal_updates.json")
         if os.path.exists(ju):
             neu = json.load(open(ju, encoding="utf-8"))
             if neu:
-                cur = os.path.join(w, "ju_cur.json"); alt = []
-                if get("00_HUB/System/rechnungen/journal_updates.json", cur):
-                    try: alt = json.load(open(cur, encoding="utf-8"))
-                    except Exception: alt = []
-                alt = alt if isinstance(alt, list) else []
-                byk = {}
-                for e in alt + neu:
-                    k = str(e.get("nr")) if isinstance(e, dict) and e.get("nr") else json.dumps(e, sort_keys=True)
-                    byk[k] = {**byk.get(k, {}), **e} if isinstance(e, dict) else e
-                merged = list(byk.values())
-                if json.dumps(merged, sort_keys=True) != json.dumps(alt, sort_keys=True):
+                rj = "00_HUB/System/rechnungen/journal_updates.json"; jok = False
+                for _ in range(3):  # nur mit Version ersetzen; bei gleichzeitiger Änderung neu lesen und zusammenführen
+                    cur = os.path.join(w, "ju_cur.json"); alt = []; mj = get(rj, cur)
+                    if mj:
+                        try: alt = json.load(open(cur, encoding="utf-8-sig"))
+                        except Exception: alt = None
+                        if not isinstance(alt, list): break  # beschädigt: nie überschreiben, sichtbar melden
+                    byk = {}
+                    for e in alt + neu:
+                        k = json.dumps([str(e.get("nr")), str(e.get("kunde") or "").strip()]) if isinstance(e, dict) and e.get("nr") else json.dumps(e, sort_keys=True)
+                        byk[k] = {**byk.get(k, {}), **e} if isinstance(e, dict) else e
+                    merged = list(byk.values())
+                    if json.dumps(merged, sort_keys=True) == json.dumps(alt, sort_keys=True): jok = True; break
                     json.dump(merged, open(ju, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-                    put("00_HUB/System/rechnungen/journal_updates.json", ju, frei=True); up += 1
+                    try: put(rj, ju, mj.get("eTag") if mj else None, **({} if mj else {"neu": True})); up += 1; jok = True; break
+                    except RuntimeError as e:
+                        if str(e) not in ("geändert", "ohne Versionskennung"): raise
+                if not jok: fehler = "Bezahlt-Angaben fürs Rechnungsjournal nicht gespeichert (%s) – nichts überschrieben, bitte journal_updates.json prüfen" % ("Datei beschädigt" if not isinstance(alt, list) else "gleichzeitig geändert")
+        if not fehler: up1("00_HUB/System/journal_stand.json", os.path.join(out, "journal_stand.json"), P("journal_stand.json"), None, True)  # erst nach den Bezahlt-Angaben
     except RuntimeError as e:
         if not up: rg_zurueck(w)  # Hub-Stand nicht gespeichert: neue Rechnungsaufträge dieses Laufs gelten nicht
         log({"zeit": datetime.now(timezone.utc).isoformat(), "ok": False, "text": "Datei wurde während des Abgleichs geändert – nächster Lauf holt es nach" if str(e) == "geändert" else ("OneDrive meldete keine Versionskennung – nicht überschrieben, nächster Lauf holt es nach" if str(e) == "ohne Versionskennung" else "Upload-Fehler")})
@@ -847,8 +1051,8 @@ def main():
         if dz:
             for nm, iid, _ in extra:
                 S.patch("https://graph.microsoft.com/v1.0/me/drive/items/" + iid, json={"parentReference": {"id": dz["id"]}, "name": nm.replace(".json", "_%d.json" % int(time.time()))}, timeout=30)
-    fehler = "Listen-Abgleich FEHLER" in bericht
-    txt = "; ".join(t for t in ["Listen-Abgleich mit Fehler" if fehler else "", "" if bk_ok else str(BK), ("Offerte/Rechnung: Fehler (%s) – nächster Lauf versucht es nochmals" % rg_err) if rg_err else "", ("Offerte/Rechnung: OneDrive bei %d Auftrag/Aufträgen nicht lesbar – nächster Lauf" % len(RG_UNKLAR)) if RG_UNKLAR else "", ("Offerte/Rechnung: %d Rückmeldung(en) unlesbar oder nicht passend – im Hub als Fehler markiert" % (globals().get("RG_Z") or {}).get("unlesbar", 0)) if (globals().get("RG_Z") or {}).get("unlesbar") else "", ("Offerte/Rechnung: %d Auftrag/Aufträge konnten nicht zurückgezogen werden – bitte im Rechnungsordner prüfen" % (globals().get("RG_Z") or {}).get("storno_fehler", 0)) if (globals().get("RG_Z") or {}).get("storno_fehler") else ""] if t) or "ok"
+    # fehler: sichtbarer Text aus dem Hochladen oder leer
+    txt = "; ".join(t for t in [str(fehler) if fehler else "", "" if bk_ok else str(BK), ("Offerte/Rechnung: Fehler (%s) – nächster Lauf versucht es nochmals" % rg_err) if rg_err else "", ("Offerte/Rechnung: OneDrive bei %d Auftrag/Aufträgen nicht lesbar – nächster Lauf" % len(RG_UNKLAR)) if RG_UNKLAR else "", ("Offerte/Rechnung: %d Rückmeldung(en) unlesbar, nicht passend oder mit Fehler – im Hub als Fehler markiert" % (globals().get("RG_Z") or {}).get("unlesbar", 0)) if (globals().get("RG_Z") or {}).get("unlesbar") else "", ("Offerte/Rechnung: %d Auftrag/Aufträge konnten nicht zurückgezogen werden – bitte im Rechnungsordner prüfen" % (globals().get("RG_Z") or {}).get("storno_fehler", 0)) if (globals().get("RG_Z") or {}).get("storno_fehler") else ""] if t) or "ok"
     log({"zeit": datetime.now(timezone.utc).isoformat(), "ok": not fehler and bk_ok and not rg_err and not RG_UNKLAR and not (globals().get("RG_Z") or {}).get("unlesbar") and not (globals().get("RG_Z") or {}).get("storno_fehler"), "hochgeladen": up, "konfliktkopien": len(extra), **({"rechnungsauftraege": rg_neu} if rg_neu else {}), **({"rechnungen_uebernommen": rg_ue} if rg_ue else {}), "text": txt, **({"backup": BK} if BK else {})})
     try: pm = push_step()
     except Exception: pm = "Mitteilungen: Fehler"
