@@ -1088,7 +1088,17 @@ def _rg_eins(p, d, w, now, fil):
     return changed
 
 
+VT_LAUF = {"t": ""}  # Text des letzten Verteilens fürs Protokoll
 def main():
+    VT_LAUF = globals().setdefault("VT_LAUF", {"t": ""})
+    def verteilen_step(aktiv):
+        """Eingaben und Dateien aus 00_EINGANG in die Projektordner verteilen (verteilen.py). Stört den übrigen Abgleich nie."""
+        if "__file__" not in globals() or getattr(os, "environ", {}).get("OHNE_VERTEILEN"): VT_LAUF["t"] = ""; return ""  # nur ältere Prüfstände, die den Baustein nicht kennen
+        try:
+            import verteilen
+            VT_LAUF["t"] = str(verteilen.lauf(sys.modules[__name__], aktiv) or "")
+        except Exception as e: VT_LAUF["t"] = "" if isinstance(e, ImportError) and not getattr(os, "environ", {}).get("GITHUB_ACTIONS") else "FEHLER Verteilen (%s)" % type(e).__name__  # auf GitHub ist ein fehlender Baustein immer ein Fehler
+        return VT_LAUF["t"]
     token()
     try: BK = backup()
     except Exception: BK = "FEHLER Sicherung fehlgeschlagen"
@@ -1100,8 +1110,11 @@ def main():
         try:
             hbj = json.load(open(hb, encoding="utf-8-sig"))
             if str(hbj.get("geraet", "")).startswith("Windows-App") and time.time() * 1000 - hbj.get("laptop", 0) < 20 * 60000:
-                log({"zeit": datetime.now(timezone.utc).isoformat(), "ok": bk_ok, "uebersprungen": True, "text": "übersprungen – Windows-App aktiv" + ("" if bk_ok else " · " + BK), **({"backup": BK} if BK else {})}); print("OK (Windows-App aktiv, übersprungen)"); return
+                VT = verteilen_step(True)  # Projektordner und Verteilen laufen auch, wenn die Windows-App offen ist
+                if VT.startswith("FEHLER"): bk_ok = False; BK = "; ".join(x for x in (VT, str(BK or "")) if x)
+                log({"zeit": datetime.now(timezone.utc).isoformat(), "ok": bk_ok, "uebersprungen": True, "text": "übersprungen – Windows-App aktiv" + ("" if bk_ok else " · " + BK) + (" · " + VT if VT and bk_ok else ""), **({"backup": BK} if BK else {})}); print("OK (Windows-App aktiv, übersprungen)"); return
         except Exception: pass
+    verteilen_step(False)
     files = {"hub": ("00_HUB/hub-daten.json", "hub-daten.json"), "xlsx": ("01_Material/Materialbestand.xlsx", "Materialbestand.xlsx"),
              "stand": ("00_HUB/System/excel_stand.json", "excel_stand.json"), "journal": ("00_HUB/System/journal.json", "journal.json"),
              "jstand": ("00_HUB/System/journal_stand.json", "journal_stand.json"), "lstand": ("00_HUB/System/listen_stand.json", "listen_stand.json")}
@@ -1143,6 +1156,11 @@ def main():
     if not bericht.strip(): bericht = "FEHLER Bericht leer"
     if re.search("fehler", bericht, re.I):  # gemeldeter Listenfehler: wie die Hauptapp nichts hochladen
         log({"zeit": datetime.now(timezone.utc).isoformat(), "ok": False, "text": "Listen-Abgleich mit Fehler – nichts hochgeladen, der nächste Lauf versucht es nochmals", **({"backup": BK} if BK else {})}); print("FEHLER: Listen-Abgleich – nichts hochgeladen"); return
+    try:  # Teile im Excel nicht eindeutig zuzuordnen: im Protokoll nennen, damit die Änderung nicht still wegfällt
+        uk = re.findall(r"Teile von \[(.+?)\] nicht übernommen", bericht); nm = {str(x.get("id")): str(x.get("name") or "") for x in json.load(open(os.path.join(out, "hub-daten.json"), encoding="utf-8-sig")).get("projects") or []} if uk else {}
+        uk = "Projekte.xlsx: Teile von %s nicht übernommen, weil nicht eindeutig ist, welche Zeile welches Teil ist – bitte im Hub ändern" % ", ".join("«%s»" % (nm.get(i) or i)[:40] for i in uk) if uk else ""
+    except Exception: uk = ""
+    globals()["TEILE_UNKLAR"] = uk
     rg_err = None
     try: _, rg_neu, rg_ue = rg_step(w, os.path.join(out, "hub-daten.json"))
     except Exception as e: rg_neu = rg_ue = 0; rg_err = type(e).__name__; print("Hinweis: Offerte/Rechnung übersprungen (%s)" % rg_err)
@@ -1206,8 +1224,8 @@ def main():
             for nm, iid, _ in extra:
                 S.patch("https://graph.microsoft.com/v1.0/me/drive/items/" + iid, json={"parentReference": {"id": dz["id"]}, "name": nm.replace(".json", "_%d.json" % int(time.time()))}, timeout=30)
     # fehler: sichtbarer Text aus dem Hochladen oder leer
-    txt = "; ".join(t for t in [str(fehler) if fehler else "", "" if bk_ok else str(BK), ("Offerte/Rechnung: Fehler (%s) – nächster Lauf versucht es nochmals" % rg_err) if rg_err else "", ("Offerte/Rechnung: OneDrive bei %d Auftrag/Aufträgen nicht lesbar – nächster Lauf" % len(RG_UNKLAR)) if RG_UNKLAR else "", ("Offerte/Rechnung: %d Rückmeldung(en) unlesbar, nicht passend oder mit Fehler – im Hub als Fehler markiert" % (globals().get("RG_Z") or {}).get("unlesbar", 0)) if (globals().get("RG_Z") or {}).get("unlesbar") else "", ("Offerte/Rechnung: %d Auftrag/Aufträge konnten nicht zurückgezogen werden – bitte im Rechnungsordner prüfen" % (globals().get("RG_Z") or {}).get("storno_fehler", 0)) if (globals().get("RG_Z") or {}).get("storno_fehler") else ""] if t) or "ok"
-    log({"zeit": datetime.now(timezone.utc).isoformat(), "ok": not fehler and bk_ok and not rg_err and not RG_UNKLAR and not (globals().get("RG_Z") or {}).get("unlesbar") and not (globals().get("RG_Z") or {}).get("storno_fehler"), "hochgeladen": up, "konfliktkopien": len(extra), **({"rechnungsauftraege": rg_neu} if rg_neu else {}), **({"rechnungen_uebernommen": rg_ue} if rg_ue else {}), "text": txt, **({"backup": BK} if BK else {})})
+    txt = "; ".join(t for t in [str(fehler) if fehler else "", str(globals().get("TEILE_UNKLAR") or ""), (globals().get("VT_LAUF") or {}).get("t", ""), "" if bk_ok else str(BK), ("Offerte/Rechnung: Fehler (%s) – nächster Lauf versucht es nochmals" % rg_err) if rg_err else "", ("Offerte/Rechnung: OneDrive bei %d Auftrag/Aufträgen nicht lesbar – nächster Lauf" % len(RG_UNKLAR)) if RG_UNKLAR else "", ("Offerte/Rechnung: %d Rückmeldung(en) unlesbar, nicht passend oder mit Fehler – im Hub als Fehler markiert" % (globals().get("RG_Z") or {}).get("unlesbar", 0)) if (globals().get("RG_Z") or {}).get("unlesbar") else "", ("Offerte/Rechnung: %d Auftrag/Aufträge konnten nicht zurückgezogen werden – bitte im Rechnungsordner prüfen" % (globals().get("RG_Z") or {}).get("storno_fehler", 0)) if (globals().get("RG_Z") or {}).get("storno_fehler") else ""] if t) or "ok"
+    log({"zeit": datetime.now(timezone.utc).isoformat(), "ok": not fehler and bk_ok and not str((globals().get("VT_LAUF") or {}).get("t", "")).startswith("FEHLER") and not rg_err and not RG_UNKLAR and not (globals().get("RG_Z") or {}).get("unlesbar") and not (globals().get("RG_Z") or {}).get("storno_fehler"), "hochgeladen": up, "konfliktkopien": len(extra), **({"rechnungsauftraege": rg_neu} if rg_neu else {}), **({"rechnungen_uebernommen": rg_ue} if rg_ue else {}), "text": txt, **({"backup": BK} if BK else {})})
     try: pm = push_step()
     except Exception: pm = "Mitteilungen: Fehler"
     if pm and (str(pm).startswith("Mitteilungen: Fehler") or str(pm).startswith("Mitteilungen: übersprungen")):  # Versand gescheitert oder unklar: eigener roter Eintrag, damit der Lauf nicht grün erscheint
