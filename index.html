@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script>/* App-Installation der Web-App (Edge/Chrome/Handy) */(function(){if(!/\.github\.io$/.test(location.hostname))return;var a=function(r,h,x){var l=document.createElement('link');l.rel=r;l.href=h;if(x)l.sizes=x;document.head.appendChild(l)};a('manifest','manifest.webmanifest');a('apple-touch-icon','icon-192.png');var m=document.createElement('meta');m.name='theme-color';m.content='#102d54';document.head.appendChild(m);window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__pwa=e;var b=document.getElementById('b-pwa');if(b)b.hidden=false});if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})})();</script>
 <script>try{var th=localStorage.getItem('hub-theme');if(th==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
-<script>/* Web-App: neuere Version von OneDrive verwenden */(function(){try{var own='202612240615';if(!/(\.github\.io|^localhost)$/.test(location.hostname))return;var v=localStorage.getItem('hub-od-ver'),h=localStorage.getItem('hub-od-html');var tr=sessionStorage.getItem('hub-od-try')||'',ok=sessionStorage.getItem('hub-od-ok');var n=tr.split(':')[0]===v?+(tr.split(':')[1]||0):0;if(h&&v&&v>own&&(ok===v||n<1)){sessionStorage.setItem('hub-od-try',v+':'+(n+1));document.write('<plaintext hidden>');setTimeout(function(){document.open();document.write(h);document.close()},0)}}catch(e){}})();</script>
+<script>/* Web-App: neuere Version von OneDrive verwenden */(function(){try{var own='202612241235';if(!/(\.github\.io|^localhost)$/.test(location.hostname))return;var v=localStorage.getItem('hub-od-ver'),h=localStorage.getItem('hub-od-html');var tr=sessionStorage.getItem('hub-od-try')||'',ok=sessionStorage.getItem('hub-od-ok');var n=tr.split(':')[0]===v?+(tr.split(':')[1]||0):0;if(h&&v&&v>own&&(ok===v||n<1)){sessionStorage.setItem('hub-od-try',v+':'+(n+1));document.write('<plaintext hidden>');setTimeout(function(){document.open();document.write(h);document.close()},0)}}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kurz Konstruktion · Konstruktions-Hub</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 1024 1024%27%3E%3Crect width=%271024%27 height=%271024%27 rx=%27200%27 fill=%27%23102d54%27/%3E%3Cpolygon points=%27484,216 510,526 225,669%27 fill=%27%238fc4f0%27/%3E%3Cpolygon points=%27540,216 799,669 566,527%27 fill=%27%23fff%27/%3E%3Cpolygon points=%27538,576 772,718 254,718%27 fill=%27%235d9fd4%27/%3E%3C/svg%3E">
@@ -37,6 +37,7 @@ button.slot{font:inherit;color:inherit;cursor:pointer;text-align:center}button.s
 .stcmp_a{position:absolute;inset:0;width:50%;overflow:hidden;border-right:2px solid var(--baby)}
 .stcmp_a img{width:auto;height:100%;max-width:none}
 .stcmp_h{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--baby);color:#0b1d2c;font:700 12px var(--mono);border-radius:20px;padding:7px 10px;pointer-events:none;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+.bildkn{position:absolute;right:12px;top:12px;font:600 12px var(--mono);background:rgba(15,16,19,.72);backdrop-filter:blur(6px);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:8px 12px;cursor:pointer;min-height:36px}.bildkn:hover{border-color:var(--baby)}.stnow.noimg .bildkn{position:static;margin:10px 12px 0}.bildz{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 16px}.bilddlg{max-width:680px}.bilddlg canvas{width:100%;height:auto;display:block;border-radius:10px;background:#111;touch-action:none;cursor:grab}.bilddlg .r{flex-wrap:wrap}.bilddlg label.zg{flex-direction:row;align-items:center;gap:10px}.bilddlg label.zg input[type=checkbox]{width:18px;height:18px;flex:none}
 .stcmp input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
 .stlbl{position:absolute;top:12px;font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;background:rgba(20,21,25,.78);border:1px solid var(--line);padding:5px 9px;border-radius:6px;pointer-events:none}
 .stlbl.l{left:12px}.stlbl.r{right:12px;color:var(--baby)}
@@ -309,7 +310,7 @@ form.add textarea{grid-column:1/-1}
  <section class="view" id="v-start">
   <div class="shero">
    <div class="sbrand"><svg class="kmark big" viewBox="120 120 790 700" aria-hidden="true"><polygon points="474,132 509,547 129,737" fill="#8fc4f0"/><polygon points="549,132 894,738 584,548" fill="#2a5f9e"/><polygon points="547,612 858,802 167,802" fill="#57606a"/></svg><div><div class="sw1 br1">KURZ</div><div class="sw2"><span class="br2">KONSTRUKTION</span> · KONSTRUKTIONS-HUB</div></div></div>
-   <figure class="sfig"><img id="s_img" alt="Druckerstation – Ist-Zustand"><figcaption><span class="dot"></span>Bambi · Bambu Lab P2S + AMS 2 Pro</figcaption></figure>
+   <figure class="sfig"><img id="s_img" alt="Druckerstation – Ist-Zustand"><figcaption><span class="dot"></span>Bambi · Bambu Lab P2S + AMS 2 Pro</figcaption><button type="button" class="bildkn" data-bild="start" title="Bild der Startseite ändern" aria-label="Bild der Startseite ändern">🖼 Ändern</button></figure>
    <div id="s_ampel"></div>
    <div class="sfacts" id="s_facts"></div>
    <div class="sgo"><a href="#dashboard">Dashboard →</a><a href="#projekte">Projekte</a><a href="#auftraege">Aufträge</a><a href="#filament">Filament</a><a href="#station">Station</a><button type="button" class="sname" id="s_name" title="Firmennamen ändern">Name ändern</button></div>
@@ -457,7 +458,7 @@ form.add textarea{grid-column:1/-1}
 
   <figure class="stnow" id="st_now">
    <img id="st_img_now" alt="Arbeitsplatz heute (Ist-Zustand)">
-   <figcaption><span class="stnow_t">Ist-Zustand</span><div class="stams" id="st_ams"></div></figcaption>
+   <button type="button" class="bildkn" data-bild="now" title="Bild vom Ist-Zustand ändern" aria-label="Bild vom Ist-Zustand ändern">🖼 Ändern</button><figcaption><span class="stnow_t">Ist-Zustand</span><div class="stams" id="st_ams"></div></figcaption>
   </figure>
   <h3 class="stcmp_t">Vorher / Nachher <span class="meta">– Regler ziehen</span></h3>
   <div class="stcmp" id="st_cmp">
@@ -467,6 +468,7 @@ form.add textarea{grid-column:1/-1}
    <span class="stlbl l">Heute</span><span class="stlbl r">Optimiert</span>
    <input type="range" min="0" max="100" value="50" id="st_cmp_r" aria-label="Vorher/Nachher verschieben">
   </div>
+  <div class="bildz"><button type="button" class="btn alt sm" data-bild="ist">🖼 Bild «Heute» ändern</button><button type="button" class="btn alt sm" data-bild="opt">🖼 Bild «Optimiert» ändern</button></div>
 
   <div class="stseg" role="tablist" id="st_seg">
    <button data-s="plan" class="on">Umsetzungsplan</button><button data-s="opt">Optimierungen</button><button data-s="druck">Druckteile</button><button data-s="kauf">Einkauf</button><button data-s="bilder">Bilder</button>
@@ -685,7 +687,7 @@ const BASE_PARENT='C:\\Users\\d-kur\\OneDrive\\Dokumente\\Privat\\Dokumente\\Hob
 const DATAFILE='00_HUB\\hub-daten.json';
 const MS_CLIENT_ID='4dff5c63-70fe-48f3-a39b-67a345816937'; // Azure App-Registrierung (Web-App-Modus)
 const GRAPH_CAND=['Konstruktions-Hub','3d druck'].flatMap(n=>{const r='/Privat/Dokumente/Hobby/'+n+'/00_HUB/hub-daten.json';return['/me/drive/special/documents:'+r,'/me/drive/root:/Dokumente'+r,'/me/drive/root:/Documents'+r]});
-const APP_VER='202612240615';try{if(localStorage.getItem('hub-od-ver')===APP_VER)setTimeout(()=>{try{sessionStorage.setItem('hub-od-ok',APP_VER)}catch(e){}},4000)}catch(e){}
+const APP_VER='202612241235';try{if(localStorage.getItem('hub-od-ver')===APP_VER)setTimeout(()=>{try{sessionStorage.setItem('hub-od-ok',APP_VER)}catch(e){}},4000)}catch(e){}
 let GRAPH_PATH=null;
 const AREAS=[['11_Projekte','Projekte'],['06_Slices','Slices'],['04_Konstruktionen','Konstruktionen'],['02_Kundenauftraege','Kundenaufträge'],['05_Modelle','Modelle'],['08_Testdrucke_Kalibrierung','Testdrucke'],['slices','slices (alt)'],['DESIGNS','DESIGNS (alt)'],['Bestellungen','Bestellungen (alt)']];
 const EXT=/\.(3mf|stl|step|stp|obj|gcode|ipt|iam)$/i;
@@ -838,7 +840,7 @@ async function add(coll,doc,msg){
 /* ---------- Startseite & Marke ---------- */
 function brandGet(){try{const b=JSON.parse(localStorage.getItem('hub-brand')||'null');if(b&&b.a)return b}catch(e){}return{a:'KURZ',b:'KONSTRUKTION'}}
 function brandApply(){const b=brandGet();document.querySelectorAll('.br1').forEach(e=>e.textContent=b.a);document.querySelectorAll('.br2').forEach(e=>e.textContent=b.b);document.title=(b.a+' '+b.b).replace(/\b(\p{L})(\p{L}*)/gu,(m,x,y)=>x+y.toLowerCase())+' · Konstruktions-Hub'}
-function startImg(){return (typeof ST_IMG!=='undefined'&&(ST_IMG.now||ST_IMG.ist))||''}
+function startImg(){return typeof bildUrl==='function'?bildUrl('start'):(typeof ST_IMG!=='undefined'&&(ST_IMG.now||ST_IMG.ist))||''}
 const dataOk=()=>{try{return MODE==='db'?!!(db&&(ready===true||loaded===true||+loaded>=Object.keys(C).length+1)):MODE==='graph'?GREAD_OK>0:true}catch(e){return false}}; /* alle Quellen geladen, nicht nur eine */ // erst nach dem ersten fehlerfreien Laden gelten Aussagen wie «alles bezahlt»
 function startFacts(){
  if(!$('s_facts'))return;if(!dataOk()){$('s_facts').innerHTML='<span class="meta">⏳ Daten werden geladen'+(MODE==='graph'&&!GREAD_OK?' – oben mit Microsoft anmelden':'')+' …</span>';return}const p=S.printer||{};const hints=p.hints||[];const wd=live(S.wart||[]).filter(m=>mdue(m)<=0).length;
@@ -1208,7 +1210,7 @@ async function openFile(f,si){
 }
 $('dq').oninput=drawFiles;$('dk').onchange=drawFiles;$('b-rescan').onclick=()=>{rescan();dneuLad().catch(()=>{});belLad()};
 
-function all(){try{tarifUI()}catch(e){}setTimeout(()=>{try{kundenUI()}catch(e){}},0);try{plausiSoon()}catch(e){}try{verCheck()}catch(e){}try{statusLine()}catch(e){}try{ampel()}catch(e){}try{eingabe()}catch(e){console.error(e)}try{if(typeof kiCur!=='undefined'){if(CHAT_KI.includes(kiCur))clRender();else if(kiCur==='meshy')msRender();else if(kiCur==='kosten')kkRender()}}catch(e){console.error(e)}try{startFacts();startView(true);addLists()}catch(e){console.error(e)}try{station()}catch(e){console.error(e)}invoices();finanzen();try{dashboard()}catch(e){console.error(e)}head();overview();filament();equipment();purchases();jobs();projects();maintenance();if(ready){scheduleRecon();if(!S.wart.length)seedMaint()}}
+function all(){try{if(typeof bildLad==='function')bildLad().catch(()=>{})}catch(e){}try{tarifUI()}catch(e){}setTimeout(()=>{try{kundenUI()}catch(e){}},0);try{plausiSoon()}catch(e){}try{verCheck()}catch(e){}try{statusLine()}catch(e){}try{ampel()}catch(e){}try{eingabe()}catch(e){console.error(e)}try{if(typeof kiCur!=='undefined'){if(CHAT_KI.includes(kiCur))clRender();else if(kiCur==='meshy')msRender();else if(kiCur==='kosten')kkRender()}}catch(e){console.error(e)}try{startFacts();startView(true);addLists()}catch(e){console.error(e)}try{station()}catch(e){console.error(e)}invoices();finanzen();try{dashboard()}catch(e){console.error(e)}head();overview();filament();equipment();purchases();jobs();projects();maintenance();if(ready){scheduleRecon();if(!S.wart.length)seedMaint()}}
 function focusSpool(id){$('fq').value='';$('fs').value='';filament();const r=$('sp-'+id);if(!r)return toast('Spule '+id+' nicht gefunden');r.scrollIntoView({block:'center'});r.style.borderColor='var(--baby)';$('g-'+id)?.focus();setTimeout(()=>qrBook(id),250)}
 // QR-Etikett gescannt: offene Teile, die mit dieser Spule gedruckt werden können, direkt «+1 gedruckt» – Filament wird von genau dieser Spule abgebucht
 function qrBook(id){const f=live(S.fil).find(z=>z.id===id);if(!f||f.status==='Leer')return;const L=[];
@@ -3059,7 +3061,7 @@ function plausi(){const P=[],w=(t,l)=>{if(l.length)P.push([t,l])};
  w('Spulen leer, aber nicht als «Leer» markiert',live(S.fil).filter(f=>f.rest!=null&&+f.rest<=0&&f.status!=='Leer').map(f=>[f.material,f.farbe].join(' ')));
  w('Mehr gedruckt als bestellt',live(S.proj).flatMap(p=>(p.positionen||[]).filter(x=>(+x.gedruckt||0)>(+x.anzahl||1)).map(x=>p.name+' · '+x.teil+' ('+x.gedruckt+'/'+(x.anzahl||1)+')')));
  w('Kundenaufträge mit Teilen ohne Gramm',live(S.proj).filter(p=>(p.typ==='Kundenauftrag'||p.kunde)&&p.status!=='fertig'&&(p.positionen||[]).some(x=>!(+x.gramm>0))).map(p=>p.name));
- w('Aufträge mit mehr als 12 Teilen (Rechnungstool fasst 12)',live(S.proj).filter(p=>(p.positionen||[]).length>12).map(p=>p.name));
+ w('Aufträge mit mehr als 12 Teilen (Rechnungstool fasst 12)',live(S.proj).filter(p=>(p.typ==='Kundenauftrag'||p.kunde)&&(p.positionen||[]).length>12).map(p=>p.name));
  const nrs={};live(S.inv).forEach(i=>{if(i.nr)nrs[i.nr]=(nrs[i.nr]||0)+1});w('Rechnungsnummer doppelt',Object.entries(nrs).filter(([,n])=>n>1).map(([k,n])=>k+' ('+n+'×)'));
  w('Rechnungen ohne Betrag',live(S.inv).filter(i=>!(+i.betrag>0)).map(i=>i.nr||i.id));
  w('Bezahlt vor dem Rechnungsdatum',live(S.inv).filter(i=>i.bezahlt_am&&i.datum&&i.bezahlt_am<i.datum).map(i=>i.nr));
@@ -3247,7 +3249,7 @@ async function autostart(force){ // Windows-App startet mit Windows (Verknüpfun
   if(o==='eingerichtet')toast('Windows-App startet jetzt automatisch mit Windows');if(o==='fehlt'&&force)toast('Verknüpfung der App nicht gefunden – im Startmenü «Konstruktions-Hub» rechts klicken → An Start anheften, dann nochmals');return o}catch(e){return null}}
 async function graphImgs(){if(ST_IMG.ist||!GRAPH_PATH||window.__gi)return;window.__gi=1;const base=GRAPH_PATH.replace(/hub-daten\.json$/,'System/bilder/');let n=0;
  for(const k of Object.keys(ST_IMG)){try{const r=await gfetch(base+k+'.webp:/content');if(r.ok){ST_IMG[k]=URL.createObjectURL(await r.blob());n++}}catch(e){}}
- if(!n)return;['st_img_ist','st_img_opt','st_img_now'].forEach(i=>{const e=$(i);if(e){e.removeAttribute('src');e.hidden=false}});$('st_now')?.classList.remove('noimg');if($('st_bilder'))delete $('st_bilder').dataset.done;try{station()}catch(e){}try{startView(true)}catch(e){}}
+ if(!n)return;['st_img_ist','st_img_opt','st_img_now'].forEach(i=>{const e=$(i);if(e)delete e.dataset.q});bildZeig()}
 async function autoGraph(){try{const r=await gfetch(GRAPH_PATH.replace(/hub-daten\.json$/,'System/automatik_log.txt')+':/content');if(!r.ok)return;const l=(await r.text()).trim().split(/\r?\n/);const last=l[l.length-1]||'';$('autostat').textContent=(last?`zuletzt: ${last.slice(0,16).replace('T',' ')}`:'')+' · sofort starten: Windows-App oder 00_HUB\\Automatik starten\\Windows-Automatik jetzt.bat'}catch(e){}}
 
 async function ensureBase(){ // nie einen alten (umbenannten) Ordner neu anlegen
@@ -3377,6 +3379,48 @@ function amsEdit(i){
 }
 /* ---------- Druckerstation (Tab «Station») ---------- */
 const ST_IMG={"ist":"","opt":"","inn":"","tuer":"","arb":"","sch":"","grid":"","ams":""}; // Fotos werden in der Web-App aus OneDrive (00_HUB/System/bilder) geladen
+/* ---------- Eigene Bilder (Startseite, Station) ----------
+   Das Foto liegt in OneDrive (00_HUB/System/bilder/eigene), in den Einstellungen steht nur der Pfad je Bildplatz (Feld b_<Platz>). Jede Änderung ist eine neue Datei, nichts wird überschrieben oder gelöscht. Lässt sich ein Foto nicht laden, bleibt das eingebaute Bild. */
+const BILD_PL={start:'Startseite',now:'Station: Ist-Zustand',ist:'Regler «Heute»',opt:'Regler «Optimiert»',grid:'Gridfinity-Einsätze',inn:'Kommode offen',sch:'Schubladen von oben',tuer:'Türfach',arb:'Arbeitsfläche',ams:'Drucker mit AMS'},BILD_AR=1.6,BILD_ORD='00_HUB/System/bilder/eigene/',EIG=new Map();
+const bildPfad=p=>typeof p==='string'&&/^00_HUB\/System\/bilder\/eigene\/[a-z]+_[a-z0-9]+(_o)?\.jpg$/.test(p);
+const bildDoc=()=>(S.cfg||[]).find(x=>x&&x.id==='bilder'&&!x.geloescht)||null;
+function bildEig(k){const b=(bildDoc()||{})['b_'+k];return b&&typeof b==='object'&&bildPfad(b.pfad)?b:null}
+const bildFest=k=>(k==='start'||k==='now'?ST_IMG.now||ST_IMG.ist:ST_IMG[k])||'';
+function bildUrl(k){const b=bildEig(k),e=b&&EIG.get(b.pfad);return e&&e.url||bildFest(k)}
+function bildZeig(){if($('st_bilder'))delete $('st_bilder').dataset.done;if(bildUrl('now')&&$('st_now')){$('st_img_now').hidden=false;$('st_now').classList.remove('noimg')}try{station()}catch(e){}try{startView(true)}catch(e){}}
+async function bildHol(p){const u=await binRead(p);if(!(u&&u.length>100&&u[0]===0xFF&&u[1]===0xD8))throw new Error('kein lesbares Foto');return new Blob([u],{type:'image/jpeg'})}
+let BILD_L=false,BILD_SIG='{}';
+async function bildLad(){if(BILD_L)return;BILD_L=true;let neu=false;try{for(const k of Object.keys(BILD_PL)){const b=bildEig(k),e=b&&EIG.get(b.pfad);if(!b||e&&(e.url||Date.now()<e.n))continue;if(!(canFiles()||canOD()))break;try{EIG.set(b.pfad,{url:URL.createObjectURL(await bildHol(b.pfad))});neu=true}catch(x){const z=(e&&e.z||0)+1;EIG.set(b.pfad,{z,n:Date.now()+Math.min(30,z*z)*60000})}}}finally{BILD_L=false} /* noch nicht von OneDrive da: später nochmals */
+ const sig=JSON.stringify(Object.keys(BILD_PL).map(k=>(bildEig(k)||{}).pfad||''));if(neu||sig!==BILD_SIG){BILD_SIG=sig;bildZeig()}}
+/* Ausschnitt: x und y von 0 bis 1 (Lage), z ab 1 (Vergrösserung). Gibt den Bereich im Foto zurück, immer ganz innerhalb. */
+function bildAus(w,h,v){const z=Math.min(6,Math.max(1,+v.z||1)),kl=(q,d)=>{q=+q;return Number.isFinite(q)?Math.min(1,Math.max(0,q)):d},sw=Math.min(w,h*BILD_AR)/z,sh=sw/BILD_AR;return{sx:(w-sw)*kl(v.x,.5),sy:(h-sh)*kl(v.y,.5),sw,sh}}
+function bildMal(c,bmp,v){const q=bildAus(bmp.width,bmp.height,v),g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(bmp.b||bmp,q.sx,q.sy,q.sw,q.sh,0,0,c.width,c.height)}
+async function bildJpg(c){let q=.86,b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));while(b&&b.size>900000&&q>.4){q-=.12;b=await new Promise(r=>c.toBlob(r,'image/jpeg',q))}if(!b||b.size>1000000)throw new Error('Das Foto ist zu gross');return b}
+async function bildSetz(k,wert){await frisch('einstellungen','bilder');const f={['b_'+k]:wert};return bildDoc()?await felder('einstellungen','bilder',f):await put('einstellungen',{id:'bilder',titel:'Bilder',...f})}
+async function bildAend(k){if(!BILD_PL[k])return;if(!(canFiles()||canOD())){await getOD();if(!canOD())return toast('Bilder ändern geht in der Hauptapp, in der Web-App (mit Microsoft angemeldet) oder im Online-Hub mit OneDrive')}
+ const eig=bildEig(k),paar=k==='ist'?'opt':k==='opt'?'ist':'',dl=document.createElement('dialog');dl.className='amsdlg bilddlg';dl.innerHTML=`<b>Bild ändern: ${esc(BILD_PL[k])}</b><canvas width="960" height="600" tabindex="0" aria-label="Vorschau, zum Verschieben ziehen oder Pfeiltasten" style="margin-top:10px"></canvas><p class="meta" data-tx style="margin:8px 0 0"></p>
+ <label class="zg">Grösse<input type="range" min="1" max="4" step="0.02" value="1" data-z disabled></label>${paar?`<label class="zg"><input type="checkbox" data-pa disabled><span>Bild «${paar==='opt'?'Optimiert':'Heute'}» durchscheinen lassen, damit beide übereinanderpassen</span></label>`:''}
+ <div class="r"><label class="btn alt" style="margin:0;display:inline-block;cursor:pointer">📷 Foto wählen<input type="file" accept="image/*" data-f style="position:absolute;width:1px;height:1px;opacity:0"></label><button type="button" class="btn" data-ok disabled>Speichern</button>${eig?'<button type="button" class="btn alt" data-zu>Zurücksetzen</button>':''}<button type="button" class="btn alt" data-ab>Abbrechen</button></div>`;
+ document.body.appendChild(dl);const q=s=>dl.querySelector(s),c=q('canvas'),v={x:.5,y:.5,z:1},tx=t=>q('[data-tx]').textContent=t;let bmp=null,neu=null,orig=null,pa=null,laeuft=false,zu=false;
+ const mal=()=>{if(!bmp)return;bildMal(c,bmp,v);if(pa&&q('[data-pa]')?.checked){const g=c.getContext('2d');g.globalAlpha=.5;const r=bildAus(pa.width,pa.height,{});g.drawImage(pa,r.sx,r.sy,r.sw,r.sh,0,0,c.width,c.height);g.globalAlpha=1}};
+ const frei=()=>{const an=!!bmp&&!laeuft;for(const s of ['[data-z]','[data-pa]','[data-ok]'])if(q(s))q(s).disabled=!an;for(const s of ['[data-f]','[data-zu]','[data-ab]'])if(q(s))q(s).disabled=laeuft};
+ const lad=async s=>{const b=new Image();b.src=s;await b.decode();return{b,width:b.naturalWidth,height:b.naturalHeight}};
+ const ende=()=>{if(laeuft)return;zu=true;if(dl.open)dl.close();dl.remove()};dl.addEventListener('cancel',e=>{e.preventDefault();ende()});q('[data-ab]').onclick=ende;
+ q('[data-f]').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f||laeuft)return;tx('Foto wird gelesen …');try{const b=await createImageBitmap(f,{imageOrientation:'from-image'});if(b.width<200||b.height<125)throw new Error('zu klein');bmp=b;neu=f;Object.assign(v,{x:.5,y:.5,z:1});q('[data-z]').value=1;mal();tx('Ziehe das Bild, bis der Ausschnitt stimmt. Mit «Grösse» holst du es näher.')}catch(x){tx(x.message==='zu klein'?'Dieses Foto ist zu klein. Nimm eines mit mindestens 200 × 125 Pixeln.':'Dieses Bild kann der Hub nicht lesen. Nimm ein Foto als JPG oder PNG.')}frei()};
+ q('[data-z]').oninput=e=>{v.z=+e.target.value;mal()};if(q('[data-pa]'))q('[data-pa]').onchange=mal;
+ const schieb=(dx,dy)=>{if(!bmp||laeuft)return;const r=bildAus(bmp.width,bmp.height,v),rx=bmp.width-r.sw,ry=bmp.height-r.sh;if(rx>1)v.x=Math.min(1,Math.max(0,(r.sx-dx*r.sw)/rx));if(ry>1)v.y=Math.min(1,Math.max(0,(r.sy-dy*r.sh)/ry));mal()};
+ let zg=null;c.onpointerdown=e=>{if(!bmp)return;zg=[e.clientX,e.clientY];try{c.setPointerCapture(e.pointerId)}catch(x){}};c.onpointermove=e=>{if(!zg)return;const w=c.getBoundingClientRect();schieb((e.clientX-zg[0])/w.width,(e.clientY-zg[1])/w.height);zg=[e.clientX,e.clientY]};c.onpointerup=c.onpointercancel=()=>{zg=null};
+ c.onkeydown=e=>{const d={ArrowLeft:[-.02,0],ArrowRight:[.02,0],ArrowUp:[0,-.02],ArrowDown:[0,.02]}[e.key];if(d){e.preventDefault();schieb(...d)}};
+ q('[data-ok]').onclick=async()=>{if(!bmp||laeuft)return;laeuft=true;frei();tx('⏳ Wird gespeichert …');let ok=false;try{
+   const r=bildAus(bmp.width,bmp.height,v),w=Math.round(Math.max(480,Math.min(1280,r.sw))),o=document.createElement('canvas');o.width=w;o.height=Math.round(w/BILD_AR);bildMal(o,bmp,v);const bl=await bildJpg(o),nm=BILD_ORD+k+'_'+rid(),wr=(p,b)=>canFiles()?fsWrite(p,b):odWrite(p,b);let og=orig;
+   if(neu){const m=Math.min(1,1800/Math.max(bmp.width,bmp.height)),g=document.createElement('canvas');g.width=Math.max(1,Math.round(bmp.width*m));g.height=Math.max(1,Math.round(bmp.height*m));g.getContext('2d').drawImage(bmp.b||bmp,0,0,g.width,g.height);og=nm+'_o.jpg';await wr(og,await bildJpg(g))}
+   await wr(nm+'.jpg',bl);if(!await bildSetz(k,{pfad:nm+'.jpg',orig:og||null,x:Math.round(v.x*1e4)/1e4,y:Math.round(v.y*1e4)/1e4,z:v.z,t:Date.now()}))throw new Error('Die Einstellung konnte nicht gespeichert werden');
+   EIG.set(nm+'.jpg',{url:URL.createObjectURL(bl)});ok=true}catch(x){tx('Nicht gespeichert: '+(x.message||x)+'. Das bisherige Bild bleibt.')}laeuft=false;frei();if(ok){ende();toast('Bild geändert – es gilt auf allen Geräten');bildZeig()}};
+ if(q('[data-zu]'))q('[data-zu]').onclick=async()=>{if(laeuft)return;laeuft=true;frei();const ok=await bildSetz(k,null).catch(()=>false);laeuft=false;frei();if(!ok)return tx('Nicht gespeichert. Bitte nochmals versuchen.');ende();toast('Wieder das ursprüngliche Bild – dein Foto bleibt in OneDrive');bildZeig()};
+ tx(eig?'Dein Foto wird geladen …':'Wähle ein Foto oder nimm mit dem Handy eines auf.');{const u=bildUrl(k);if(u)lad(u).then(i=>{if(!bmp&&!zu)bildMal(c,{width:i.width,height:i.height,b:i.b},{})}).catch(()=>{})}dl.showModal();
+ if(paar&&bildUrl(paar))lad(bildUrl(paar)).then(i=>{pa=i.b;mal()}).catch(()=>{});
+ if(eig&&bildPfad(eig.orig))try{const b=await createImageBitmap(await bildHol(eig.orig));if(!neu&&!zu){bmp=b;orig=eig.orig;Object.assign(v,{x:+eig.x,y:+eig.y,z:Math.min(4,Math.max(1,+eig.z||1))});q('[data-z]').value=v.z;mal();frei();tx('Ziehe das Bild, um den Ausschnitt zu ändern, oder wähle ein neues Foto.')}}catch(x){if(!neu&&!zu)tx('Das Originalfoto ist hier gerade nicht ladbar. Wähle ein neues Foto.')}
+ else if(eig)tx('Wähle ein neues Foto.')}
 const ST_FILES=[['Gridfinity-Ordner (STL, Druckdateien, Druckliste)','Gridfinity','20 Teile, alle gesliced'],['Druckliste Gridfinity','Gridfinity\\Druckliste.txt','Zeiten, Gramm, Reihenfolge'],['Vorschau Gridfinity (Bild)','Gridfinity\\Vorschau_Gridfinity.png','Belegungsplan beider Schubladen'],['CAD-Modell Arbeitsplatz optimiert','Arbeitsplatz_OPTIMIERT.iam','Inventor-Baugruppe'],['CAD-Modell Innenleben','Arbeitsplatz_OPTIMIERT_Innenleben.iam','Inventor-Baugruppe mit Schubladen'],['CAD-Modell Ist-Zustand','Arbeitsplatz_IST.iam','Inventor-Baugruppe'],['STEP für SolidCraft (optimiert)','SolidCraft\\Arbeitsplatz_OPTIMIERT.stp','neutral, für jedes CAD'],['Renderings','Renderings','7 Bilder des Umbaus']];
 const ST_PARTS=[{"id": "p_S1_Entgrater_Cutter_2x5x6", "name": "S1_Entgrater_Cutter_2x5x6", "h": 2.58, "g": 107, "est": false}, {"id": "p_S1_Feilen_3x5x6", "name": "S1_Feilen_3x5x6", "h": 3.67, "g": 153, "est": false}, {"id": "p_S1_Gasbrenner_4x4x9", "name": "S1_Gasbrenner_4x4x9", "h": 4.09, "g": 173, "est": false}, {"id": "p_S1_Hotends_Duesen_4x2x6", "name": "S1_Hotends_Duesen_4x2x6", "h": 2.22, "g": 88, "est": false}, {"id": "p_S1_Magnete_Kleinteile_3x4x4", "name": "S1_Magnete_Kleinteile_3x4x4", "h": 3.04, "g": 116, "est": false}, {"id": "p_S1_Messschieber_4x4x4", "name": "S1_Messschieber_4x4x4", "h": 3.33, "g": 129, "est": false}, {"id": "p_S1_Schaber_Spachtel_4x4x4", "name": "S1_Schaber_Spachtel_4x4x4", "h": 3.33, "g": 129, "est": false}, {"id": "p_S1_Zangen_2x5x6", "name": "S1_Zangen_2x5x6", "h": 2.43, "g": 97, "est": false}, {"id": "p_S2_Ersatzteile_3x3x5", "name": "S2_Ersatzteile_3x3x5", "h": 0, "g": 0, "est": false, "mit": "S2_Klebeband_Klein_3x2x5"}, {"id": "p_S2_Klebeband_Klein_3x2x5", "name": "S2_Klebeband_Klein_3x2x5", "h": 3.85, "g": 157, "est": false, "plus": "Ersatzteile"}, {"id": "p_S2_PTFE_Filamentringe_3x3x6", "name": "S2_PTFE_Filamentringe_3x3x6", "h": 2.25, "g": 88, "est": false}, {"id": "p_S2_Tuecher_3x2x4", "name": "S2_Tuecher_3x2x4", "h": 1.55, "g": 58, "est": false}, {"id": "p_Schublade1_Werkzeug_Baseplate_11_4x5", "name": "Schublade1_Werkzeug_Baseplate_11_4x5", "h": 0.87, "g": 28, "est": false}, {"id": "p_Schublade1_Werkzeug_Baseplate_12_4x5", "name": "Schublade1_Werkzeug_Baseplate_12_4x5", "h": 0.87, "g": 28, "est": false}, {"id": "p_Schublade1_Werkzeug_Baseplate_21_4x5", "name": "Schublade1_Werkzeug_Baseplate_21_4x5", "h": 0.87, "g": 28, "est": false}, {"id": "p_Schublade1_Werkzeug_Baseplate_22_4x5", "name": "Schublade1_Werkzeug_Baseplate_22_4x5", "h": 0.87, "g": 28, "est": false}, {"id": "p_Schublade1_Werkzeug_Baseplate_31_3x5", "name": "Schublade1_Werkzeug_Baseplate_31_3x5", "h": 0.69, "g": 21, "est": false}, {"id": "p_Schublade1_Werkzeug_Baseplate_32_3x5", "name": "Schublade1_Werkzeug_Baseplate_32_3x5", "h": 0.69, "g": 21, "est": false}, {"id": "p_Schublade2_rechts_Baseplate_11_3x5", "name": "Schublade2_rechts_Baseplate_11_3x5", "h": 0.69, "g": 21, "est": false}, {"id": "p_Schublade2_rechts_Baseplate_12_3x5", "name": "Schublade2_rechts_Baseplate_12_3x5", "h": 0.69, "g": 21, "est": false}];
 const ST_PHASES=[
@@ -3428,8 +3472,8 @@ function station(){
  const hDone=ST_PARTS.filter(p=>stRec(p.id).done).reduce((a,p)=>a+p.h,0);
  const optDone=ST_OPT_.filter(o=>stRec(o[0]).status===2).length;const buyDone=ST_BUY_.filter(b=>stRec(b[0]).done).length;
  $('st_kpis').innerHTML=[['Aufgaben',doneT+' / '+allT.length],['Optimierungen fertig',optDone+' / '+ST_OPT_.length],['Druckzeit offen',Math.round(hTot-hDone)+' h'],['PLA gesamt',(gTot/1000).toFixed(1)+' kg'],['Einkauf erledigt',buyDone+' / '+ST_BUY_.length]].map(k=>`<div class="kpi"><span>${k[0]}</span><b>${k[1]}</b></div>`).join('');
- if(!$('st_img_ist').src){$('st_img_ist').src=ST_IMG.ist;$('st_img_opt').src=ST_IMG.opt}
- {const nowImg=ST_IMG.now||ST_IMG.ist;if(nowImg){if(!$('st_img_now').src)$('st_img_now').src=nowImg}else{$('st_img_now').hidden=true;$('st_now').classList.add('noimg')}
+ const bs=(i,k)=>{const e=$(i),u=bildUrl(k);if(u&&e.dataset.q!==u){e.dataset.q=u;e.src=u}return u};bs('st_img_ist','ist');bs('st_img_opt','opt');
+ {const nowImg=bs('st_img_now','now');if(!nowImg){$('st_img_now').hidden=true;$('st_now').classList.add('noimg')}
   const pr=S.printer||{};$('st_ams').innerHTML=(pr.ams||[]).filter(a=>a.slot!=='Ext'||a.color).map(a=>`<span title="${esc(a.material||'')}"><i style="background:${a.empty?'transparent':esc(hex(a.color))}"></i>${esc(a.slot)} ${esc(a.empty?'leer':(a.color||'?'))}</span>`).join('')+(pr.updated?`<span style="opacity:.75">Stand ${esc(pr.updated)}</span>`:'')}
  // Plan
  let nowSet=false;
@@ -3449,10 +3493,12 @@ function station(){
  ST_BUY_.map(b=>{const ok=!!stRec(b[0]).done;const inP=(S.pur||[]).some(x=>x.id==='st-'+b[0]);return `<div class="row" style="grid-template-columns:24px minmax(0,1fr) auto"><input type="checkbox" data-b="${b[0]}" ${ok?'checked':''} aria-label="besorgt" style="accent-color:var(--baby);width:16px;height:16px"><div><h4${ok?' style="color:var(--mut);text-decoration:line-through"':''}>${esc(b[1])}</h4><div class="meta">${b[3]}× · ${esc(b[2])}</div></div>${inP?'<span class="meta">in Einkäufe</span>':`<button class="btn alt sm" data-buy="${b[0]}">→ Einkäufe</button>`}${/^c(task|opt|buy|x)/.test(b[0])?`<button class="btn alt sm" data-sdel="${b[0]}" title="Eigenen Eintrag löschen">✕</button>`:''}</div>`}).join('')+'</div>';
  // Bilder
  const G=[['grid','Gridfinity-Einsätze: Belegungsplan und Druckliste'],['inn','Kommode offen: Schubladen und Türfach'],['sch','Schubladen von oben (CAD-Modell)'],['tuer','Türfach mit Kartons, Trockenboxen, Türregal'],['arb','Arbeitsfläche, Lochwand, Wandbord, Plattenhalter'],['ams','Drucker mit AMS 2 Pro'],['ist','Heute'],['opt','Optimiert']];
- if(!$('st_bilder').dataset.done){$('st_bilder').innerHTML='<div class="stgal">'+G.filter(g=>ST_IMG[g[0]]).map(g=>`<figure data-img="${g[0]}"><img src="${ST_IMG[g[0]]}" alt="${esc(g[1])}" loading="lazy"><figcaption>${esc(g[1])}</figcaption></figure>`).join('')+'</div>'+
+ if(!$('st_bilder').dataset.done){$('st_bilder').innerHTML='<div class="stgal">'+G.filter(g=>bildUrl(g[0])).map(g=>`<figure data-img="${g[0]}"><img src="${esc(bildUrl(g[0]))}" alt="${esc(g[1])}" loading="lazy"><figcaption>${esc(g[1])}<button type="button" class="btn alt sm" data-bild="${g[0]}" style="margin:8px 0 0;display:block">🖼 Ändern</button></figcaption></figure>`).join('')+'</div>'+
  `<div class="grp" style="margin-top:14px">Modelle und Dateien</div><div class="list">`+ST_FILES.map(f=>`<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><div><h4>${esc(f[0])}</h4><div class="meta">${esc(f[2])} · 07_Drucker\\Arbeitsplatz\\${esc(f[1])}</div></div>${desk?`<button class="btn alt sm" data-fopen="${esc(f[1])}">Öffnen</button>`:''}</div>`).join('')+'</div>'+(desk?'':'<p class="meta">Öffnen geht in der Windows-App; sonst im Tab «Dateien & Slicer» oder direkt im OneDrive-Ordner.</p>');$('st_bilder').dataset.done=1}
 }
 (function stInit(){
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-bild]');if(b){e.preventDefault();bildAend(b.dataset.bild).catch(x=>toast('Bild: '+(x.message||x)))}});
+ setInterval(()=>{if(!document.hidden)bildLad().catch(()=>{})},60000);
  const r=$('st_cmp_r');if(!r)return;
  const upd=()=>{const v=r.value;$('st_cmp_a').style.width=v+'%';$('st_cmp_h').style.left=v+'%';const w=$('st_cmp').clientWidth;$('st_img_ist').style.width=w+'px'};
  r.oninput=upd;addEventListener('resize',upd);setTimeout(upd,50);
@@ -3462,7 +3508,7 @@ function station(){
   const b=e.target.closest('[data-buy]');if(b){let x=ST_BUY.find(y=>y[0]===b.dataset.buy);if(!x){const c=stRec(b.dataset.buy);x=[c.id,c.titel,c.shop||'Andere',+c.menge||1]}add('purchases',{id:'st-'+x[0],artikel:x[1],shop:x[2]==='Andere'?'':x[2],menge:x[3],preis:null,status:'Geplant',datum:today(),quelle:'Station'},'In Einkäufe übernommen (Geplant)')}
   const op=e.target.closest('[data-open]');if(op){(async()=>{const s=slicers.find(x=>x[0]==='Bambu Studio')||slicers[0];const gd=join(base(),'07_Drucker','Arbeitsplatz','Gridfinity');const sl=join(gd,'sliced',op.dataset.open+'.gcode.3mf');const f=(await desk.fs.exists(sl).catch(()=>false))?sl:join(gd,op.dataset.open+'.stl');const c=desk.childProcess.spawn(s[1],[f]);c.on&&c.on('error',er=>toast(er.message))})()}
   const fo=e.target.closest('[data-fopen]');if(fo&&desk){desk.shell.openPath(join(base(),'07_Drucker','Arbeitsplatz',...fo.dataset.fopen.split('\\'))).catch(er=>toast(er.message))}
-  const fg=e.target.closest('figure[data-img]');if(fg){$('st_light_img').src=ST_IMG[fg.dataset.img];$('st_light').hidden=false}
+  const fg=!e.target.closest('[data-bild]')&&e.target.closest('figure[data-img]');if(fg){$('st_light_img').src=bildUrl(fg.dataset.img);$('st_light').hidden=false}
   if(e.target.id==='st_light_x'||e.target.id==='st_light')$('st_light').hidden=true});
 })();
 
@@ -4111,7 +4157,7 @@ all();
 if(window.claude&&typeof window.claude.use==='function')startOnline();else if(location.protocol==='https:')startGraph();else startLocal();
 autoClaudeInit();
 (function(){const b=$('b-pwa');if(!b)return;if(window.__pwa)b.hidden=false;b.onclick=async()=>{const e=window.__pwa;if(!e)return toast('In Edge: «…» → Apps → «Diese Seite als App installieren»');e.prompt();const r=await e.userChoice.catch(()=>null);if(r&&r.outcome==='accepted'){b.hidden=true;toast('App wird installiert – Symbol im Startmenü bzw. auf dem Home-Bildschirm')}window.__pwa=null}})();
-if(MODE==='db'||(window.claude&&typeof window.claude.use==='function'))setTimeout(()=>getOD().then(o=>{if(o){try{eingabe()}catch(e){}odSyncSoon(1000)}}),3000);
+if(MODE==='db'||(window.claude&&typeof window.claude.use==='function'))setTimeout(()=>getOD().then(o=>{if(o){bildLad().catch(()=>{});try{eingabe()}catch(e){}odSyncSoon(1000)}}),3000);
 }
 </script>
 </body>
