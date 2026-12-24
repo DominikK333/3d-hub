@@ -4,13 +4,15 @@
 # In 04_Konstruktionen, 05_Modelle und 06_Slices steht nur eine Verknüpfung (.url) auf den Projektordner.
 # Regeln: nie löschen, nie überschreiben, nie raten, Inventor-Ordner immer ganz, alles protokolliert und zurücknehmbar.
 # Schreibt NIE Namen oder Daten ins öffentliche Log von GitHub.
-import re, json, time, hashlib, io, os, tempfile, unicodedata, urllib.parse, zipfile
+import re, json, time, functools, hashlib, io, os, tempfile, unicodedata, urllib.parse, zipfile
 from datetime import datetime, timezone
 
 STAND = "00_HUB/System/verteilen.json"; PROTOKOLL = "00_HUB/System/verteil_log.json"; MELD = "00_HUB/System/mitteilungen/github.json"
+INV = "00_HUB/System/dateien.json"; NEUES = "00_HUB/System/dateien_neu.json"; AUSSEN = ("_zu_loeschen", "00_HUB")
 EIN = "00_EINGANG"; HUBEIN = "00_HUB/Eingaben"; WEG = "_zu_loeschen"
 WURZEL = {"projekt": "11_Projekte", "kunde": "02_Kundenauftraege"}; ARCHIV = "99_Archiv"
 UNTER = ("Eingaben", "Konstruktionen", "Modelle", "Slices"); EUNTER = ("01_Input", "02_Konzept", "03_Modell")
+FACHNAME = {"eingaben": "Eingaben", "konstruktionen": "Konstruktionen", "konstruktion": "Konstruktionen", "modelle": "Modelle", "modell": "Modelle", "slices": "Slices", "slice": "Slices"}
 LINKZIEL = {"Konstruktionen": "04_Konstruktionen", "Modelle": "05_Modelle", "Slices": "06_Slices"}
 INVENTOR = (".ipt", ".iam", ".idw", ".ipn", ".ipj", ".ide"); CAD = INVENTOR + (".step", ".stp", ".dwg", ".dxf", ".f3d", ".f3z", ".sldprt", ".sldasm", ".slddrw", ".sat", ".igs", ".iges", ".scad", ".fcstd")
 NETZ = (".stl", ".obj", ".ply", ".amf", ".glb", ".gltf", ".off"); SLICE = (".gcode", ".bgcode"); LISTE = (".xlsx", ".xls", ".csv", ".pdf", ".docx", ".doc", ".txt", ".md", ".url")
@@ -24,20 +26,207 @@ class Warten(Exception):
     """Noch nicht sicher (z. B. Datei wird gerade hochgeladen oder OneDrive antwortet nicht): nächster Lauf."""
 
 
+NUR = ("modell", "step", "stl", "slice")  # «Was brauchst du?»: nur diese Datei, kein Druck
 def jetzt(): return int(time.time() * 1000)
-def endung(n): return os.path.splitext(str(n).lower())[1]
+def endung(n):
+    """Dateiendung. Was wie eine Zahl beginnt, gehört zum Namen («Clip v1.2», «Rad 2.5 mm»), ausser bei bekannten Endungen wie .3mf."""
+    e = os.path.splitext(str(n).lower())[1]
+    return "" if e[1:2].isdigit() and e not in (".3mf", ".3ds", ".3dm", ".3dxml", ".7z") else e
 def norm(s): return re.sub(r"\s+", " ", re.sub(r"[_\-–—.,;:]+", " ", unicodedata.normalize("NFC", str(s or "")))).strip().lower().replace("ß", "ss")
 def ordnername(s, n=60):
     s = str(s or "")
     for a, b in (("ä", "ae"), ("ö", "oe"), ("ü", "ue"), ("Ä", "Ae"), ("Ö", "Oe"), ("Ü", "Ue"), ("ß", "ss"), ("'", ""), ("’", "")): s = unicodedata.normalize("NFC", s).replace(a, b)
     s = unicodedata.normalize("NFD", s); s = "".join(c for c in s if not unicodedata.combining(c))
     return re.sub(r"[^A-Za-z0-9]+", "_", s).strip("_")[:n].strip("_") or "Ohne_Name"
+@functools.lru_cache(20000)
 def stamm(n):
     """Grundname ohne Endung und Versionszusatz: «Halter_v2 (1).stl» und «Halter.step» gehören zusammen."""
     s = re.sub(r"\.gcode\.3mf$", "", str(n), flags=re.I); s = os.path.splitext(s)[0] if endung(s) else s
     for _ in range(3): s = re.sub(r"([\s_\-]*(v|ver|version|rev)\s*\d+(\.\d+)*|\s*\(\d+\)|[\s_\-]+kopie|[\s_\-]+copy)$", "", s, flags=re.I)
     return s.strip(" _-") or str(n)
 def ueberfluessig(n): return n.startswith(("~$", ".")) or n.lower() in ("desktop.ini", "thumbs.db", "so_gehts.txt", "liesmich.txt") or endung(n) in (".tmp", ".partial", ".crdownload", ".lck", ".lock")
+# ---- Gramm und Druckzeit aus gesliceten 3MF-Dateien ----
+SL_MAX = 150_000_000; SL_TOL = {"g": 0.5, "m": 1}  # bis zu diesem Unterschied gilt ein Wert als gleich (von Hand gerundet)
+SL_ANZ = re.compile(r"(?:^|[\s_\-(+])(\d{1,3})\s*(?:x|×|stk|stück|stueck|pcs)(?=$|[\s_\-)+.])|(?:^|[\s_\-(+])x(\d{1,3})(?=$|[\s_\-)+.])", re.I)
+def sl_k(s): return re.sub(r"[\W_]+", " ", unicodedata.normalize("NFC", str(s or "")).lower().replace("ß", "ss")).strip()
+def sl_zahl(v):
+    try: v = float(str(v).replace(",", ".")) if v not in (None, "") and not isinstance(v, bool) else 0.0
+    except ValueError: return 0.0
+    return v if v == v and abs(v) != float("inf") else 0.0
+def sl_farbe(h):
+    m = re.match(r"^#?([0-9a-f]{6})", str(h or ""), re.I)
+    if not m: return None
+    if m.group(1).upper() == "00AE42": return None  # Vorgabe von Bambu Studio, wenn keine Farbe gewählt ist: sagt nichts aus
+    r = [int(m.group(1)[i:i + 2], 16) for i in (0, 2, 4)]
+    return min(SL_PAL, key=lambda q: sum((int(q[1][i:i + 2], 16) - r[i // 2]) ** 2 for i in (0, 2, 4)))[0]
+SL_PAL = [("Schwarz", "151515"), ("Weiss", "f4f4f2"), ("Grau", "9aa0a6"), ("Anthrazit", "3a3d42"), ("Rot", "c12e1f"), ("Orange", "ff9016"), ("Gelb", "f4ee2a"), ("Grün", "2f9b4a"), ("Dunkelgrün", "2f6b2f"), ("Hellblau", "a8c6ee"), ("Cyan", "22a8dc"), ("Blau", "2850e0"), ("Navy", "1d2b5a"), ("Lila", "5b3a8c"), ("Pink", "e7a1c5"), ("Beige", "efe0c4"), ("Braun", "6f5034"), ("Silber", "c0c4c8"), ("Gold", "c9a63c")]
+def sl_anteile(z, nr, ids, soll_mm):
+    """Anteil jedes Objekts am Filament einer Platte, aus den Marken im Druckprogramm gezählt. None = nicht sicher feststellbar."""
+    n = "metadata/plate_%s.gcode" % nr; i = next((i for i in z.infolist() if i.filename.lower() == n), None)
+    if i is None or i.file_size > 400_000_000 or not soll_mm or len(set(ids)) != len(ids) or not all(ids): return None
+    S = dict.fromkeys(ids, 0.0); ob = None; rel = None; e0 = 0.0; wisch = False  # gezählt werden nur Bewegungen mit Material: ohne Rückzug (nur E) und ohne Abwischen; rel: M83 = jede Zeile nennt die Länge, M82 = Zeilen nennen den Zählerstand
+    with z.open(i) as f:
+        for l in f:
+            if l[:1] == b"G":
+                k = l.find(b" E")
+                if k < 0: continue
+                a = l[1:3]
+                if a not in (b"1 ", b"2 ", b"3 ", b"0 ", b"92"): continue
+                try: e = float(l[k + 2:].split(None, 1)[0].split(b";", 1)[0])
+                except (ValueError, IndexError): return None
+                if a == b"92": e0 = e; continue
+                if ob is not None:
+                    if rel is None: return None
+                    d = e if rel else e - e0
+                    if d > 0 and not wisch and (b" X" in l or b" Y" in l or b" I" in l or b" J" in l): S[ob] += d
+                if not rel: e0 = e
+            elif l[:1] == b";":
+                if l.startswith(b"; start printing object"):
+                    ob = l.rsplit(b":", 1)[-1].strip().decode("ascii", "replace")
+                    if ob not in S: return None
+                elif l.startswith(b"; stop printing object"): ob = None
+                elif l.startswith((b"; WIPE_START", b";WIPE_START")): wisch = True
+                elif l.startswith((b"; WIPE_END", b";WIPE_END")): wisch = False
+            elif l[:3] == b"M83": rel = True
+            elif l[:3] == b"M82": rel = False
+    s = sum(S.values())
+    return [S[k] / s for k in ids] if min(S.values()) > 0 and 0.8 * soll_mm <= s <= 1.02 * soll_mm else None
+def sl_lesen(b):
+    """Platten einer 3MF: [{g, m, fil:[[Typ, Farbe]], obj:[Namen]}], bei verschiedenen Objekten auf einer Platte dazu an:[Anteil je Objekt]. None = nicht gesliced. ValueError = nicht verlässlich lesbar."""
+    import xml.etree.ElementTree as ET
+    try:
+        z = zipfile.ZipFile(io.BytesIO(b)); i = next((i for i in z.infolist() if i.filename.lower() == "metadata/slice_info.config"), None)
+        if i is None: return None
+        if i.file_size > 5_000_000: raise ValueError("Slice-Angaben zu gross")
+        x = z.read(i)
+        if b"<!DOCTYPE" in x or b"<!ENTITY" in x: raise ValueError("Slice-Angaben unerwartet")
+        w = ET.fromstring(x)
+    except ValueError: raise
+    except Exception: raise ValueError("Datei beschädigt")
+    P = []
+    for pl in w.findall("plate"):
+        M = {m.get("key"): m.get("value") for m in pl.findall("metadata")}; g = sl_zahl(M.get("weight")); s = sl_zahl(M.get("prediction"))
+        F = [(str(f.get("type") or "").strip(), f.get("color"), sl_zahl(f.get("used_g"))) for f in pl.findall("filament")]; OO = [o for o in pl.findall("object") if str(o.get("skipped")).lower() != "true"]; O = [str(o.get("name") or "").strip() for o in OO]
+        if not O and g <= 0: continue  # leere Platte
+        sf = sum(q[2] for q in F)
+        if not (0 < g < 20000 and 0 < s < 60 * 86400) or not F or abs(sf - g) > max(0.5, g * 0.02): raise ValueError("Gewicht oder Druckzeit fehlt oder passt nicht zusammen")
+        q = {"g": g, "m": s / 60, "fil": [[t, c] for t, c, q in F if q > 0], "obj": O}
+        if len({sl_k(stamm(o)) for o in O}) > 1 and len(q["fil"]) == 1:
+            try: an = sl_anteile(z, M.get("index"), [str(o.get("identify_id") or "") for o in OO], sum(sl_zahl(f.get("used_m")) for f in pl.findall("filament")) * 1000)
+            except Exception: an = None
+            if an: q["an"] = [round(a, 5) for a in an]
+        P.append(q)
+    return P or None
+def sl_stk(namen, datei=None):
+    """Stück auf den Platten: gleiche Objekte zählen; steht im Namen eines Objekts oder der Datei eine Anzahl, die nicht dazu passt -> None (nie raten)."""
+    n = len(namen) if namen and len({sl_k(stamm(q)) for q in namen}) == 1 else 1
+    for q in {str(q) for q in namen}:
+        a = SL_ANZ.search(stamm(q) if endung(q) else q)
+        if a and int(a.group(1) or a.group(2)) not in (1, n): return None
+    a = SL_ANZ.search(datei) if datei else None
+    return None if a and int(a.group(1) or a.group(2)) not in (1, n) else n
+def sl_zuordnen(teile, D, hand=()):
+    """Geslicete Dateien den Teilen zuordnen. teile: Namen der Teile; D: [{id, n, h, t, p: Platten oder None, f: Fehlertext}]; hand: [{id, teil, st}] von Dominik oder Claude. -> (Einträge, Unklare)"""
+    T = {}
+    for t in teile:
+        if sl_k(t): T.setdefault(sl_k(t), str(t))
+    H = {str(q.get("id")): q for q in hand or [] if isinstance(q, dict) and sl_k(q.get("teil")) in T and sl_zahl(q.get("st")) >= 1}; E = []; U = []; rest = []
+    def gewaehlt(f):  # Eine Wahl gilt nur für genau die Fassung, für die sie getroffen wurde. Neu gesliced: neu zuordnen
+        q = H.get(str(f["id"])); t = sl_zahl(q.get("t")) if q else 0
+        return q if q and (str(q["h"]) == str(f["h"]) if q.get("h") else (t / 1000 if t > 1e11 else t) >= sl_zahl(f["t"])) else None
+    def name_ohne(n): return re.sub(r"\.gcode\.3mf$|\.3mf$", "", n, flags=re.I)
+    def rein(f, teil, pl, n):
+        fil = {(str(a).upper(), str(b).upper()) for q in pl for a, b in q["fil"]}; typ = {a for a, _ in fil}; g = sum(q["g"] for q in pl) / n; m = sum(q["m"] for q in pl) / n
+        E.append({"id": f["id"], "n": f["n"], "h": f["h"], "t": f["t"], "teil": teil, "g": int(g * 100 + 0.5) / 100, "m": max(1, int(m + 0.5)), "st": int(n), "mat": next(iter(typ)) if len(typ) == 1 else None, "far": sl_farbe(next(iter(fil))[1]) if len(fil) == 1 else None})
+    def unkl(f, grund): U.append({"id": f["id"], "n": f["n"], "h": f["h"], "grund": grund})
+    for f in D:
+        if f.get("f"): unkl(f, f["f"]); continue
+        if not f.get("p"): continue
+        q = gewaehlt(f)
+        if q: rein(f, T[sl_k(q["teil"])], f["p"], int(sl_zahl(q["st"]))); continue
+        O = [o for q in f["p"] for o in q["obj"]]; K = [[next((x for x in (sl_k(os.path.splitext(o)[0] if endung(o) else o), sl_k(stamm(o))) if x in T), None) for o in q["obj"]] for q in f["p"]]
+        da = {k for q in K for k in q if k}; alle = bool(O) and all(k for q in K for k in q); roh = name_ohne(f["n"]); kn = next((x for x in (sl_k(roh), sl_k(stamm(f["n"]))) if x in T), None)
+        if da and not alle: unkl(f, "Auf der Platte liegt etwas, das zu keinem Teil passt"); continue  # der Inhalt zählt mehr als der Dateiname
+        if alle:
+            if not all(len(set(q)) == 1 or len(p.get("an") or []) == len(q) for q, p in zip(K, f["p"])): unkl(f, "Verschiedene Teile auf einer Platte"); continue
+            for k in dict.fromkeys(k for q in K for k in q):  # liegen verschiedene Teile auf einer Platte, zählt der im Druckprogramm gemessene Anteil
+                pl = []; ob = []
+                for q, z in zip(f["p"], K):
+                    if k not in z: continue
+                    a = 1 if len(set(z)) == 1 else sum(w for w, y in zip(q["an"], z) if y == k); pl.append({"g": q["g"] * a, "m": q["m"] * a, "fil": q["fil"]}); ob += [o for o, y in zip(q["obj"], z) if y == k]
+                n = sl_stk(ob, roh if len(da) == 1 else None); rein(f, T[k], pl, n) if n else unkl(f, "Wie viele Stück «%s» sind auf der Platte?" % T[k][:40] if len(da) > 1 else "Wie viele Stück sind auf der Platte?")
+        elif kn: n = sl_stk(O, roh); rein(f, T[kn], f["p"], n) if n else unkl(f, "Wie viele Stück sind auf der Platte?")
+        else: rest.append(f)
+    allein = len(T) == 1 and not E and len({sl_k(stamm(q["n"])) for q in rest}) == 1
+    for f in rest:
+        O = [o for q in f["p"] for o in q["obj"]]
+        fremd = any(sl_k(stamm(q)) == sl_k(stamm(t)) for q in [f["n"]] + O for t in T.values())  # gleicher Grundname, aber eine andere Fassung als das Teil: nicht raten
+        if allein and not fremd and len({sl_k(stamm(o)) for o in O}) == 1: n = sl_stk(O, name_ohne(f["n"])); rein(f, next(iter(T.values())), f["p"], n) if n else unkl(f, "Wie viele Stück sind auf der Platte?")
+        else: unkl(f, "Zu welchem Teil gehört die Datei?")
+    neu = {}
+    for e in sorted(E, key=lambda e: (e["t"], e["id"])): neu[sl_k(e["teil"])] = e  # pro Teil gilt die neueste Datei
+    return [neu[k] for k in sorted(neu)], sorted(U, key=lambda u: (u["n"], u["id"]))
+def sl_namen(namen):
+    """Namen von Teilen oder Projekten für sl_passt: {Schlüssel: {Schlüssel ohne Fassung}}. Der Zusatz («v1.2», «(2)», «Kopie») muss am ungekürzten Namen erkannt werden, im Schlüssel fehlen Punkt und Klammer."""
+    T = {}
+    for n in namen:
+        if sl_k(n): T.setdefault(sl_k(n), set()).update({sl_k(n), sl_k(stamm(str(n)))})
+    return T
+def sl_passt(name, teile):
+    """Zu welchen Teilen gehört eine Modelldatei? teile: aus sl_namen. Heisst sie genau wie ein Teil, gehört sie nur dazu. Sonst zählt der Name ohne Fassung auf beiden Seiten: «Clip_v3.stl» gehört zum Teil «Clip v2». Passen mehrere, zählen alle: lieber einmal zu viel «bitte neu slicen» als ein falscher Preis."""
+    n = re.sub(r"\.gcode\.3mf$", "", str(name), flags=re.I); a = sl_k(os.path.splitext(n)[0] if endung(n) else n); b = sl_k(stamm(name))
+    return {a} if a in teile else {t for t, s in teile.items() if b in s}
+def sl_offen(p, d):
+    """Darf an diesem Auftrag etwas aus einer Datei übernommen werden? Nicht, wenn er fertig, archiviert oder seine Rechnung bezahlt ist."""
+    if p.get("geloescht") or p.get("archiviert") or re.search("fertig", str(p.get("status") or ""), re.I) or not isinstance(p.get("positionen"), list) or not p["positionen"]: return False
+    nr = sl_k(p.get("rechnung_nr")); k = sl_k(p.get("kunde"))
+    return not (nr and any(isinstance(i, dict) and not i.get("geloescht") and i.get("bezahlt_am") and sl_k(i.get("nr")) == nr and (not sl_k(i.get("kunde")) or sl_k(i.get("kunde")) == k) for i in d.get("invoices") or []))
+def sl_anwenden(p):
+    """Gelesene Werte in die Teile übernehmen – genau gleich wie slAnw in index.html. -> None oder {pos, stand, aend, frage}
+    Ohne Frage geändert wird nur, was leer ist oder was dieser Dienst selbst eingetragen hat (stand.v) und seither niemand geändert hat. Ist schon etwas gedruckt, wird immer gefragt. Ist das Modell neuer als die Druckdatei, gilt ihr Inhalt nicht."""
+    S = {sl_k(e.get("teil")): e for e in p.get("slices") or [] if isinstance(e, dict) and sl_k(e.get("teil"))}; stand = {sl_k(e.get("teil")): e for e in p.get("sl_stand") or [] if isinstance(e, dict) and sl_k(e.get("teil"))}
+    pos = json.loads(json.dumps(p.get("positionen") or [])); aend = []; fragen = []; los = False
+    for k in sorted(stand):  # Frage zu einer Druckdatei, die es so nicht mehr gibt: nichts Altes mehr anbieten
+        s = stand[k]; e = S.get(k)
+        if s.get("frage") and (not e or e.get("id") != s.get("id") or e.get("h") != s.get("h")): stand[k] = {**{a: b for a, b in s.items() if a != "frage"}, "h": ""}; los = True
+    for k in sorted(S):
+        e = S[k]; s = stand.get(k); X = [x for x in pos if isinstance(x, dict) and sl_k(x.get("teil")) == k]
+        if not X or e.get("neuer") or s and (s.get("h") == e.get("h") and s.get("id") == e.get("id") and sl_zahl(s.get("g")) == sl_zahl(e.get("g")) and sl_zahl(s.get("m")) == sl_zahl(e.get("m")) or sl_zahl(s.get("t")) > sl_zahl(e.get("t"))): continue
+        los = True; fr = {}; v = (s or {}).get("v") if isinstance((s or {}).get("v"), dict) else {}; w = {}; gedr = any(sl_zahl(x.get("gedruckt")) > 0 or bool(x.get("fehldrucke")) for x in X)
+        mat = str(e.get("mat") or "").upper()
+        if mat and any(not sl_k(a).startswith(sl_k(mat)) and not sl_k(mat).startswith(sl_k(a)) for a in (str(x.get("material") or "").strip() for x in X) if sl_k(a)): fr["mat"] = e["mat"]
+        fest = gedr or "mat" in fr
+        for x in X:
+            if mat and not sl_k(x.get("material")):
+                if gedr: fr["mat"] = e["mat"]
+                elif "mat" not in fr: x["material"] = e["mat"]
+        far = str(e.get("far") or "")
+        if far:
+            C = [str(x.get("farbe") or "").strip() for x in X]; eigen = [not c or bool(v.get("far")) and c == v["far"] for c in C]  # leer oder von hier eingetragen
+            if any(a and c != far for a, c in zip(eigen, C)):
+                if fest: fr["far"] = far
+                else:
+                    for x, a, c in zip(X, eigen, C):
+                        if a and c != far: x["farbe"] = far; aend.append([str(x.get("teil")), "farbe", c, far]) if c else None
+            if all(eigen) and "far" not in fr: w["far"] = far
+            elif "far" in fr and v.get("far"): w["far"] = v["far"]
+        elif v.get("far"): w["far"] = v["far"]
+        for f, z in (("gramm", "g"), ("minuten", "m")):
+            A = [sl_zahl(x.get(f)) for x in X]; n = e[z]; eigen = [a <= 0 or v.get(z) is not None and abs(a - sl_zahl(v[z])) < 0.005 for a in A]
+            nah = [a > 0 and abs(a - n) <= SL_TOL[z] for a in A]
+            if all(nah):
+                if all(eigen) and v.get(z) is not None: w[z] = v[z]
+                continue
+            for x, a, ei, na in zip(X, A, eigen, nah):
+                if na: continue
+                if ei and not fest: x[f] = n; aend.append([str(x.get("teil")), f, a, n])
+                else: fr[z] = n
+            if all(eigen) and not fest and not any(nah): w[z] = n
+        stand[k] = {"teil": e["teil"], "id": e["id"], "h": e["h"], "t": e["t"], "n": e["n"], "g": e["g"], "m": e["m"], **({"v": w} if w else {}), **({"frage": fr} if fr else {})}
+        if fr: fragen.append([str(X[0].get("teil")), fr, e["n"]])
+    return {"pos": pos, "stand": [stand[k] for k in sorted(stand)], "aend": aend, "frage": fragen} if los else None
+
+
 def ms(z):
     try: return datetime.fromisoformat(str(z).replace("Z", "+00:00")).timestamp()
     except Exception: return None
@@ -76,11 +265,12 @@ class Verteiler:
         p = urllib.parse.unquote(str((m.get("parentReference") or {}).get("path") or "")).split("root:", 1)[-1].strip("/")
         p = (p + "/" + m["name"]).strip("/"); b = self.g.BASE
         return p[len(b):] if p.startswith(b) else None
-    def schieben(self, iid, ziel_id, name):
-        """'ok', 'besetzt' (Name am Ziel vorhanden) oder 'fehlt'. Überschreibt nie."""
-        r = self.S.patch("https://graph.microsoft.com/v1.0/me/drive/items/" + iid, json={"parentReference": {"id": ziel_id}, "name": name, "@microsoft.graph.conflictBehavior": "fail"}, timeout=60)
+    def schieben(self, iid, ziel_id, name, etag=None):
+        """'ok', 'besetzt' (Name am Ziel vorhanden), 'geändert' (nicht mehr die Fassung etag) oder 'fehlt'. Überschreibt nie."""
+        r = self.S.patch("https://graph.microsoft.com/v1.0/me/drive/items/" + iid, json={"parentReference": {"id": ziel_id}, "name": name, "@microsoft.graph.conflictBehavior": "fail"}, timeout=60, **({"headers": {"If-Match": etag}} if etag else {}))
         if r.status_code == 200: return "ok"
         if r.status_code == 409: return "besetzt"
+        if r.status_code == 412: return "geändert"
         if r.status_code == 404: return "fehlt"
         raise Warten("Verschieben %d" % r.status_code)
     def lesen(self, rel):
@@ -127,11 +317,17 @@ class Verteiler:
         self.st["offen"].append(json.loads(json.dumps(u))); self.anwenden(self.d, u)
     def hub_speichern(self):
         """Gemerkte Änderungen in hub-daten.json übernehmen. Läuft die Windows-App, holt sie sich die Änderungen selbst (sonst entstehen Konfliktkopien)."""
-        if self.aktiv or not self.st["offen"]: return
+        if self.aktiv or not self.st["offen"] and not any(sl_offen(p, self.d) and sl_anwenden(p) for p in self.projekte()): return
         for _ in range(4):
             d, m = self.lesen("00_HUB/hub-daten.json")
             if not isinstance(d, dict) or not isinstance(d.get("projects"), list): raise Warten("Hub-Daten unvollständig")
-            if not [1 for u in self.st["offen"] if self.anwenden(d, u)]: return
+            n = len([1 for u in self.st["offen"] if self.anwenden(d, u)])
+            for p in d["projects"]:  # gelesene Gramm und Zeiten gleich mit einrechnen; läuft die Windows-App, macht sie das
+                r = sl_anwenden(p) if isinstance(p, dict) and sl_offen(p, d) else None
+                if not r: continue
+                ft = p["_ft"] if isinstance(p.get("_ft"), dict) else {}; t = max([jetzt()] + [int(v) + 1 for k, v in ft.items() if k in ("positionen", "sl_stand") and isinstance(v, (int, float))]); n += 1
+                p.update(positionen=r["pos"], sl_stand=r["stand"], geaendert=max(int(p.get("geaendert") or 0), t)); p["_ft"] = {**ft, "positionen": t, "sl_stand": t}
+            if not n: return
             d["gespeichert"] = datetime.now(timezone.utc).isoformat()
             try: self.schreiben("00_HUB/hub-daten.json", d, m); return
             except RuntimeError as e:
@@ -177,7 +373,7 @@ class Verteiler:
         out = []; self.leer = getattr(self, "leer", 0)
         for c in self.liste(rel):
             if "folder" in c: out += self.dateien(rel + "/" + c["name"], vor + c["name"] + "/", tiefe + 1)
-            else: out.append(dict(id=c["id"], name=c["name"], rel=vor + c["name"], von=rel + "/" + c["name"], size=c.get("size") or 0, hash=((c.get("file") or {}).get("hashes") or {}).get("quickXorHash"), t=max([x for x in (ms(c.get("createdDateTime")), ms(c.get("lastModifiedDateTime"))) if x] or [0])))
+            else: out.append(dict(id=c["id"], name=c["name"], rel=vor + c["name"], von=rel + "/" + c["name"], size=c.get("size") or 0, hash=((c.get("file") or {}).get("hashes") or {}).get("quickXorHash"), t=max([x for x in (ms(c.get("createdDateTime")), ms(c.get("lastModifiedDateTime"))) if x] or [0]), te=ms((c.get("fileSystemInfo") or {}).get("lastModifiedDateTime")) or ms(c.get("lastModifiedDateTime")) or 0))
             if len(out) > MAXDATEIEN: raise Warten("mehr als %d Dateien" % MAXDATEIEN)
         return out
     def ruhig(self, F):
@@ -210,7 +406,7 @@ class Verteiler:
         if ganz is not None:
             rel = wurzel + ("/" + ganz if ganz else ""); m = self.da(rel)
             if not m: raise Warten("Ordner verschwunden")
-            ops.append(dict(id=m["id"], art="ordner", von=rel, fach="Konstruktionen", unter="", name=m["name"], innen=[f["von"] for f in F if f["von"].startswith(rel + "/")]))
+            ops.append(dict(id=m["id"], art="ordner", von=rel, fach="Konstruktionen", unter="", name=wurzel.split("/")[-1] if ganz and norm(m["name"]) in FACHNAME else m["name"], innen=[f["von"] for f in F if f["von"].startswith(rel + "/")]))
             if not ganz: return ops
         for f in F:
             if ganz and f["rel"].startswith(ganz + "/"): continue
@@ -220,6 +416,9 @@ class Verteiler:
                 else: fa = self.fach(f)
                 teile = teile[1:]
             elif hub and teile and teile[0] == "04_Slicer": fa = "Slices" if endung(f["name"]) in SLICE + (".3mf",) else self.fach(f); teile = teile[1:]
+            elif not hub and teile and norm(teile[0]) in FACHNAME:  # schon sortiert abgelegt («Modelle», «Slices» …): genau dort lassen
+                fa = FACHNAME[norm(teile[0])]; teile = teile[1:]
+                if fa == "Eingaben": fa = "Eingaben/" + (teile.pop(0) if teile and teile[0] in EUNTER else "01_Input")
             else: fa = self.fach(f)
             ops.append(dict(id=f["id"], art="datei", von=f["von"], fach=fa, unter="/".join(teile), name=f["name"], size=f["size"], hash=f["hash"]))
         return ops
@@ -268,6 +467,7 @@ class Verteiler:
     def verknuepfen(self, p, rel):
         """Verknüpfungen in 04/05/06 – eine pro Projekt und Fach, sobald dort etwas liegt."""
         if not self.lokal: return
+        self.st.setdefault("links_offen", {}).pop(str(p["id"]), None)
         voll = {c["name"].lower() for c in self.liste(rel, True) if (c.get("folder") or {}).get("childCount")}
         for fach, oben in LINKZIEL.items():
             if fach.lower() not in voll: continue
@@ -276,10 +476,10 @@ class Verteiler:
             m = self.da(ziel); f = tempfile.mktemp(); open(f, "w", encoding="ascii", newline="").write("[InternetShortcut]\r\nURL=%s\r\n" % url)
             try:
                 if m and (ziel not in self.st["links"] or not self.link_eigen(m, self.st["links"][ziel])): self.st["links"].pop(ziel, None); continue
-            except Warten: continue  # nächster Lauf; stammt nicht von hier oder wurde von Hand geändert: nie überschreiben
+            except Warten: self.st["links_offen"][str(p["id"])] = 1; continue  # gerade nicht lesbar: der nächste Lauf versucht es nochmals, auch bei archivierten Projekten. Stammt sie nicht von hier oder wurde sie von Hand geändert, wird sie nie überschrieben
             if not self.da(oben): continue
             try: self.g.put(ziel, f, m.get("eTag") if m else None, neu=not m); self.st["links"][ziel] = url
-            except RuntimeError: pass
+            except RuntimeError: self.st["links_offen"][str(p["id"])] = 1
 
     def link_eigen(self, m, url):
         """Steht in der Verknüpfung noch genau, was von hier geschrieben wurde?"""
@@ -342,8 +542,15 @@ class Verteiler:
         try: anz = max(1, int(round(float(x.get("anzahl") or 1))))
         except Exception: anz = 1
         f = {"name": x.get("titel"), "typ": "Kundenauftrag" if kunde else "Eigenes", **({"kunde": kunde} if kunde else {}), **({"frist": x["frist"]} if x.get("frist") else {}), "status": "geplant", "erstellt": self.heute, "eingabe_id": x["id"],
-             "positionen": [{"teil": x.get("titel"), "material": x.get("material") or "PLA", "farbe": x.get("farbe") or "", "gramm": 0, "anzahl": anz, "gedruckt": 0, "filament": "auto"}]}
+             **({"nur": x["nur"]} if x.get("nur") in NUR else {}), "positionen": [] if x.get("nur") in NUR else self.teile(x.get("titel"), [q.get("name") for q in x.get("modelle") or [] if isinstance(q, dict)], x.get("material"), x.get("farbe"), anz)}
         p = {"id": pid}; self.setze("projects", p, f, neu=True); return next(q for q in self.projekte() if str(q["id"]) == pid)
+    @staticmethod
+    def teile(titel, namen, material=None, farbe=None, anz=1):
+        """Teile eines neuen Projekts: zwei oder mehr Netzmodelle (STL …) = je ein Teil, sonst ein Teil mit dem Namen des Projekts."""
+        T = {}
+        for n in namen:
+            if endung(n) in NETZ and sl_k(stamm(n)): T.setdefault(sl_k(stamm(n)), stamm(n).replace("_", " ").strip())
+        return [{"teil": t, "material": material or "PLA", "farbe": farbe or "", "gramm": 0, "anzahl": anz, "gedruckt": 0, "filament": "auto"} for t in (sorted(T.values(), key=str.lower) if 2 <= len(T) <= 60 else [titel])]
     def fragen(self, x, grund, alt=None, **mehr):
         v = {**{k: z for k, z in (alt or {}).items() if k in ("ids", "ordner", "gruppe", "vorschlag")}, "offen": True, "grund": grund, "seit": jetzt(), **mehr}
         self.setze("inputs", x, {"verteilen": v}); self.zahl["offen"] += 1
@@ -477,7 +684,7 @@ class Verteiler:
         mod = [f for f in F if endung(f["name"]) in CAD + NETZ + (".3mf",)]; bild = [f for f in F if endung(f["name"]) in BILD]; vs = v.get("vorschlag") or {}
         x = {"id": xid}; e = lambda f: {"name": f["name"], "pfad": f["von"], "groesse": f["size"]}
         f = {"titel": titel, "text": "", "art": "Modell" if mod else "Foto" if bild else "Idee", "ziel": vs.get("art") or "projekt", "kunde": vs.get("kunde") or "", "material": "PLA", "farbe": "", "anzahl": 1, "frist": None, "stufe": "neu", "erstellt": self.heute, "erstellt_ms": jetzt(),
-             "dateien": [e(q) for q in F][:80], "modelle": [e(q) for q in mod if endung(q["name"]) not in INVENTOR][:40], "verlauf": [{"t": jetzt(), "text": "Aus 00_EINGANG übernommen"}], "verteilen": v}
+             "dateien": [e(q) for q in F][:80], "modelle": [e(q) for q in sorted(mod, key=lambda q: endung(q["name"]) not in NETZ) if endung(q["name"]) not in INVENTOR][:80], "verlauf": [{"t": jetzt(), "text": "Aus 00_EINGANG übernommen"}], "verteilen": v}
         if any(endung(q["name"]) in LISTE + TON for q in F): f["auftrag_claude"] = {"schritt": "auswerten", "t": jetzt()}  # Listen, Links und Notizen liest Claude beim nächsten Check
         self.setze("inputs", x, f, neu=True); return next(q for q in self.d["inputs"] if str(q.get("id")) == xid)
     def eingang(self):
@@ -542,6 +749,7 @@ class Verteiler:
             x = X.get(c["name"].split("_")[0])
             if not x or self.holt_zurueck(x): continue
             v = x.get("verteilen") if isinstance(x.get("verteilen"), dict) else {}; w = x.get("vt_wahl") if isinstance(x.get("vt_wahl"), dict) else None
+            if x.get("nur") in NUR and x.get("ziel") != "kunde" and not x.get("projekt_id") and not (w and w.get("art")): continue  # eigene Eingabe, nur eine Datei gebraucht: kein Projekt, sie bleibt in ihrem Ordner
             if v.get("offen") and not (w and (w.get("t") or 0) > (v.get("seit") or 0)): continue
             try:
                 rel = HUBEIN + "/" + c["name"]; F = [f for f in self.dateien(rel) if not ueberfluessig(f["name"])]
@@ -569,6 +777,12 @@ class Verteiler:
                 if isinstance(v, dict) and self.holt_zurueck(x):
                     try: self.zurueck(x)
                     except Warten as e: self.warn.append(str(e))
+            for p in [q for q in self.projekte() if str(q["id"]) in (self.st.get("links_offen") or {})]:
+                try:
+                    m = self.eintrag(p["ordner_id"]) if p.get("ordner_id") else None; rel = self.pfad(m) if m else None
+                    if rel and not rel.startswith(WEG): self.verknuepfen(p, rel)
+                    else: self.st["links_offen"].pop(str(p["id"]), None)
+                except Warten as e: self.warn.append(str(e))
             self.hub_eingaben(); self.eingang()
             for p in self.projekte():
                 try: self.archivieren(p)
@@ -579,6 +793,21 @@ class Verteiler:
                     if p.get("archiviert") and p.get("ordner_id"): self.setze("projects", p, {"archiviert": False, "archiviert_am": None, "archivpfad": None})
                     self.verknuepfen(p, self.anlegen(p))
                 except Warten as e: self.warn.append(str(e))
+            ok = False
+            try: self.inventar(); ok = True
+            except (Warten, RuntimeError) as e: self.warn.append(str(e))
+            except Exception as e: self.warn.append("Dateien nicht verglichen (%s)" % type(e).__name__)
+            for was, s in (("Ordner", self.ordner_neu), ("Doppelte", self.aufraeumen)) if ok else ():
+                try: s()
+                except (Warten, RuntimeError) as e: self.warn.append(str(e))
+                except Exception as e: self.warn.append("%s nicht ausgewertet (%s)" % (was, type(e).__name__))
+            try: self.slices_lesen()
+            except Warten as e: self.warn.append(str(e))
+            except Exception as e: self.warn.append("3MF nicht ausgewertet (%s)" % type(e).__name__)
+            try:
+                if ok: self.ablage(); self.neues()
+            except (Warten, RuntimeError) as e: self.warn.append(str(e))
+            except Exception as e: self.warn.append("Dateien nicht ausgewertet (%s)" % type(e).__name__)
         finally:  # was schon geschehen ist, wird in jedem Fall festgehalten
             self.st["t"] = jetzt(); self.stand_speichern(); fehl = None  # enthält auch noch nicht geschriebene Meldungen und Protokollzeilen: nach einem Abbruch holt der nächste Lauf alles nach
             for schritt in (lambda: self.anhaengen(PROTOKOLL, self.prot, 5000), self.hub_speichern, lambda: self.anhaengen(MELD, self.meld, 200)):
@@ -588,6 +817,294 @@ class Verteiler:
         z = self.zahl; self.warn = sorted(set(self.warn))
         T = (["%d Eingabe(n) mit %d Datei(en) abgelegt" % (z["verteilt"], z["dateien"])] if z["verteilt"] else []) + (["%d neue Frage(n) im Tab Eingabe" % z["offen"]] if z["offen"] else []) + (["wartet: " + ", ".join(self.warn)[:200]] if self.warn else [])
         return "Verteilen: " + ", ".join(T) if T else ""
+    # ---- Was ist neu oder geändert? Alle Ordner des Hubs, ohne 00_HUB und _zu_loeschen ----
+    def inventar(self):
+        """Verzeichnis aller Dateien nachführen. OneDrive nennt nur, was sich seit dem letzten Mal geändert hat (delta). self.E: {id: [Ordner, Name, Grösse, t, te, Prüfsumme, istOrdner]}"""
+        alt, self.im = self.lesen(INV); self.E = {}; self.ev = []
+        if not (isinstance(alt, dict) and alt.get("v") == 1 and isinstance(alt.get("e"), dict)): alt = None
+        if alt: self.E = alt["e"]; self.wurzel = alt.get("root")  # gilt weiter, falls das Nachführen gerade nicht geht
+        r = self.S.get(self.g.G + urllib.parse.quote(self.g.BASE.rstrip("/")), timeout=30)
+        if r.status_code != 200 or not (r.json() or {}).get("id"): raise Warten("Hub-Ordner nicht lesbar")
+        root = r.json()["id"]; link = alt.get("link") if alt and alt.get("root") == root else None
+        L, neu_link = self.aenderungen(root, link)
+        if L is None: link = None; L, neu_link = self.aenderungen(root, None)  # Merkzeichen abgelaufen: ganz neu lesen
+        E = self.eintragen({} if not link else alt["e"], L, root)
+        if link and any(e[6] and i in alt["e"] and self.aus(self.weg(i, alt["e"], root)) and not self.aus(self.weg(i, E, root)) for i, e in E.items()):  # Ordner von aussen zurückgeholt: sein Inhalt fehlt im Verzeichnis
+            L, neu_link = self.aenderungen(root, None); E = self.eintragen({}, L, root)
+        self.erst = alt is None; self.wurzel = root; self.alt_t = (alt or {}).get("t") or 0
+        if alt:
+            for i, e in E.items():
+                if e[6]: continue
+                o = alt["e"].get(i); art = "neu" if o is None else "geändert" if (o[5] != e[5] if o[5] and e[5] else (o[2], o[4]) != (e[2], e[4])) else None
+                if art: self.ev.append((i, art))
+        self.E = dict(E); self.inv = {"v": 1, "root": root, "link": neu_link, "t": jetzt(), "e": E}
+        self.inv_neu = not alt or alt["e"] != E or not link or jetzt() - self.alt_t > 864e5
+    def aenderungen(self, root, link):
+        """(Einträge, neues Merkzeichen); (None, None) = Merkzeichen gilt nicht mehr."""
+        url = link or "https://graph.microsoft.com/v1.0/me/drive/items/%s/delta?$top=500" % root; L = []
+        for n in range(400):
+            r = self.S.get(url, timeout=60)
+            if link and r.status_code in (400, 404, 410): return None, None
+            if not link and n == 0 and r.status_code in (400, 404, 405, 501): return self.gehen(root), None  # delta gibt es hier nicht: Ordner einzeln lesen
+            if r.status_code != 200: raise Warten("Änderungen nicht lesbar")
+            j = r.json()
+            if not isinstance(j, dict) or not isinstance(j.get("value"), list): raise Warten("Änderungen unlesbar")
+            L += j["value"]; url = j.get("@odata.nextLink")
+            if not url:
+                if not j.get("@odata.deltaLink"): raise Warten("Änderungen unvollständig")
+                return L, j["@odata.deltaLink"]
+        raise Warten("zu viele Änderungen")
+    def gehen(self, root):
+        """Alle Ordner einzeln lesen, ohne 00_HUB und _zu_loeschen."""
+        L = []; Q = [root]
+        while Q:
+            i = Q.pop(); url = "https://graph.microsoft.com/v1.0/me/drive/items/%s/children?$top=200" % i
+            while url:
+                r = self.S.get(url, timeout=60); j = r.json() if r.status_code == 200 else None
+                if not isinstance(j, dict) or not isinstance(j.get("value"), list): raise Warten("Ordner nicht lesbar")
+                for c in j["value"]:
+                    c = {**c, "parentReference": {"id": i}}; L.append(c)
+                    if "folder" in c and not (i == root and c["name"] in AUSSEN): Q.append(c["id"])
+                if len(L) > 50000: raise Warten("zu viele Dateien")
+                url = j.get("@odata.nextLink")
+        return L
+    def eintragen(self, E, L, root):
+        E = dict(E)
+        for x in L:
+            i = x.get("id")
+            if not i or i == root: continue
+            if x.get("deleted") is not None: E.pop(i, None); continue
+            if "folder" not in x and "file" not in x: continue
+            a = E.get(i) or [None] * 7; h = ((x.get("file") or {}).get("hashes") or {}).get("quickXorHash"); z = [q for q in (ms(x.get("createdDateTime")), ms(x.get("lastModifiedDateTime"))) if q]
+            E[i] = [(x.get("parentReference") or {}).get("id") or a[0], str(x.get("name") or a[1] or ""), 0 if "folder" in x else x.get("size") or 0, 0 if "folder" in x else int(max(z or [0])), 0 if "folder" in x else int(ms((x.get("fileSystemInfo") or {}).get("lastModifiedDateTime")) or ms(x.get("lastModifiedDateTime")) or 0), None if "folder" in x else h, 1 if "folder" in x else 0]
+        self.wege = {}; W = {i: self.weg(i, E, root) for i in E}
+        return {i: e for i, e in E.items() if W[i] is not None and (e[6] or not self.aus(W[i]))}
+    def weg(self, i, E=None, root=None):
+        """Pfad ab dem Hub-Ordner; None = gehört nicht (mehr) dazu."""
+        E = self.E if E is None else E; root = root or self.wurzel; T = []
+        while i != root:
+            e = E.get(i)
+            if not e or len(T) > 60: return None
+            T.append(e[1]); i = e[0]
+        return "/".join(reversed(T))
+    @staticmethod
+    def aus(rel): return rel is None or rel.split("/")[0] in AUSSEN or "/oldversions/" in "/" + rel.lower()
+    def bestand(self):
+        """Alle zeigbaren Dateien: [(id, Pfad, Eintrag)]; dazu self.oid: Ordnerpfad -> id."""
+        self.oid = {self.weg(i): i for i, e in self.E.items() if e[6]}
+        return [(i, r, e) for i, r, e in ((i, self.weg(i), e) for i, e in self.E.items() if not e[6]) if not self.aus(r) and not ueberfluessig(e[1]) and endung(e[1]) != ".url" and "/" in r]
+    def basis(self, p): return (self.weg(p["ordner_id"]) if p.get("ordner_id") in self.E else None) or None
+    def gehoert(self, B=None):
+        """Zu welchem Projekt gehört jede Datei? {id: (Projekt-Nr., 'eigen' | 'gewählt' | 'name')}. Nur Eindeutiges."""
+        B = B if B is not None else self.bestand(); PR = self.projekte(); Z = {}; own = sorted(((b + "/", str(p["id"])) for p in PR for b in [self.basis(p)] if b), key=lambda q: -len(q[0]))
+        zu = {}
+        for p in PR:
+            for z in p.get("da_zu") or []:
+                if isinstance(z, dict) and z.get("i"): zu[str(z["i"])] = max(zu.get(str(z["i"]), (0, "")), (sl_zahl(z.get("t")), str(p["id"])))
+        N = {}; T = {}; ab = {}; G = sl_namen(n for p in PR for n in [p.get("name"), ordnername(p.get("name"))] + [x.get("teil") for x in p.get("positionen") or [] if isinstance(x, dict)])
+        for p in PR:
+            k = str(p["id"]); ab[k] = ms(str(p.get("erstellt") or "9999") + "T00:00:00+00:00") or 9e12
+            for n in {sl_k(p.get("name")), sl_k(ordnername(p.get("name")))} - {""}: N.setdefault(n, set()).add(k); T.setdefault(n, set()).add(k)
+            for x in p.get("positionen") or []:
+                if isinstance(x, dict) and sl_k(x.get("teil")): T.setdefault(sl_k(x["teil"]), set()).add(k)
+        def nach_ordner(o):
+            o = re.sub(r"^\d{4} \d{2} ", "", sl_k(o)); q = N.get(o) or (set().union(*[v for n, v in N.items() if n.startswith(o + " ")]) if len(o) >= 6 and any(n.startswith(o + " ") for n in N) else set())
+            return next(iter(q)) if len(q) == 1 else None if not q else ""
+        M = {}
+        for i, r, e in B:
+            j = i; w = None
+            while j in self.E and w is None: w = zu.get(j); j = self.E[j][0]
+            if w: Z[i] = (w[1], "gewählt"); continue
+            q = next((k for b, k in own if r.startswith(b)), None)
+            if q: Z[i] = (q, "eigen"); continue
+            t = r.split("/")
+            if t[0] not in (*WURZEL.values(), *LINKZIEL.values()): continue
+            if len(t) > 2:
+                if t[1] not in M: M[t[1]] = nach_ordner(t[1])
+                if M[t[1]]: Z[i] = (M[t[1]], "name")
+                if M[t[1]] is not None: continue  # eindeutig oder mehrere gleich passend: nicht weiter raten
+            q = set().union(*[T[k] for k in sl_passt(e[1], G)])
+            if len(q) == 1 and e[4] >= ab[next(iter(q))]: Z[i] = (next(iter(q)), "name")
+        return Z
+    @staticmethod
+    def inv_nah(B):
+        """Alle Ordner, in denen selbst eine Inventor-Datei liegt. Was dort oder darunter liegt, kann zu einer Baugruppe gehören."""
+        return {r.rpartition("/")[0] + "/" for _, r, e in B if endung(e[1]) in INVENTOR}
+    def inv_ordner(self, B):
+        """Ordner mit Inventor-Dateien zählen als Ganzes: {Pfad-Anfang}. Baugruppen verweisen auf ihre Teile, dort wird nie etwas einzeln angefasst."""
+        O = set(); own = [b + "/" for p in self.projekte() for b in [self.basis(p)] if b]
+        for i, r, e in B:
+            if endung(e[1]) not in INVENTOR: continue
+            b = next((b for b in own if r.startswith(b)), None); t = r[len(b):].split("/") if b else r.split("/"); n = 2 if not b or t[0] in UNTER else 1
+            if len(t) > n: O.add((b or "") + "/".join(t[:n]) + "/")
+        return O
+    def ordner_neu(self):
+        """Von Hand angelegter Ordner in 11_Projekte (oder ein klarer Kundenordner in 02_Kundenauftraege) = neues Projekt. Was beim ersten Lauf schon da war, bleibt in Ruhe."""
+        self.bestand(); alt = self.st.get("ord_alt")
+        if alt is None: self.st["ord_alt"] = sorted(i for r, i in self.oid.items() if r.count("/") == 1 and r.split("/")[0] in WURZEL.values()); return
+        kennt = {str(p.get("ordner_id")) for p in self.d["projects"] if isinstance(p, dict)} | set(alt); B = self.bestand()
+        for r, i in sorted(self.oid.items(), key=lambda q: str(q[0])):
+            if not r or r.count("/") != 1 or i in kennt: continue
+            w, name = r.split("/"); F = [(q, e) for _, q, e in B if q.startswith(r + "/")]
+            if w not in WURZEL.values() or not F or UNBENANNT.match(name): continue
+            if any(e[3] > time.time() - RUHE for _, e in F): self.warn.append("neuer Ordner wird gerade gefüllt"); continue
+            kurz = re.sub(r"^\d{4}-\d{2}[_ ]", "", name); k = self.einordnen(kurz, True).get("klar") or {}
+            if w == WURZEL["kunde"] and not re.match(r"auftrag\b", norm(kurz)): continue  # nur mit dem Wort «Auftrag» und bekanntem Kunden
+            if any(sl_k(q.get("name")) == sl_k(name) or sl_k(ordnername(q.get("name"))) == sl_k(name) for q in self.projekte()) or k.get("projekt_id") or w == WURZEL["kunde"] and k.get("art") != "kunde": continue
+            titel = k.get("name") if w == WURZEL["kunde"] else re.sub(r"\s+", " ", name.replace("_", " ")).strip(); pid = "po-" + hashlib.sha1(i.encode()).hexdigest()[:12]
+            if any(isinstance(q, dict) and str(q.get("id")) == pid for q in self.d["projects"]): continue
+            self.setze("projects", {"id": pid}, {"name": titel, "typ": "Kundenauftrag" if w == WURZEL["kunde"] else "Eigenes", **({"kunde": k["kunde"]} if w == WURZEL["kunde"] else {}), "status": "geplant", "erstellt": self.heute, "positionen": self.teile(titel, [e[1] for _, e in F]), "ordner": r, "ordner_id": i}, neu=True)
+            self.meld.append(dict(id="po-" + pid, t=jetzt(), quelle="app", geraet="github", titel="📁 Neues Projekt: " + titel[:60], text="Aus dem Ordner %s (%d Dateien)" % (r.replace("/", "\\"), len(F)), stufe="ok", link="#projekte" if w != WURZEL["kunde"] else "#auftraege", projekt=pid))
+    def doppelte(self, B, Z):
+        """Kopien in 04/05/06 mit genau gleichem Inhalt wie eine Datei im Projektordner: [(Projekt, id der Kopie, Pfad, id im Projekt)]. Ordner mit Inventor-Dateien und Dateien anderer Projekte nie."""
+        offen = {str(p["id"]): p for p in self.projekte() if not self.fertig(p) and not p.get("archiviert")}; IO = tuple(self.inv_ordner(B) | self.inv_nah(B)); H = {}; D = []; PR = [p for p in self.d["projects"] if isinstance(p, dict)]
+        zeit = lambda k: {i: max(t for j, t in L if j == i) for L in [[(z.get("i"), sl_zahl(z.get("t"))) for p in PR for z in p.get(k) or [] if isinstance(z, dict)]] for i in {j for j, _ in L}}
+        beh = zeit("da_behalten"); auf = zeit("da_auf")  # «Behalten» gilt für die Datei, egal bei welchem Projekt es angeklickt wurde
+        ref = {str(e.get("pfad")) for x in self.d.get("inputs") or [] if isinstance(x, dict) and not x.get("geloescht") for k in LISTEN for e in x.get(k) or [] if isinstance(e, dict)}
+        for i, r, e in B:
+            if Z.get(i, ("", ""))[1] == "eigen" and Z[i][0] in offen and e[5] and e[2] > 0 and r.split("/")[0] in WURZEL.values(): H.setdefault((e[5], e[2]), []).append((i, Z[i][0]))
+        for i, r, e in B:
+            if r.split("/")[0] not in LINKZIEL.values() or (e[5], e[2]) not in H or IO and r.startswith(IO) or endung(e[1]) in INVENTOR or r in ref or Z.get(i, ("", ""))[1] == "eigen": continue  # das Original selbst ist nie seine eigene Kopie
+            if i in beh and beh[i] >= auf.get(i, 0): continue
+            q = [h for h in H[(e[5], e[2])] if i not in Z or Z[i][0] == h[1]]
+            if q: D.append((offen[q[0][1]], i, r, q[0][0]))
+        return D
+    def aufraeumen(self):
+        """Doppelte nach _zu_loeschen verschieben: nur, was Dominik angeklickt hat, oder mit der Einstellung «automatisch». Vorher wird beides nochmals frisch geprüft."""
+        B = self.bestand(); Z = self.gehoert(B); c = next((x for x in self.d.get("einstellungen") or [] if isinstance(x, dict) and x.get("id") == "dateien"), {}); auto = c.get("doppelt") == "auto"; weg = self.st.setdefault("auf", {}); plan = self.st.setdefault("auf_plan", {}); je = {}
+        def fertig(i, q, nach):
+            weg[i] = q["t"]; self.kinder.clear(); self.prot.append(dict(id="%s-d%s" % (self.lauf, hashlib.sha1(i.encode()).hexdigest()[:10]), t=jetzt(), lauf=self.lauf, projekt=q["p"], item=i, art="doppelt", gleich=q["g"], von=q["von"], nach=nach, ok=True)); self.E.pop(i, None)
+            p = next((p for p in self.d["projects"] if isinstance(p, dict) and str(p.get("id")) == q["p"]), {"id": q["p"]}); je.setdefault(q["p"], (p, []))[1].append(q["von"])
+        for i, q in list(plan.items()):  # beim letzten Mal vielleicht noch verschoben, aber nicht mehr festgehalten
+            if not isinstance(q, dict): plan.pop(i); continue
+            m = self.eintrag(i); z = self.pfad(m) if m else None
+            if z and z.startswith(WEG + "/Doppelt/"): fertig(i, q, z)
+            plan.pop(i)
+        for p, i, r, eigen in self.doppelte(B, Z):
+            k = max([sl_zahl(z.get("t")) for z in p.get("da_auf") or [] if isinstance(z, dict) and z.get("i") == i] + [0]); e = self.E[i]
+            if not (k > weg.get(i, 0) or auto and i not in weg and max(e[3], e[4]) < time.time() - 86400): continue
+            m = self.eintrag(i); n = self.eintrag(eigen); basis = self.basis(p); h = lambda q: ((q.get("file") or {}).get("hashes") or {}).get("quickXorHash")
+            if not m or not n or m.get("id") == n.get("id") or not h(m) or h(m) != h(n) or m.get("size") != n.get("size") or self.pfad(m) != r or not basis or basis.split("/")[0] not in WURZEL.values() or not str(self.pfad(n)).startswith(basis + "/"): continue
+            o = "%s/Doppelt/%s/%s" % (WEG, self.heute, r.rpartition("/")[0]); zd = self.ordner(o); da = {c["name"].lower() for c in self.liste(o, True)}; s, x = os.path.splitext(m["name"]); name = m["name"]; q = 2
+            while name.lower() in da: name = "%s_%d%s" % (s, q, x); q += 1
+            plan[i] = {"t": jetzt(), "p": str(p["id"]), "g": eigen, "von": r}; self.stand_speichern()  # zuerst gemerkt: auch nach einem Abbruch ist klar, dass diese Kopie von hier verschoben wurde
+            try: r2 = self.schieben(i, zd["id"], name, m.get("eTag"))  # nur genau diese Fassung
+            except (Warten, RuntimeError):
+                z = self.eintrag(i)  # Antwort verloren: nachsehen, ob es trotzdem geschehen ist
+                if not z or not str(self.pfad(z)).startswith(o + "/"): plan.pop(i, None); raise
+                r2 = "ok"; name = z["name"]
+            if r2 == "ok": fertig(i, plan[i], o + "/" + name)
+            plan.pop(i, None)
+        for p, R in je.values(): self.meld.append(dict(id="dw-%s-%s" % (p["id"], self.lauf), t=jetzt(), quelle="app", geraet="github", titel="🧹 Doppelte aufgeräumt: " + str(p.get("name"))[:50], text=("%d Kopie(n) nach _zu_loeschen\\Doppelt verschoben, das Original liegt im Projektordner: " % len(R) + ", ".join(R))[:900], stufe="ok", link="#auftraege" if str(p.get("typ")) == "Kundenauftrag" else "#projekte", projekt=str(p["id"])))
+    def sl_fremd(self, p):
+        """Druckdateien und Modelle ausserhalb des Projektordners, die eindeutig zu diesem Projekt gehören."""
+        ab = ms(str(p.get("erstellt") or "9999") + "T00:00:00+00:00") or 9e12
+        return [dict(id=i, name=e[1], rel=e[1], von=r, size=e[2], hash=e[5], t=e[3], te=e[4]) for i, r, e in self.B if endung(e[1]) in (".3mf", ".stl", ".step", ".stp") and self.zg.get(i, ("", ""))[0] == str(p["id"]) and (self.zg[i][1] == "gewählt" or self.zg[i][1] == "name" and e[4] >= ab)]
+    @staticmethod
+    def sorte(r, n):
+        e = endung(n)
+        if n.lower().endswith(".gcode.3mf") or e in SLICE or e == ".3mf" and re.search(r"(^|/)(06_)?slices(/|$)", r, re.I): return "S"
+        return "M" if e in NETZ + (".3mf",) else "K" if e in CAD + (".sc",) else "B" if e in BILD else "D"
+    def ablage(self):
+        """Pro offenem Projekt: welche Dateien gibt es dazu und wo liegen sie? Felder ablage, ablage_z (Anzahl), ablage_doppelt."""
+        B = self.B = self.bestand(); Z = self.zg = self.gehoert(B); IO = sorted(self.inv_ordner(B), key=len); D = {}; sek = lambda e: int(e[4] or e[3])
+        for p, i, r, _ in self.doppelte(B, Z):
+            D.setdefault(str(p["id"]), []).append({"i": i, "n": r.split("/")[-1], "o": r.rpartition("/")[0]})
+        for p in self.projekte():
+            if self.fertig(p) or p.get("archiviert"): continue
+            pid = str(p["id"]); X = {}; H = {}; n = 0
+            for eigen in (True, False):
+                for i, r, e in B:
+                    if Z.get(i, ("", ""))[0] != pid or (Z[i][1] == "eigen") != eigen: continue
+                    n += 1; o = next((q for q in IO if r.startswith(q)), None)
+                    if o:
+                        k = o.rstrip("/"); name = k.split("/")[-1]; gl = next((x for q, x in X.items() if x.get("z") and q != k and norm(x["n"]) == norm(name)), None) if not eigen else None
+                        if gl:
+                            if k.rpartition("/")[0] not in gl.setdefault("d", []): gl["d"].append(k.rpartition("/")[0])
+                            continue
+                        x = X.setdefault(k, {"i": self.oid.get(k), "n": name, "o": k.rpartition("/")[0], "a": "K", "t": 0, "z": 0}); x["z"] += 1; x["t"] = max(x["t"], sek(e)); continue
+                    h = (e[5], e[2]) if e[5] and e[2] else None; ort = r.rpartition("/")[0]
+                    if h in H and h and not eigen:
+                        if ort not in H[h].setdefault("d", []): H[h]["d"].append(ort)
+                        continue
+                    x = {"i": i, "n": e[1], "o": ort, "a": self.sorte(r, e[1]), "t": sek(e)}; X[r] = x
+                    if h: H.setdefault(h, x)
+            N = {}
+            for x in X.values():
+                if not x.get("z"): N.setdefault(x["n"].lower(), []).append(x)
+            for l in N.values():
+                if len(l) > 1: max(l, key=lambda x: x["t"])["nn"] = 1  # gleicher Name, anderer Inhalt: die neuere kennzeichnen
+            L = sorted(X.values(), key=lambda x: ("MKSBD".index(x["a"]), x["n"].lower(), x["o"]))[:150]; d = sorted(D.get(pid, []), key=lambda x: (x["o"], x["n"]))[:100]; f = {}
+            if L != (p.get("ablage") or []): f["ablage"] = L
+            if n != (p.get("ablage_z") or 0): f["ablage_z"] = n
+            if d != (p.get("ablage_doppelt") or []): f["ablage_doppelt"] = d
+            if f: self.setze("projects", p, f)
+    def neues(self):
+        """Liste «Neu und geändert» über alle Ordner, danach das Verzeichnis festhalten (in dieser Reihenfolge: nach einem Abbruch kommt nichts doppelt und nichts fehlt)."""
+        art = dict(self.ev); R = {}; IO = sorted(self.inv_ordner(self.B), key=len); verteilt = {str(l.get("projekt")) for l in self.prot if (l.get("t") or 0) > self.alt_t}
+        for i, r, e in self.B:
+            if i not in art or r.startswith((EIN + "/", ARCHIV + "/")): continue
+            t = r.split("/"); io = next((q for q in IO if r.startswith(q)), None); pid = self.zg.get(i, (None, ""))[0]; b = next((self.basis(p) for p in self.projekte() if str(p["id"]) == pid and self.zg[i][1] == "eigen"), None)
+            o = io.rstrip("/") if io else "/".join((b.split("/") + r[len(b) + 1:].split("/")[:1])[: len(b.split("/")) + (1 if "/" in r[len(b) + 1:] else 0)]) if b else "/".join(t[:2]) if len(t) > 2 else t[0]
+            R.setdefault((o, pid), []).append((i, e))
+        neu = []
+        for (o, pid), F in sorted(R.items(), key=lambda q: str(q[0])):
+            F.sort(key=lambda q: q[1][1].lower()); kn = hashlib.sha1("|".join(sorted(i + str(e[5] or e[4]) for i, e in F)).encode()).hexdigest()[:14]
+            neu.append({"id": "nd-" + kn, "t": jetzt(), "o": o, "z": len(F), "neu": sum(1 for i, _ in F if art[i] == "neu"), "n": [e[1] for _, e in F[:6]], "p": pid, "w": [self.oid[o]] if "/" in o and o in self.oid else [i for i, _ in F[:40]]})
+        if neu:
+            self.anhaengen(NEUES, neu, 150); frei = [q for q in neu if not q["p"] and q["o"].split("/")[0] in (*WURZEL.values(), *LINKZIEL.values())]
+            if frei: self.meld.append(dict(id="nf-" + frei[0]["id"], t=jetzt(), quelle="app", geraet="github", titel="Neue Dateien ohne Projekt", text=("; ".join("%s: %s%s" % (q["o"].replace("/", "\\"), ", ".join(q["n"][:3]), " und %d weitere" % (q["z"] - 3) if q["z"] > 3 else "") for q in frei))[:700] + ". Unter «Dateien» kannst du sie einem Projekt zuordnen.", stufe="warn", link="#dateien"))
+            for p in self.projekte():
+                q = [x for x in neu if x["p"] == str(p["id"])]
+                if q and str(p["id"]) not in verteilt and not any(str(m.get("projekt")) == str(p["id"]) and str(m.get("id")).startswith("po-") and m["t"] >= self.t0 for m in self.meld): self.meld.append(dict(id="np-" + q[0]["id"], t=jetzt(), quelle="app", geraet="github", titel="📁 Neu im Projekt: " + str(p.get("name"))[:50], text=("; ".join("%s: %s%s" % (x["o"].split("/")[-1], ", ".join(x["n"][:3]), " und %d weitere" % (x["z"] - 3) if x["z"] > 3 else "") for x in q))[:700], stufe="ok", link="#auftraege" if str(p.get("typ")) == "Kundenauftrag" else "#projekte", projekt=str(p["id"])))
+        if self.inv_neu: self.schreiben(INV, self.inv, self.im)
+    # ---- 3MF auswerten ----
+    def sl_datei(self, f):
+        """Platten einer Datei, einmal pro Fassung geladen."""
+        h = str(f["hash"] or "%s-%s" % (f["size"], int(f["te"]))); C = self.st["sl"].setdefault("d", {}); c = C.get(f["id"]); D = {"id": f["id"], "n": f["name"], "h": h, "t": int(f["te"])}
+        if not c or c.get("h") != h:
+            c = {"h": h}
+            if f["size"] > SL_MAX: c["f"] = "Datei zu gross zum Lesen"
+            else:
+                r = self.S.get("https://graph.microsoft.com/v1.0/me/drive/items/%s/content" % f["id"], timeout=180)
+                if r.status_code != 200 or len(r.content) != f["size"]: raise Warten("3MF gerade nicht lesbar")
+                try: c["p"] = sl_lesen(r.content)
+                except ValueError as e: c["f"] = str(e)
+            C[f["id"]] = c
+        self.sl_da.add(f["id"]); return {**D, "p": c.get("p"), "f": c.get("f")}
+    def slices_lesen(self):
+        """Neue und geänderte Druckdateien in allen Projekt- und Auftragsordnern lesen und den Teilen zuordnen. Übernommen wird in hub_speichern bzw. in der App."""
+        if not getattr(self, "E", None): return  # ohne Verzeichnis ist nicht sicher, welche Datei zu welchem Projekt gehört: nächster Lauf
+        if not hasattr(self, "zg"): self.B = self.bestand(); self.zg = self.gehoert(self.B)
+        self.st.setdefault("sl", {}); self.sl_da = set(); ganz = True
+        for p in [p for p in self.projekte() if sl_offen(p, self.d)]:
+            try:
+                m = self.eintrag(p["ordner_id"]) if p.get("ordner_id") else None; rel = self.pfad(m) if m else None; F = []
+                if rel and not rel.startswith(WEG): F = [f for f in self.dateien(rel) if self.zg.get(f["id"], (str(p["id"]), ""))[0] == str(p["id"])]  # von Hand einem anderen Projekt zugeordnet oder im Ordner eines anderen: gehört nicht hierher
+                da = {f["id"] for f in F}; F += [f for f in self.sl_fremd(p) if f["id"] not in da]
+                if any(f["name"].lower().endswith(".3mf") for f in F) or p.get("slices") or p.get("slices_unklar"): self.sl_projekt(p, F)
+            except (Warten, self.g.Unklar) as e: ganz = False; self.warn.append(str(e))
+        if ganz: self.st["sl"]["d"] = {k: v for k, v in self.st["sl"].get("d", {}).items() if k in self.sl_da}
+    def sl_projekt(self, p, F):
+        D = [self.sl_datei(f) for f in F if f["name"].lower().endswith(".3mf")]; E, U = sl_zuordnen([x.get("teil") for x in p["positionen"] if isinstance(x, dict)], D, p.get("sl_zu"))
+        T = sl_namen(x.get("teil") for x in p["positionen"] if isinstance(x, dict)); O = {d["id"]: [o for q in d.get("p") or [] for o in q["obj"]] for d in D}
+        for e in E:  # Modell nach dem Slicen nochmals geändert? Es zählt, was zum Teil passt, was wie die Druckdatei heisst und was als Objekt auf der Platte liegt
+            k = sl_k(e["teil"]); nah = {sl_k(stamm(n)) for n in [e["n"]] + [o for o in O.get(e["id"], []) if sl_passt(o, T) <= {k}]}
+            j = [f for f in F if endung(f["name"]) in (".stl", ".step", ".stp") and f["te"] > e["t"] + 60 and (k in sl_passt(f["name"], T) or not sl_passt(f["name"], T) and sl_k(stamm(f["name"])) in nah)]
+            if j: j = max(j, key=lambda f: f["te"]); e["neuer"] = j["name"]; e["neuer_t"] = int(j["te"])
+        f = {}; altU = {(u.get("id"), u.get("h")) for u in p.get("slices_unklar") or [] if isinstance(u, dict)}; altN = {(e.get("id"), e.get("neuer_t")) for e in p.get("slices") or [] if isinstance(e, dict) and e.get("neuer")}
+        if E != (p.get("slices") or []): f["slices"] = E
+        if U != (p.get("slices_unklar") or []): f["slices_unklar"] = U
+        if not f: return
+        self.setze("projects", p, f); r = sl_anwenden(p); name = str(p.get("name"))[:50]; kz = lambda *a: hashlib.sha1("|".join(str(x) for x in a).encode()).hexdigest()[:12]; z = lambda v: ("%.2f" % v).rstrip("0").rstrip(".")
+        def melde(key, titel, text, stufe): self.meld.append(dict(id="sl-" + kz(p["id"], *key), t=jetzt(), quelle="app", geraet="github", titel=titel, text=text[:900], stufe=stufe, link="#projekte", projekt=str(p["id"])))
+        h = [e["id"] + e["h"] for e in E]
+        if r and r["aend"]: melde(["a"] + h, "📐 Neu gerechnet: " + name, "Aus der Druckdatei: " + ", ".join("%s Farbe %s → %s" % (t, a, n) if w == "farbe" else "%s %s%s %s" % (t, "%s → " % z(a) if a > 0 else "", z(n), "g" if w == "gramm" else "Min") for t, w, a, n in r["aend"]), "ok")
+        if r and r["frage"]: melde(["f"] + h, "Druckdatei weicht ab: " + name, "; ".join("%s: Datei sagt %s" % (t, ", ".join(([z(q["g"]) + " g"] if "g" in q else []) + ([str(q["m"]) + " Min"] if "m" in q else []) + ([str(q["mat"])] if "mat" in q else []) + (["Farbe " + str(q["far"])] if "far" in q else []))) for t, q, _ in r["frage"]) + ". Im Projekt übernehmen oder deine Zahl behalten.", "warn")
+        nu = [u for u in U if (u["id"], u["h"]) not in altU]
+        if nu: melde(["u"] + [u["id"] + u["h"] for u in nu], "Druckdatei nicht zugeordnet: " + name, ", ".join("%s (%s)" % (u["n"], u["grund"]) for u in nu) + ". Im Projekt auswählen, sonst schaut Claude am Abend.", "warn")
+        nn = [e for e in E if e.get("neuer") and (e["id"], e["neuer_t"]) not in altN]
+        if nn: melde(["n"] + [e["id"] + str(e["neuer_t"]) for e in nn], "Modell geändert: " + name, ", ".join(e["neuer"] for e in nn) + " ist neuer als die Druckdatei. Bitte neu slicen, bis dahin bleiben die eingetragenen Werte.", "warn")
     def stand_speichern(self):
         self.st["meld"] = self.meld[-100:]; self.st["prot"] = self.prot[-1000:]
         for _ in range(4):
