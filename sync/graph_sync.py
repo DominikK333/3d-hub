@@ -266,7 +266,7 @@ def push_step():
 # --- Offerte + Rechnung aus der Cloud anstossen (gleiche Rechnung wie die App: invPositions) ---
 import re, math
 RG_AB = 1797796800000  # 2026-12-20 20:00 UTC: nur Aufträge, die ab dann angelegt wurden
-FS = dict(strom=0.32, kw=0.15, masch=0.2, fehl=0.1, freunde=15, gewerbe=30, marge=0.2, nach=10, einr=15, gph=15, rund=0.05)
+FS = dict(strom=0.32, kw=0.15, masch=0.2, fehl=0.1, freunde=15, gewerbe=30, marge=0.2, nach=10, einr=15, gph=15, rund=0.05, masch_g=2, eng_f=40, eng_g=80)
 def _jr(x): return math.floor(x + 0.5)  # wie Math.round
 def _n(v):
     try: f = float(v)
@@ -309,7 +309,7 @@ def _kg(fil, mat, farbe, hersteller=None, g=0):
     m = str(mat or "").lower()
     return 35 if "tpu" in m else 30 if "asa" in m else 28 if ("silk" in m or "matt" in m) else 25 if ("petg" in m or "pla" in m) else 30
 KG_STD = {"PLA": 25, "PLA Silk / Matt": 28, "PETG": 25, "TPU": 35, "ASA": 30, "Sonstiges": 30}
-SATZ_MAX = dict(strom=10, kw=10, masch=100, fehl=5, freunde=1000, gewerbe=1000, marge=10, nach=1000, einr=1000, rund=1)
+SATZ_MAX = dict(strom=10, kw=10, masch=100, fehl=5, freunde=1000, gewerbe=1000, marge=10, nach=1000, einr=1000, rund=1, masch_g=100, eng_f=1000, eng_g=1000)
 FS_STD = dict(FS); KG = dict(KG_STD)
 def tarif_setzen(d):
     """Kalkulationssätze und feste Verrechnungspreise aus der Einstellung «tarife» (vom Rechnungstool bestätigt), sonst Standard – gleiche Regel wie FS/kgSatz in index.html."""
@@ -333,9 +333,46 @@ def _kgx(fil, x):  # Preis der Spule: nur noch zum Erkennen früherer Aufträge
     return _kg(fil, x.get("material"), x.get("farbe"), x.get("hersteller"), _n(x.get("gramm")))
 def ptyp(p): return p.get("preistyp") or ("Nur Filament" if re.search("nur filament", str(p.get("abrechnung") or ""), re.I) else "Freunde")
 def ceil05(v): return math.ceil(_jr(v / FS["rund"] * 1e9) / 1e9) * FS["rund"]  # wie AUFRUNDEN(x/0.05;0)*0.05 im Rechnungstool
+# Engineering-Zeit und reine Dateien («nur Modell/STEP/STL/Slice») – gleiche Regel wie engZ/zusatzR/zusatzS in index.html
+NUR = {"modell": "3D-Modell (Datei)", "step": "STEP-Datei", "stl": "STL-Datei", "slice": "Druckdatei (Slice)"}
+ENG_AB = "2026-12-23"; ANP_AB = "2026-12-23"
+CADF = re.compile(r"\.(ipt|iam|step|stp|iges|igs|stl|3mf|obj|f3d|sldprt|sldasm|dwg|dxf|x_t|sat)$", re.I)
+def nur_d(p): return p.get("nur") if isinstance(p.get("nur"), str) and p["nur"] in NUR and not (p.get("positionen") or []) else None  # sobald Teile zum Drucken da sind, ist es ein normaler Auftrag
+def vk_fix(p): v = p.get("verkaufspreis"); return None if v in (None, "") else _n(v)
+def _gz(v): v = float(v); return int(v) if v.is_integer() else v
+def eng_z(p):
+    t = ptyp(p); h = _nz(p.get("eng")); h = _jr(h * 100) / 100 if 0 < h <= 1000 else 0
+    s = _nz(p.get("eng_satz")) if p.get("eng_satz") not in (None, "") else float("nan"); eig = _jr(s * 100) / 100 if 0 <= s <= 1000 else None
+    if not h > 0 or (eig is None and not nur_d(p) and re.match("Material|Nur Filament", t)): return None  # ohne Lohn: Engineering nur mit eigenem Stundensatz
+    satz = _jr((eig if eig is not None else FS["eng_g"] if t.startswith("Gewerblich") else FS["eng_f"]) * 100) / 100
+    return dict(h=_gz(h), eig=None if eig is None else _gz(eig), satz=satz, txt="Engineering, %s h à CHF %.2f" % (_gz(h), satz), preis=_jr(ceil05(h * satz) * 100) / 100)
+def zusatz(p):
+    n = nur_d(p); fix = vk_fix(p); e = eng_z(p)
+    return [{"beschreibung": NUR[n] + " (Fixpreis)", "menge": 1, "preis": _gz(_jr(fix * 100) / 100)}] if n and fix is not None else [] if fix is not None or not e else [{"beschreibung": e["txt"], "menge": 1, "preis": _gz(e["preis"])}]  # Fixpreis: Engineering ist inbegriffen
+def zusatz_sig(p):
+    z = zusatz(p); fix = vk_fix(p); e = eng_z(p)
+    return [[nur_d(p), 0 if fix is not None else e["h"], None if fix is not None else e["eig"], [x["beschreibung"] for x in z]]] if z else []
+def _zuerich(ms):
+    from zoneinfo import ZoneInfo
+    return datetime.fromtimestamp(int(ms) / 1000, ZoneInfo("Europe/Zurich"))
+def eng_wartet(p, now):
+    """Die erste Offerte wartet auf Claudes Schätzung (täglich 19:17) oder die eigene Zahl, längstens bis zum nächsten 20 Uhr danach (wie engWartet)."""
+    if p.get("eng_quelle") != "richtwert" or vk_fix(p) is not None or not eng_z(p): return False
+    from datetime import timedelta
+    d = _zuerich((_betr(p.get("eng_t")) or 0) + 45 * 60000); b = d.replace(hour=20, minute=0, second=0, microsecond=0)
+    if b <= d: b += timedelta(days=1)
+    return _zuerich(now) < b
+def eng_richt(p, d):
+    """Richtwert der Engineering-Zeit (wie engRicht): Slice 0.25 h, Modell/STEP/STL 1 h (0.25 h, wenn der Kunde schon eine CAD- oder Netzdatei bringt). Gedruckte Teile nur, wenn das Modell selbst konstruiert wurde."""
+    if p.get("eng") is not None or p.get("eng_quelle") or p.get("geloescht") or not rg_faehig(p) or str(p.get("erstellt") or "") < ENG_AB or p.get("offerte_nr") or p.get("rechnung_nr"): return None
+    x = next((y for y in d.get("inputs") or [] if isinstance(y, dict) and not y.get("geloescht") and (y.get("projekt_id") == p.get("id") or (p.get("eingabe_id") and y.get("id") == p["eingabe_id"]))), {})
+    n = nur_d(p); L = lambda k: [e for e in x.get(k) or [] if isinstance(e, dict)] if isinstance(x.get(k), list) else []; pf = lambda e: str(e.get("pfad") or e.get("name") or "")
+    da = {pf(e) for e in L("dateien")}; mit = any(CADF.search(f) for f in da)
+    return 0.25 if n == "slice" else (0.25 if mit else 1) if n else 1 if not mit and any(e.get("von") != "Upload" and pf(e) not in da and CADF.search(pf(e)) for e in L("modelle")) else None
 def ready(p):
+    if nur_d(p): return bool(zusatz(p))
     pos = [x for x in (p.get("positionen") or []) if (_n(x.get("anzahl")) or 1) > 0]
-    return 0 < len(pos) <= 12 and all(_n(x.get("gramm")) > 0 for x in pos)
+    return 0 < len(pos) and len(pos) + len(zusatz(p)) <= 12 and all(_n(x.get("gramm")) > 0 for x in pos)
 def fix_rest(P, M, D):
     """Rest eines Fixpreises (D Rappen) auf Stückpreise verteilen – genau gleich wie fixRest in der App."""
     n = len(P)
@@ -551,18 +588,26 @@ def vk_ok(v): return v is None or v == "" or 0 <= _nz(v) < float("inf")  # Fixpr
 def zahl_neg(v): return v is not None and v != "" and not 0 <= _nz(v) < float("inf")
 def positionen(p, fil, alt=False):  # alt: Formel bis 202612220454 (Preis der Spule, «Nur Filament» ohne Zuschlag), nur zum Erkennen laufender Aufträge
     pos = p.get("positionen") or []
+    if zahl_neg(p.get("eng")) or _n(p.get("eng")) > 1000 or zahl_neg(p.get("eng_satz")) or _n(p.get("eng_satz")) > 1000: raise ValueError("Engineering-Zeit oder -Satz ungültig – 0 bis 1000 eintragen, oder leer lassen")
+    if nur_d(p):
+        if not vk_ok(p.get("verkaufspreis")): raise ValueError("Fixpreis ungültig – 0 oder mehr eintragen, oder leer lassen")
+        z = zusatz(p)
+        if not z: raise ValueError("Fixpreis oder Engineering-Zeit fehlt – eines von beiden eintragen")
+        return z
     if not pos: raise ValueError("Keine Teile im Projekt")  # gleiche Prüfungen wie invPositions in der App
     f0 = [str(x.get("teil")) for x in pos if not stk_ok(x.get("anzahl")) or zahl_neg(x.get("minuten"))]
     if f0: raise ValueError("Stückzahl oder Druckzeit ungültig bei: " + ", ".join(f0) + " – ganze Stückzahl ab 1 eintragen")
     if not vk_ok(p.get("verkaufspreis")): raise ValueError("Fixpreis ungültig – 0 oder mehr eintragen, oder leer lassen")
     miss = [str(x.get("teil")) for x in pos if not _n(x.get("gramm")) > 0]
     if miss: raise ValueError("Gramm fehlen bei: " + ", ".join(miss) + " – zuerst slicen oder eintragen")
-    if len(pos) > 12: raise ValueError("Mehr als 12 Teile – das Rechnungstool fasst höchstens 12 Positionen")
+    zus = zusatz(p)
+    if len(pos) + len(zus) > 12: raise ValueError("Mehr als 12 Positionen (Teile und Engineering) – das Rechnungstool fasst höchstens 12" if zus else "Mehr als 12 Teile – das Rechnungstool fasst höchstens 12 Positionen")
+    msatz = FS["masch_g"] if ptyp(p).startswith("Gewerblich") and not alt else FS["masch"]; alt = alt is True  # alt=3: heutige Formel mit dem früheren Maschinensatz (bis 202612231059)
     t = ptyp(p); stk = sum((_n(x.get("anzahl")) or 1) for x in pos); rows = []
     for x in pos:
         n = _n(x.get("anzahl")) or 1; g = _n(x.get("gramm")); kg = _kgx(fil, x) if alt else kg_satz(x.get("material"))
         h = _n(x.get("minuten")) / 60 if _n(x.get("minuten")) else g / FS["gph"]
-        filk = g / 1000 * kg; kost = (filk + (h * FS["kw"] * FS["strom"] + h * FS["masch"])) * (1 + FS["fehl"]);  # Zuschlag auf Material, Strom und Maschine – wie Spalte L im Rechnungstool
+        filk = g / 1000 * kg; kost = (filk + (h * FS["kw"] * FS["strom"] + h * msatz)) * (1 + FS["fehl"]);  # Zuschlag auf Material, Strom und Maschine – wie Spalte L im Rechnungstool
         arb = (FS["nach"] + FS["einr"] / stk) / 60
         u = (filk if alt else filk * (1 + FS["fehl"])) if t == "Nur Filament" else kost if t == "Material (ohne Lohn)" else kost + arb * FS["freunde"] if t == "Freunde" else kost + arb * FS["gewerbe"]
         if t == "Gewerblich + Marge": u *= 1 + FS["marge"]
@@ -599,15 +644,16 @@ def positionen(p, fil, alt=False):  # alt: Formel bis 202612220454 (Preis der Sp
     else:
         for r in rows: r["preis"] = ceil05(r["u"])
     def num(v): return int(v) if float(v).is_integer() else v
-    return [{"beschreibung": r["beschreibung"], "menge": num(r["menge"]), "preis": num(_jr(r["preis"] * 100) / 100)} for r in rows]
+    return [{"beschreibung": r["beschreibung"], "menge": num(r["menge"]), "preis": num(_jr(r["preis"] * 100) / 100)} for r in rows] + zus
 def sig(p, fil=None, alt=False):
     def num(v): v = _n(v); return int(v) if v.is_integer() else v
     pos = p.get("positionen") or []
     try: pr = [r["preis"] for r in positionen(p, fil or [], alt)]
     except Exception: pr = None
+    alt = alt is True
     a = [[[x.get("teil"), x.get("material"), x.get("farbe"), num(x.get("gramm")), num(_n(x.get("anzahl")) or 1), num(x.get("minuten"))] for x in pos], ptyp(p), (num(p.get("verkaufspreis")) if isinstance(p.get("verkaufspreis"), float) else p.get("verkaufspreis")),
          [num(_jr((_kgx(fil or [], x) if alt else kg_satz(x.get("material"))) * 100) / 100) for x in pos], pr]  # inkl. Kilopreis und der daraus berechneten Stückpreise (wie die App)
-    return json.dumps(a, ensure_ascii=False, separators=(",", ":"))
+    return json.dumps(a + (zusatz_sig(p) if pr is not None else []), ensure_ascii=False, separators=(",", ":"))
 def rg_faehig(p):  # nur echte Kundenaufträge – eigene Projekte und Geschenke nie
     return p.get("typ") == "Kundenauftrag" or (bool(str(p.get("kunde") or "").strip()) and p.get("typ") not in ("Eigenes", "Geschenk"))
 def _tag(ms):  # Kalendertag in der Schweiz (nicht UTC: sonst gilt ein Fehler kurz nach Mitternacht als «vom Vortag»)
@@ -647,11 +693,14 @@ def rg_sig_fp(s0):
         s = json.loads(s0)
         if not isinstance(s, list) or not isinstance(s[0], list) or not isinstance(s[4], list): return None
         t = s[1]; R = []; num = lambda v: int(v) if float(v).is_integer() else float(v)
-        if len(s[4]) not in (len(s[0]), len(s[0]) + 1): return None
+        x5 = s[5][3] if len(s) > 5 and isinstance(s[5], list) and len(s[5]) > 3 and isinstance(s[5][3], list) else None
+        if len(s) > 5 and (x5 is None or len(s[4]) != len(s[0]) + len(x5)): return None
+        if len(s) <= 5 and len(s[4]) not in (len(s[0]), len(s[0]) + 1): return None
         for i, x in enumerate(s[0]):
             suf = " (" + " ".join(str(v) for v in [x[1], x[2]] if v) + (", %d g" % _jr(float(x[3])) if t == "Nur Filament" else "") + ")"; tl = str(x[0] or "Teil")
             R.append([((tl[:max(20, 89 - len(suf))] + "…" if len(tl) + len(suf) > 90 else tl) + suf).strip(WS), num(x[4]), _jr(float(s[4][i]) * 100)])
-        if len(s[4]) == len(R) + 1: R.append(["Rundungsausgleich", 1, _jr(float(s[4][-1]) * 100)])
+        for b in x5 or []: R.append([str(b).strip(WS), 1, _jr(float(s[4][len(R)]) * 100)])
+        if x5 is None and len(s[4]) == len(R) + 1: R.append(["Rundungsausgleich", 1, _jr(float(s[4][-1]) * 100)])
         return json.dumps(R, ensure_ascii=False, separators=(",", ":"))
     except Exception: return None
 def rg_belegt(d, p, neu):
@@ -671,7 +720,49 @@ def rg_belegt(d, p, neu):
     return f
 def _erst(p):
     m = re.match(r"^pr([0-9a-z]{6,})$", str(p.get("id") or ""))
-    return int(m.group(1), 36) if m else 0
+    return int(m.group(1), 36) if m else RG_AB if str(p.get("erstellt") or "") >= ENG_AB and re.match(r"^pr-(in|eg)", str(p.get("id") or "")) else 0  # Aufträge aus einer Eingabe tragen deren Nummer: dort zählt das Anlagedatum
+def ord_teil(s):
+    """Der Auftrag selbst aus einer Signatur, ohne Sätze und Preise (wie ordTeil in index.html)."""
+    try:
+        a = json.loads(s); t = lambda v: str(v if v is not None else "").strip(WS); z = lambda v: None if v in (None, "") else float(v)
+        if not isinstance(a, list) or not isinstance(a[0], list): return None
+        return json.dumps([[[t(x[0]), t(x[1]), t(x[2]), _n(x[3]), _n(x[4]) or 1.0, _n(x[5])] for x in a[0]], t(a[1]), z(a[2]), [a[5][0], z(a[5][1]), z(a[5][2])] if len(a) > 5 and isinstance(a[5], list) else None], ensure_ascii=False)
+    except Exception: return None
+def rg_anp(p, d, fil):
+    """Bestehende Belege automatisch anpassen? Nur wenn sich am Auftrag selbst etwas geändert hat, nie wegen geänderter Sätze (wie rgAnp in index.html). None = nein."""
+    if p.get("geloescht") or not rg_faehig(p) or not str(p.get("kunde") or "").strip() or p.get("rg_auto_aus") or p.get("rg_anfrage") or p.get("rg_laeuft") or p.get("rg_storno_offen") or not ready(p): return None
+    try: positionen(p, fil)
+    except ValueError: return None
+    s = sig(p, fil); o = ord_teil(s)
+    def anders(nr, s0, tag): a = ord_teil(s0) if _nr(nr) and str(tag or "") >= ANP_AB else None; return a is not None and a != o
+    s_of = p.get("rg_sig_of") if p.get("rg_sig_of") is not None else p.get("rg_sig"); s_rg = p.get("rg_sig_rg") if p.get("rg_sig_rg") is not None else p.get("rg_sig")
+    of = anders(p.get("offerte_nr"), s_of, p.get("offerte_datum")); rg = anders(p.get("rechnung_nr"), s_rg, p.get("rechnung_datum"))
+    if not of and not rg: return None
+    nr = _nr(p.get("rechnung_nr")); J = [i for i in d.get("invoices") or [] if isinstance(i, dict) and not i.get("geloescht") and _nr(i.get("nr")) == nr] if nr else []
+    if any(_kn(i.get("kunde")) and _kn(i.get("kunde")) != _kn(p.get("kunde")) for i in J): return None  # Nummer steht auch bei einem anderen Kunden: nie automatisch
+    return dict(art="beide" if of and rg else "offerte" if of else "rechnung", bezahlt=any(i.get("bezahlt_am") for i in J), sig=s)
+def _rg_meldung(p, titel, text, stufe, was): RG_MELD.append(dict(id="ra-%s-%s" % (p["id"], was), t=int(time.time() * 1000), quelle="app", geraet="github", titel=titel, text=text, stufe=stufe, link="#auftraege", projekt=str(p["id"])))
+def anp_text(p, of, rg):
+    """Gleiche Nummer neu erstellt: alten und neuen Betrag nennen (wie rgAnpTxt). None = neuer Beleg."""
+    L = []
+    for l, b, nr, alt in (("Offerte", of, p.get("offerte_nr"), p.get("offerte_betrag")), ("Rechnung", rg, p.get("rechnung_nr"), p.get("rechnung_betrag"))):
+        if not b: continue
+        if not nr or _nr(b["nr"]) != _nr(nr): return None
+        a = _betr(alt); L.append("%s %s: %s" % (l, b["nr"], "CHF %.2f (gleicher Betrag)" % b["total"] if a is None or abs(a - b["total"]) < 0.005 else "CHF %.2f → CHF %.2f" % (a, b["total"])))
+    return ("🔄 " + ("Offerte und Rechnung" if of and rg else "Rechnung" if rg else "Offerte") + " angepasst", "%s · %s – %s" % (p.get("kunde") or "", p.get("name"), " · ".join(L))) if L else None
+def meld_speichern(w):
+    """Mitteilungen dieses Laufs anhängen (gleiche Datei wie das Verteilen). Scheitert es, bleibt der Beleg trotzdem richtig."""
+    rel = "00_HUB/System/mitteilungen/github.json"
+    for _ in range(4):
+        if not RG_MELD: return
+        f = os.path.join(w, "meld.json"); m = get_v(rel, f); L = []
+        if m:
+            L = json.load(open(f, encoding="utf-8-sig"))
+            if not isinstance(L, list): return  # beschädigt: nie überschreiben
+        ids = {e.get("id") for e in L if isinstance(e, dict)}; L = (L + [e for e in RG_MELD if e["id"] not in ids])[-200:]; f2 = os.path.join(w, "meld2.json"); json.dump(L, open(f2, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        try: put(rel, f2, m.get("eTag") if m else None, **({} if m else {"neu": True})); RG_MELD.clear(); return
+        except RuntimeError as e:
+            if str(e) != "geändert": raise
 RG_ARTEN = ("offerte", "rechnung", "beide")
 RG_WID = "Der wartende Auftrag ans Rechnungstool ist widersprüchlich (Positionen passen nicht zum Projekt) – zurückgezogen, ein neuer folgt automatisch."
 def _betr(v):
@@ -728,6 +819,7 @@ def rg_pruefe(a, e):
             elif wem: fe.append("Rechnung %s gehört schon zu %s – nicht übernommen, bitte im Rechnungstool prüfen" % (nr, wem))
             elif b is None: fe.append("Rechnung %s: Rückmeldung ohne Betrag – nicht übernommen" % nr)
             elif not passt(b): fe.append("Rechnung %s: %s – nicht übernommen, bitte im Rechnungstool prüfen" % (nr, betr_txt(b)))
+            elif _betr(a.get("bez")) is not None and abs(b - _betr(a["bez"])) >= 0.005: fe.append("Rechnung %s ist schon bezahlt (CHF %.2f), der neue Betrag CHF %.2f gilt darum nicht – nicht übernommen, bitte im Rechnungstool prüfen" % (nr, _betr(a["bez"]), b))
             else: rg = {"nr": nr, "total": b if isinstance(e.get("total"), str) else e.get("total"), "pdf": e.get("pdf"), "datum": e.get("datum")}
         elif e.get("fehler"): fe.append("Rechnung: " + str(e["fehler"]))
         else: fe.append("Rechnung: Rückmeldung ohne gültige Nummer – nicht übernommen" if _hat({"nr": e.get("nr")}) else "Rechnung: Rückmeldung ohne Beleg und ohne Fehlermeldung")
@@ -776,7 +868,7 @@ def rg_step(w, hubfile):
     """Liest hub-daten (Ergebnis von hub_sync), trägt fertige Offerten/Rechnungen ein und legt Aufträge fürs Rechnungstool ab.
     Die Windows-Automatik am Laptop erstellt daraus Offerte + Rechnung im Excel. Gibt (geändert, Anzahl neue Aufträge, Anzahl übernommen) zurück."""
     d = json.load(open(hubfile, encoding="utf-8")); now = int(time.time() * 1000); fil = d.get("filaments") or []; tarif_setzen(d)
-    changed = False; RG_UNKLAR.clear(); RG_JOBS.clear(); RG_Z.update(neu=0, uebern=0, unlesbar=0, storno_fehler=0)
+    changed = False; RG_UNKLAR.clear(); RG_JOBS.clear(); RG_MELD.clear(); RG_Z.update(neu=0, uebern=0, unlesbar=0, storno_fehler=0)
     rg_waisen(d, w)
     for p in d.get("projects") or []:
         if p.get("geloescht") or not rg_faehig(p) or not str(p.get("kunde") or "").strip(): continue
@@ -817,7 +909,7 @@ def rg_waisen(d, w):
             m = get(rel, f); a = json.load(open(f, encoding="utf-8-sig")) if m else None
         except Exception: continue
         if isinstance(a, dict) and a.get("quelle") == "cloud" and str(a.get("job_id") or "") == n[:-5] and not a.get("abgebrochen") and not rg_storno(w, rel, a, m, "Projekt ist kein Kundenauftrag mehr"): RG_Z["storno_fehler"] = RG_Z.get("storno_fehler", 0) + 1
-RG_UNKLAR = []; RG_Z = {"neu": 0, "uebern": 0}; RG_JOBS = []
+RG_UNKLAR = []; RG_Z = {"neu": 0, "uebern": 0}; RG_JOBS = []; RG_MELD = []  # RG_MELD: Mitteilungen dieses Laufs (angepasste Belege, bezahlt und geändert)
 def rg_zurueck(w):
     """Hub-Stand konnte nicht gespeichert werden: in diesem Lauf abgelegte Aufträge als abgebrochen markieren (sonst Auftrag ohne Anfrage im Hub)."""
     for rel, a in RG_JOBS:
@@ -941,12 +1033,37 @@ def _rg_merk(p, a, now):
     """Abgelegten Auftrag als offene Anfrage im Projekt führen."""
     pos = a.get("positionen") or []; pos = [pos] if isinstance(pos, dict) else pos; p.update(RG_FREI)  # eine einzelne Position kann als Objekt statt Liste kommen (PowerShell)
     p.update(rg_anfrage=int(_betr(a["anfrage"])), rg_art=a["art"], rg_anfrage_sig=a.get("sig"), rg_anfrage_total=round(sum(round(float(r["preis"]) * 100) * float(r["menge"]) for r in pos) / 100, 2),
-             rg_anfrage_rid=a.get("rid"), rg_letzte_rid=a.get("rid"), rg_anfrage_fp=rg_fp(pos), rg_anfrage_kunde=str(p["kunde"]).strip(), rg_letzte_anfrage=int(_betr(a["anfrage"])), rg_auto_versuch=now, geaendert=now)
-    p["rg_letzte"] = dict(anfrage=p["rg_anfrage"], rid=a.get("rid"), sig=a.get("sig"), fp=p["rg_anfrage_fp"], total=p["rg_anfrage_total"], art=a["art"], kunde=p["rg_anfrage_kunde"], nr=None, ofnr=None)  # bleibt nach dem Schliessen der Anfrage stehen (wie index.html)
+             rg_anfrage_rid=a.get("rid"), rg_letzte_rid=a.get("rid"), rg_anfrage_fp=rg_fp(pos), rg_anfrage_kunde=str(p["kunde"]).strip(), rg_anfrage_nr=a.get("nr"), rg_anfrage_of_nr=(a.get("offerte_ersetzt") or {}).get("nr"), rg_letzte_anfrage=int(_betr(a["anfrage"])), rg_auto_versuch=now, geaendert=now)
+    p["rg_letzte"] = dict(anfrage=p["rg_anfrage"], rid=a.get("rid"), sig=a.get("sig"), fp=p["rg_anfrage_fp"], total=p["rg_anfrage_total"], art=a["art"], kunde=p["rg_anfrage_kunde"], nr=p["rg_anfrage_nr"], ofnr=p["rg_anfrage_of_nr"])  # bleibt nach dem Schliessen der Anfrage stehen (wie index.html)
 def _fp_soll(p, fil):
     if p.get("rg_anfrage_fp"): return p["rg_anfrage_fp"]
     try: return rg_fp(positionen(p, fil)) if p.get("rg_anfrage_sig") and p["rg_anfrage_sig"] == sig(p, fil) else None
     except Exception: return None
+def rg_bezahlt(p, d):
+    """Bezahlte Rechnung, die der offene Auftrag ersetzen würde (None = keine). Ausnahme: beim Anstossen von Hand wurde «schon BEZAHLT» bestätigt. Gleiche Regel wie rgBezahlt in index.html."""
+    nr = _nr(p.get("rg_anfrage_nr")); l = p.get("rg_letzte")
+    if not nr or p.get("rg_art") == "offerte" or (isinstance(l, dict) and l.get("bez") and l.get("rid") == p.get("rg_anfrage_rid")): return None
+    k = _kn(p.get("rg_anfrage_kunde") or p.get("kunde"))
+    return next((i for i in d.get("invoices") or [] if isinstance(i, dict) and not i.get("geloescht") and _nr(i.get("nr")) == nr and i.get("bezahlt_am") and (not _kn(i.get("kunde")) or _kn(i.get("kunde")) == k)), None)
+def _rg_schutz(p, d, w, now):
+    """Der Auftrag wartet noch, die Rechnung ist inzwischen bezahlt: zurückziehen, bevor das Rechnungstool ihn ausführt (wie rgApply in index.html)."""
+    b = rg_bezahlt(p, d)
+    if not b: return False
+    rel = "00_HUB/System/rechnungen/%s.json" % p["id"]; f = os.path.join(w, "rgbez_%s.json" % re.sub(r"[^\w\-]", "_", p["id"]))
+    def eigen():
+        m = get(rel, f)
+        try: a = json.loads(open(f, encoding="utf-8-sig").read()) if m else None
+        except Exception: a = None
+        return (a, m) if isinstance(a, dict) and a.get("job_id") == p["id"] and _betr(a.get("anfrage")) == _betr(p.get("rg_anfrage")) and (not a.get("rid") or not p.get("rg_anfrage_rid") or a["rid"] == p["rg_anfrage_rid"]) else (None, None)
+    a, m = eigen()
+    if not a: return False  # das Rechnungstool hat ihn schon geholt: die Rückmeldung wird geprüft (rg_pruefe, bez)
+    if not a.get("abgebrochen"):
+        if not rg_storno(w, rel, a, m, "Rechnung %s ist inzwischen bezahlt" % b.get("nr")): RG_Z["storno_fehler"] = RG_Z.get("storno_fehler", 0) + 1; return False
+        a, m = eigen()
+        if not a or not a.get("abgebrochen"): return False
+    s = p.get("rg_anfrage_sig"); p.update(RG_FREI); p.update(rg_anp_sig=s, rg_anp_t=now, geaendert=now)
+    if p.get("rechnung") == "angefordert": p["rechnung"] = "erstellt" if p.get("rechnung_nr") else None
+    _rg_meldung(p, "Rechnung bezahlt, Änderung gestoppt", "«%s»: Rechnung %s über CHF %.2f wurde bezahlt, bevor die Änderung erstellt war. Die Belege bleiben wie sie sind. Sollen sie trotzdem neu: beim Auftrag «Neu kalkulieren»." % (p.get("name"), b.get("nr"), _betr(b.get("betrag")) or 0), "warn", now); return True
 def _rg_fehlt(p, now):
     """Offene Anfrage ohne eigene Rückmeldung: liegt auch der Auftrag nicht mehr da, nach 2 Stunden sichtbar machen (wie rgApply in index.html)."""
     if now - int(p["rg_anfrage"]) < 600000: return False
@@ -959,6 +1076,34 @@ def _rg_fehlt(p, now):
     p.update(RG_FREI); p["rg_fehler"] = "Der Auftrag liegt nicht mehr beim Rechnungstool und es gibt keine Rückmeldung dazu – bitte im Rechnungstool prüfen und bei Bedarf neu anstossen."; p["rg_fehler_t"] = now; p["rg_auto_versuch"] = now; p["geaendert"] = now
     if p.get("rechnung") == "angefordert": p["rechnung"] = "erstellt" if p.get("rechnung_nr") else None
     RG_Z["unlesbar"] = RG_Z.get("unlesbar", 0) + 1; return True
+def _rg_anpassen(p, d, w, now, fil):
+    a = rg_anp(p, d, fil)
+    if not a or now - int(p.get("geaendert") or 0) < 600000: return False  # zehn Minuten Ruhe: mehrere Änderungen kurz nacheinander geben nur eine Anpassung mit dem letzten Stand
+    if p.get("rg_anp_sig") == a["sig"] and (a["bezahlt"] or now - int(p.get("rg_anp_t") or 0) < 6 * 3600000): return False
+    if a["bezahlt"]:
+        p.update(rg_anp_sig=a["sig"], rg_anp_t=now, geaendert=now)
+        _rg_meldung(p, "Auftrag geändert, Rechnung schon bezahlt", "«%s»: Rechnung %s ist bezahlt und wird darum nicht automatisch angepasst. Soll sie trotzdem neu: beim Auftrag «Neu kalkulieren»." % (p.get("name"), p.get("rechnung_nr")), "warn", now); return True
+    rel_j = "00_HUB/System/rechnungen/%s.json" % p["id"]
+    if meta(rel_j): return False  # es wartet schon ein Auftrag: zuerst dessen Ergebnis
+    f0 = os.path.join(w, "rganp_%s.json" % re.sub(r"[^\w\-]", "_", p["id"]))
+    if get("00_HUB/System/rechnungen/erledigt/%s.ergebnis.json" % p["id"], f0):  # liegt noch ein nicht eingetragener Beleg da? Dann nichts Neues bestellen
+        try: e0 = json.loads(open(f0, encoding="utf-8-sig").read())
+        except Exception: return False
+        if _hat(e0) and _rg_key(e0) not in (p.get("rg_abgelehnt") if isinstance(p.get("rg_abgelehnt"), list) else []):
+            alte = {str(b.get(k)) for b in p.get("belege_alt") or [] if isinstance(b, dict) for k in ("rechnung_nr", "offerte_nr") if b.get(k)}; of0 = e0.get("offerte") if isinstance(e0.get("offerte"), dict) else {}
+            if any(n and n not in alte and n != _nr(p.get(k)) for n, k in ((_nr(e0.get("nr")), "rechnung_nr"), (_nr(of0.get("nr")), "offerte_nr"))): return False
+    ku = str(p["kunde"]).strip(); adr = p.get("kunde_adresse") or {}
+    if adr.get("fuer") and adr.get("fuer") != ku: adr = {}
+    pos = positionen(p, fil); art = a["art"]; stempel = max(now - now % 1000, *[int(_betr(p.get(k)) or 0) // 1000 * 1000 + 1000 if p.get(k) else 0 for k in ("rg_letzte_anfrage", "rg_anfrage")])
+    auftrag = {"job_id": p["id"], "art": art, "anfrage": stempel, "rid": "cl" + os.urandom(8).hex(), "quelle": "cloud", "sig": a["sig"], "kunde": {"name": ku, **({k: adr[k] for k in ("strasse", "plzort") if adr.get(k)})},
+               "betreff": p.get("name"), "positionen": pos, "rabatt": None, **({} if adr.get("strasse") else {"nur_bekannt": True}),
+               **({"nr": p["rechnung_nr"], "ersetzt": {"nr": p["rechnung_nr"], "kunde": ku}} if art != "offerte" else {}), **({"offerte_ersetzt": {"nr": str(p["offerte_nr"]), "kunde": ku}} if art != "rechnung" else {})}
+    f = os.path.join(w, "auftrag_%d.json" % RG_Z["neu"]); json.dump(auftrag, open(f, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    try: put(rel_j, f, neu=True)  # nur anlegen, nie eine vorhandene Datei ersetzen
+    except RuntimeError as x:
+        if str(x) == "geändert": return False
+        raise
+    RG_JOBS.append((rel_j, auftrag)); _rg_merk(p, auftrag, now); p.update(rg_anp_sig=a["sig"], rg_anp_t=now); RG_Z["neu"] += 1; return True
 def _rg_eins(p, d, w, now, fil):
     changed = False
     # 0. Veraltete Fehlermeldung entfernen: Rechnung existiert schon, kein Auftrag offen
@@ -992,8 +1137,8 @@ def _rg_eins(p, d, w, now, fil):
                 if p.get("rechnung") == "angefordert": p["rechnung"] = "erstellt" if p.get("rechnung_nr") else None
                 p["geaendert"] = now; RG_Z["unlesbar"] = RG_Z.get("unlesbar", 0) + 1; return True
             an_e = _betr(e.get("anfrage"))
-            if not alte_r and (an_e is None or an_e < int(p["rg_anfrage"]) - (1000 if e.get("rid") and p.get("rg_anfrage_rid") else 0)): return _rg_fehlt(p, now) or changed  # ältere Rückmeldung: weiter warten
-            ok, grund, of, rg, fe_x = (False, "andere", None, None, []) if alte_r else rg_pruefe({"id": p["id"], "akunde": p.get("rg_anfrage_kunde"), "anfrage": p["rg_anfrage"], "art": p.get("rg_art") or (e.get("art") if e.get("art") in RG_ARTEN else ""), "sig": p.get("rg_anfrage_sig"), "kunde": p.get("kunde"), "total": rg_soll(p, fil), "nr": p.get("rg_anfrage_nr"), "rid": p.get("rg_anfrage_rid"), "fp": _fp_soll(p, fil), "ofnr": p.get("rg_anfrage_of_nr"), "belegt": rg_belegt(d, p, not p.get("rg_anfrage_nr"))}, e)
+            if not alte_r and (an_e is None or an_e < int(p["rg_anfrage"]) - (1000 if e.get("rid") and p.get("rg_anfrage_rid") else 0)): return _rg_schutz(p, d, w, now) or _rg_fehlt(p, now) or changed  # ältere Rückmeldung: weiter warten
+            ok, grund, of, rg, fe_x = (False, "andere", None, None, []) if alte_r else rg_pruefe({"id": p["id"], "akunde": p.get("rg_anfrage_kunde"), "anfrage": p["rg_anfrage"], "art": p.get("rg_art") or (e.get("art") if e.get("art") in RG_ARTEN else ""), "sig": p.get("rg_anfrage_sig"), "kunde": p.get("kunde"), "total": rg_soll(p, fil), "nr": p.get("rg_anfrage_nr"), "rid": p.get("rg_anfrage_rid"), "fp": _fp_soll(p, fil), "ofnr": p.get("rg_anfrage_of_nr"), "bez": (rg_bezahlt(p, d) or {}).get("betrag"), "belegt": rg_belegt(d, p, not p.get("rg_anfrage_nr"))}, e)
             if not ok and grund == "andere" and now - int(p["rg_anfrage"]) < 48 * 3600000:  # fremde Rückmeldung: melden, weiter auf die eigene warten
                 ek = e.get("kunde"); key = json.dumps([e.get("anfrage"), e.get("art"), ek.get("name") if isinstance(ek, dict) else ek, e.get("nr"), (e.get("offerte") or {}).get("nr") if isinstance(e.get("offerte"), dict) else None], ensure_ascii=False)
                 if p.get("rg_fehler_key") != key:
@@ -1007,7 +1152,8 @@ def _rg_eins(p, d, w, now, fil):
             sg = p.get("rg_anfrage_sig") or e.get("sig") or "unbekannt"  # nie die heutige Signatur: der Beleg zeigt den Stand der Anfrage
             if p.get("rg_sig") and "rg_sig_of" not in p: p["rg_sig_of"] = p["rg_sig"]
             if p.get("rg_sig") and "rg_sig_rg" not in p: p["rg_sig_rg"] = p["rg_sig"]
-            art = p.get("rg_art") or e.get("art")
+            art = p.get("rg_art") or e.get("art"); at = anp_text(p, of, rg)
+            if at: _rg_meldung(p, at[0], at[1], "ok", int(p["rg_anfrage"]))
             if of: p.update(offerte_nr=of["nr"], offerte_betrag=of["total"], offerte_pdf=of.get("pdf"), offerte_datum=of.get("datum"), offerte_gueltig=of.get("gueltig"), rg_sig_of=sg)
             if rg: p.update(rechnung="erstellt", rechnung_nr=rg["nr"], rechnung_betrag=rg["total"], rechnung_pdf=rg.get("pdf"), rechnung_datum=rg.get("datum"), rg_sig_rg=sg)
             elif p.get("rechnung") == "angefordert": p["rechnung"] = "erstellt" if p.get("rechnung_nr") else None
@@ -1017,10 +1163,16 @@ def _rg_eins(p, d, w, now, fil):
             if of or rg: RG_Z["uebern"] += 1
             if (_nr(e.get("nr")) and not rg) or (isinstance(e.get("offerte"), dict) and _nr(e["offerte"].get("nr")) and not of): _rg_ablehnen(p, e)
             if fe_x: RG_Z["unlesbar"] = RG_Z.get("unlesbar", 0) + 1  # (ganz oder teilweise) nicht übernommen: nie als Erfolg protokollieren
-        else: return _rg_fehlt(p, now) or changed
+        else: return _rg_schutz(p, d, w, now) or _rg_fehlt(p, now) or changed
         return changed
+    # 1b. Richtwert der Engineering-Zeit festhalten (ändert sich danach nicht mehr von selbst)
+    er = eng_richt(p, d)
+    if er is not None:
+        p.update(eng=er, eng_quelle="richtwert", eng_t=now, geaendert=now); ft = p.get("_ft") if isinstance(p.get("_ft"), dict) else {}; ft.update(eng=now, eng_quelle=now, eng_t=now); p["_ft"] = ft; return True
+    # 1c. Bestehende Belege: Auftrag geändert -> mit derselben Nummer neu erstellen lassen
+    if p.get("offerte_nr") or p.get("rechnung_nr"): return _rg_anpassen(p, d, w, now, fil) or changed
     # 2. Neuer Kundenauftrag, alle Teile geslict -> Auftrag Offerte + Rechnung
-    if p.get("offerte_nr") or p.get("rechnung_nr") or p.get("rg_auto_aus") or _erst(p) < RG_AB or not ready(p): return changed
+    if eng_wartet(p, now) or p.get("offerte_nr") or p.get("rechnung_nr") or p.get("rg_auto_aus") or _erst(p) < RG_AB or not ready(p): return changed
     if now - int(p.get("geaendert") or 0) < 120000: return changed
     if p.get("rg_laeuft") and now - int(p["rg_laeuft"]) < 20 * 60000: return changed
     if p.get("rg_auto_versuch") and now - int(p["rg_auto_versuch"]) < 6 * 3600000: return changed
@@ -1121,7 +1273,7 @@ def main():
     M = {k: get(rel, os.path.join(w, n)) for k, (rel, n) in files.items()}
     if not M["hub"]: die("hub-daten.json nicht gefunden")
     lists = {}
-    for n in ("Projekte.xlsx", "Wartung.xlsx", "Station.xlsx"):
+    for n in ("Projekte.xlsx", "Wartung.xlsx", "Station.xlsx", "Eingaben.xlsx", "Auswertung.xlsx"):
         lists[n] = get("00_HUB/Listen/" + n, os.path.join(L, n))
     extra = []
     for c in children("00_HUB"):
@@ -1154,12 +1306,13 @@ def main():
     try: bericht = open(os.path.join(out, "bericht.txt"), encoding="utf-8-sig").read()
     except Exception: bericht = "FEHLER Bericht fehlt oder nicht lesbar"  # ohne Bericht ist unklar, ob alles stimmt (wie die Hauptapp)
     if not bericht.strip(): bericht = "FEHLER Bericht leer"
-    if re.search("fehler", bericht, re.I):  # gemeldeter Listenfehler: wie die Hauptapp nichts hochladen
+    if re.search("fehler", re.sub("«[^»\n]*»", "", bericht), re.I):  # gemeldeter Listenfehler: wie die Hauptapp nichts hochladen
         log({"zeit": datetime.now(timezone.utc).isoformat(), "ok": False, "text": "Listen-Abgleich mit Fehler – nichts hochgeladen, der nächste Lauf versucht es nochmals", **({"backup": BK} if BK else {})}); print("FEHLER: Listen-Abgleich – nichts hochgeladen"); return
     try:  # Teile im Excel nicht eindeutig zuzuordnen: im Protokoll nennen, damit die Änderung nicht still wegfällt
         uk = re.findall(r"Teile von \[(.+?)\] nicht übernommen", bericht); nm = {str(x.get("id")): str(x.get("name") or "") for x in json.load(open(os.path.join(out, "hub-daten.json"), encoding="utf-8-sig")).get("projects") or []} if uk else {}
         uk = "Projekte.xlsx: Teile von %s nicht übernommen, weil nicht eindeutig ist, welche Zeile welches Teil ist – bitte im Hub ändern" % ", ".join("«%s»" % (nm.get(i) or i)[:40] for i in uk) if uk else ""
     except Exception: uk = ""
+    uk = "; ".join([uk] * bool(uk) + re.findall(r"^Rechnungsjournal: (Rechnung .+ nicht übernommen .+)$", bericht, re.M))  # bezahlte Rechnung im Excel mit anderem Betrag
     globals()["TEILE_UNKLAR"] = uk
     rg_err = None
     try: _, rg_neu, rg_ue = rg_step(w, os.path.join(out, "hub-daten.json"))
@@ -1178,7 +1331,9 @@ def main():
         if M["xlsx"]: up1("01_Material/Materialbestand.xlsx", os.path.join(out, "Materialbestand.xlsx"), P("Materialbestand.xlsx"), M["xlsx"])
         up1("00_HUB/System/excel_stand.json", os.path.join(out, "excel_stand.json"), P("excel_stand.json"), None, True)
         for n, m in lists.items():
-            up1("00_HUB/Listen/" + n, os.path.join(out, "Listen", n), os.path.join(L, n), m)
+            try: up1("00_HUB/Listen/" + n, os.path.join(out, "Listen", n), os.path.join(L, n), m)
+            except RuntimeError:
+                if n != "Auswertung.xlsx": raise  # nur zum Lesen: gerade geöffnet oder geändert stört den Abgleich nie, der nächste Lauf schreibt sie neu
         up1("00_HUB/System/listen_stand.json", os.path.join(out, "listen_stand.json"), P("listen_stand.json"), None, True)  # erst nach allen Listen: scheitert eine Liste, bleibt der alte Stand und der nächste Lauf prüft sie nochmals
         ju = os.path.join(out, "journal_updates.json")
         if os.path.exists(ju):
@@ -1217,6 +1372,8 @@ def main():
         if not up: rg_zurueck(w)  # Hub-Stand nicht gespeichert: neue Rechnungsaufträge dieses Laufs gelten nicht
         log({"zeit": datetime.now(timezone.utc).isoformat(), "ok": False, "text": "Datei wurde während des Abgleichs geändert – nächster Lauf holt es nach" if str(e) == "geändert" else ("OneDrive meldete keine Versionskennung – nicht überschrieben, nächster Lauf holt es nach" if str(e) == "ohne Versionskennung" else "Upload-Fehler")})
         print("Abgleich verschoben (Datei gerade geändert)"); return
+    try: meld_speichern(w)
+    except Exception: print("Hinweis: Mitteilung zu angepassten Belegen nicht gespeichert")
     # verarbeitete Konfliktkopien nach _zu_loeschen verschieben (nie löschen)
     if extra:
         dz = meta("_zu_loeschen")
