@@ -8,7 +8,7 @@ import re, json, time, functools, hashlib, io, os, tempfile, unicodedata, urllib
 from datetime import datetime, timezone
 
 STAND = "00_HUB/System/verteilen.json"; PROTOKOLL = "00_HUB/System/verteil_log.json"; MELD = "00_HUB/System/mitteilungen/github.json"
-INV = "00_HUB/System/dateien.json"; NEUES = "00_HUB/System/dateien_neu.json"; AUSSEN = ("_zu_loeschen", "00_HUB")
+INV = "00_HUB/System/dateien.json"; NEUES = "00_HUB/System/dateien_neu.json"; BELEGE = "00_HUB/System/belege.json"; AUSSEN = ("_zu_loeschen", "00_HUB"); BELEGORDNER = ("03_Rechnungen/Offerten_PDF/", "03_Rechnungen/Rechnungen_PDF/")
 EIN = "00_EINGANG"; HUBEIN = "00_HUB/Eingaben"; WEG = "_zu_loeschen"
 WURZEL = {"projekt": "11_Projekte", "kunde": "02_Kundenauftraege"}; ARCHIV = "99_Archiv"
 UNTER = ("Eingaben", "Konstruktionen", "Modelle", "Slices"); EUNTER = ("01_Input", "02_Konzept", "03_Modell")
@@ -130,19 +130,20 @@ def sl_zuordnen(teile, D, hand=()):
     T = {}
     for t in teile:
         if sl_k(t): T.setdefault(sl_k(t), str(t))
-    H = {str(q.get("id")): q for q in hand or [] if isinstance(q, dict) and sl_k(q.get("teil")) in T and sl_zahl(q.get("st")) >= 1}; E = []; U = []; rest = []
-    def gewaehlt(f):  # Eine Wahl gilt nur für genau die Fassung, für die sie getroffen wurde. Neu gesliced: neu zuordnen
+    H = {str(q.get("id")): q for q in hand or [] if isinstance(q, dict) and (q.get("kein") is True or sl_k(q.get("teil")) in T and sl_zahl(q.get("st")) >= 1)}; HH = {str(q["h"]): q for q in H.values() if q.get("h")}; E = []; U = []; rest = []
+    def gewaehlt(f):  # Eine Wahl gilt nur für genau die Fassung, für die sie getroffen wurde. Neu gesliced: neu zuordnen. Liegt genau dieselbe Datei auch in einem anderen Ordner, gilt die Wahl für beide
         q = H.get(str(f["id"])); t = sl_zahl(q.get("t")) if q else 0
-        return q if q and (str(q["h"]) == str(f["h"]) if q.get("h") else (t / 1000 if t > 1e11 else t) >= sl_zahl(f["t"])) else None
+        return q if q and (str(q["h"]) == str(f["h"]) if q.get("h") else (t / 1000 if t > 1e11 else t) >= sl_zahl(f["t"])) else HH.get(str(f["h"])) if f.get("h") else None
     def name_ohne(n): return re.sub(r"\.gcode\.3mf$|\.3mf$", "", n, flags=re.I)
     def rein(f, teil, pl, n):
         fil = {(str(a).upper(), str(b).upper()) for q in pl for a, b in q["fil"]}; typ = {a for a, _ in fil}; g = sum(q["g"] for q in pl) / n; m = sum(q["m"] for q in pl) / n
         E.append({"id": f["id"], "n": f["n"], "h": f["h"], "t": f["t"], "teil": teil, "g": int(g * 100 + 0.5) / 100, "m": max(1, int(m + 0.5)), "st": int(n), "mat": next(iter(typ)) if len(typ) == 1 else None, "far": sl_farbe(next(iter(fil))[1]) if len(fil) == 1 else None})
     def unkl(f, grund): U.append({"id": f["id"], "n": f["n"], "h": f["h"], "grund": grund})
     for f in D:
+        q = gewaehlt(f)
+        if q and q.get("kein") is True: continue  # Dominik: gehört zu keinem Teil
         if f.get("f"): unkl(f, f["f"]); continue
         if not f.get("p"): continue
-        q = gewaehlt(f)
         if q: rein(f, T[sl_k(q["teil"])], f["p"], int(sl_zahl(q["st"]))); continue
         O = [o for q in f["p"] for o in q["obj"]]; K = [[next((x for x in (sl_k(os.path.splitext(o)[0] if endung(o) else o), sl_k(stamm(o))) if x in T), None) for o in q["obj"]] for q in f["p"]]
         da = {k for q in K for k in q if k}; alle = bool(O) and all(k for q in K for k in q); roh = name_ohne(f["n"]); kn = next((x for x in (sl_k(roh), sl_k(stamm(f["n"]))) if x in T), None)
@@ -165,7 +166,8 @@ def sl_zuordnen(teile, D, hand=()):
         else: unkl(f, "Zu welchem Teil gehört die Datei?")
     neu = {}
     for e in sorted(E, key=lambda e: (e["t"], e["id"])): neu[sl_k(e["teil"])] = e  # pro Teil gilt die neueste Datei
-    return [neu[k] for k in sorted(neu)], sorted(U, key=lambda u: (u["n"], u["id"]))
+    U.sort(key=lambda u: (u["n"], u["id"])); da = set()
+    return [neu[k] for k in sorted(neu)], [u for u in U if not (u["h"] and ((u["n"], u["h"], u["grund"]) in da or da.add((u["n"], u["h"], u["grund"]))))]  # genau dieselbe Datei in zwei Ordnern: nur einmal fragen
 def sl_namen(namen):
     """Namen von Teilen oder Projekten für sl_passt: {Schlüssel: {Schlüssel ohne Fassung}}. Der Zusatz («v1.2», «(2)», «Kopie») muss am ungekürzten Namen erkannt werden, im Schlüssel fehlen Punkt und Klammer."""
     T = {}
@@ -808,6 +810,10 @@ class Verteiler:
                 if ok: self.ablage(); self.neues()
             except (Warten, RuntimeError) as e: self.warn.append(str(e))
             except Exception as e: self.warn.append("Dateien nicht ausgewertet (%s)" % type(e).__name__)
+            try:
+                if ok: self.belege()
+            except (Warten, RuntimeError) as e: self.warn.append(str(e))
+            except Exception as e: self.warn.append("Belege nicht aufgelistet (%s)" % type(e).__name__)
         finally:  # was schon geschehen ist, wird in jedem Fall festgehalten
             self.st["t"] = jetzt(); self.stand_speichern(); fehl = None  # enthält auch noch nicht geschriebene Meldungen und Protokollzeilen: nach einem Abbruch holt der nächste Lauf alles nach
             for schritt in (lambda: self.anhaengen(PROTOKOLL, self.prot, 5000), self.hub_speichern, lambda: self.anhaengen(MELD, self.meld, 200)):
@@ -1058,6 +1064,11 @@ class Verteiler:
                 q = [x for x in neu if x["p"] == str(p["id"])]
                 if q and str(p["id"]) not in verteilt and not any(str(m.get("projekt")) == str(p["id"]) and str(m.get("id")).startswith("po-") and m["t"] >= self.t0 for m in self.meld): self.meld.append(dict(id="np-" + q[0]["id"], t=jetzt(), quelle="app", geraet="github", titel="📁 Neu im Projekt: " + str(p.get("name"))[:50], text=("; ".join("%s: %s%s" % (x["o"].split("/")[-1], ", ".join(x["n"][:3]), " und %d weitere" % (x["z"] - 3) if x["z"] > 3 else "") for x in q))[:700], stufe="ok", link="#auftraege" if str(p.get("typ")) == "Kundenauftrag" else "#projekte", projekt=str(p["id"])))
         if self.inv_neu: self.schreiben(INV, self.inv, self.im)
+    def belege(self):
+        """Liste aller PDF von Offerten und Rechnungen für den Hub: {i Kennung, r Pfad, t Datum}. Nur lesen, geschrieben wird nur bei einer Änderung."""
+        L = sorted(({"i": i, "r": r, "t": e[3]} for i, e in self.E.items() if not e[6] and e[1].lower().endswith(".pdf") for r in [self.weg(i)] if r and r.startswith(BELEGORDNER) and not self.aus(r)), key=lambda q: q["r"])
+        alt, m = self.lesen(BELEGE)
+        if alt != L: self.schreiben(BELEGE, L, m)
     # ---- 3MF auswerten ----
     def sl_datei(self, f):
         """Platten einer Datei, einmal pro Fassung geladen."""
