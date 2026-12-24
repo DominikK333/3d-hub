@@ -1,6 +1,6 @@
 # Konstruktions-Hub – Projektordner und Verteilen (läuft im GitHub-Abgleich, ohne Claude und ohne Laptop)
 # Eingaben im Hub (00_HUB/Eingaben) und Dateien in 00_EINGANG kommen in den Projektordner:
-#   11_Projekte/<Name>/ bzw. 02_Kundenauftraege/<Name>/ mit Eingaben/{01_Input,02_Konzept,03_Modell}, Konstruktionen, Modelle, Slices
+#   11_Projekte/<Name>/ bzw. 02_Kundenauftraege/<Name>/ mit Eingaben/{01_Input,02_Konzept,03_Modell}, Bilder, Dokumente, Konstruktionen, Modelle, Slices
 # In 04_Konstruktionen, 05_Modelle und 06_Slices steht nur eine Verknüpfung (.url) auf den Projektordner.
 # Regeln: nie löschen, nie überschreiben, nie raten, Inventor-Ordner immer ganz, alles protokolliert und zurücknehmbar.
 # Schreibt NIE Namen oder Daten ins öffentliche Log von GitHub.
@@ -11,12 +11,12 @@ STAND = "00_HUB/System/verteilen.json"; PROTOKOLL = "00_HUB/System/verteil_log.j
 INV = "00_HUB/System/dateien.json"; NEUES = "00_HUB/System/dateien_neu.json"; BELEGE = "00_HUB/System/belege.json"; AUSSEN = ("_zu_loeschen", "00_HUB"); BELEGORDNER = ("03_Rechnungen/Offerten_PDF/", "03_Rechnungen/Rechnungen_PDF/")
 EIN = "00_EINGANG"; HUBEIN = "00_HUB/Eingaben"; WEG = "_zu_loeschen"
 WURZEL = {"projekt": "11_Projekte", "kunde": "02_Kundenauftraege"}; ARCHIV = "99_Archiv"
-UNTER = ("Eingaben", "Konstruktionen", "Modelle", "Slices"); EUNTER = ("01_Input", "02_Konzept", "03_Modell")
-FACHNAME = {"eingaben": "Eingaben", "konstruktionen": "Konstruktionen", "konstruktion": "Konstruktionen", "modelle": "Modelle", "modell": "Modelle", "slices": "Slices", "slice": "Slices"}
+UNTER = ("Eingaben", "Bilder", "Dokumente", "Konstruktionen", "Modelle", "Slices"); EUNTER = ("01_Input", "02_Konzept", "03_Modell")
+FACHNAME = {"eingaben": "Eingaben", "konstruktionen": "Konstruktionen", "konstruktion": "Konstruktionen", "modelle": "Modelle", "modell": "Modelle", "slices": "Slices", "slice": "Slices", "bilder": "Bilder", "bild": "Bilder", "fotos": "Bilder", "foto": "Bilder", "dokumente": "Dokumente", "dokument": "Dokumente", "pdf": "Dokumente", "pdfs": "Dokumente"}
 LINKZIEL = {"Konstruktionen": "04_Konstruktionen", "Modelle": "05_Modelle", "Slices": "06_Slices"}
 INVENTOR = (".ipt", ".iam", ".idw", ".ipn", ".ipj", ".ide"); CAD = INVENTOR + (".step", ".stp", ".dwg", ".dxf", ".f3d", ".f3z", ".sldprt", ".sldasm", ".slddrw", ".sat", ".igs", ".iges", ".scad", ".fcstd")
 NETZ = (".stl", ".obj", ".ply", ".amf", ".glb", ".gltf", ".off"); SLICE = (".gcode", ".bgcode"); LISTE = (".xlsx", ".xls", ".csv", ".pdf", ".docx", ".doc", ".txt", ".md", ".url")
-BILD = (".png", ".jpg", ".jpeg", ".webp", ".heic", ".gif", ".bmp"); TON = (".m4a", ".mp3", ".wav", ".ogg", ".webm", ".aac")
+BILD = (".png", ".jpg", ".jpeg", ".webp", ".heic", ".gif", ".bmp"); DOK = (".pdf", ".docx", ".doc", ".odt", ".rtf", ".xlsx", ".xls", ".ods", ".csv", ".pptx", ".ppt", ".odp"); TON = (".m4a", ".mp3", ".wav", ".ogg", ".webm", ".aac")
 ZUSTAND = ("offen", "grund", "seit", "vorschlag", "namen", "ids", "ordner", "gruppe", "laeuft", "fertig", "ziel", "lauf", "anzahl", "zurueck"); VORSCHLAG = ("art", "name", "kunde", "projekt_id")
 LISTEN = ("dateien", "modelle", "konzept", "slices")  # Dateilisten einer Eingabe, deren Pfade mitziehen
 RUHE = 5 * 60; MAXDATEIEN = 400; UNBENANNT = re.compile(r"^(neuer ordner|new folder|unbenannt\w*|untitled\w*|ordner|temp|tmp|test|diverses|sonstiges|[\W\d_]*)(\s*[-(]?\s*(kopie|copy|\d+)\)?)*$", re.I)
@@ -27,6 +27,50 @@ class Warten(Exception):
 
 
 NUR = ("modell", "step", "stl", "slice")  # «Was brauchst du?»: nur diese Datei, kein Druck
+def von_bei(e, o):  # gleicher Ort auf beiden Seiten: die Vermerke früherer Orte bleiben von beiden
+    v = dict(e.get("frueher") or {}); n = 0
+    for p, z in (o.get("frueher") or {}).items():
+        if not (p in v and float(v[p] or 0) >= float(z or 0)): v[p] = z; n += 1
+    return {**e, "frueher": v} if n else e
+def in_drei(base, mein, dort):  # wie inDrei im Hub: Ergänzungen beider Seiten bleiben, entfernt ist nur, was eine Seite wirklich entfernt hat, Umgezogenes kommt nicht doppelt
+    k = lambda e: str(e.get("pfad") or e.get("asset") or e.get("name") or ""); L = lambda l: [e for e in l or [] if isinstance(e, dict)]; B, M, D = ({k(e): e for e in L(l)} for l in (base, mein, dort))
+    da = set(); R = []; w = lambda x, y: float((x.get("frueher") or {}).get(y.get("pfad")) or 0) if isinstance(x.get("frueher"), dict) else 0; zur = lambda x, y: w(x, y) > w(y, x)  # x war schon am Ort von y und ist seither zurückgeholt
+    for e in L(dort):
+        q = k(e)
+        if q in B and q not in M:  # hier entfernt; umgezogen: an derselben Stelle
+            if any(zur(e, z) for z in L(mein)): R.append(e); continue
+            n = next((z for z in L(mein) if z.get("name") == e.get("name") and k(z) not in B and k(z) not in D and k(z) not in da), None)
+            if n: da.add(k(n)); R.append(n)
+        else: R.append(e if q not in M else M[q] if B.get(q) == e else von_bei(e, M[q]))
+    return R + [e for e in L(mein) if k(e) not in D and k(e) not in da and not (k(e) in B and any(z.get("name") == e.get("name") and k(z) not in B and not zur(e, z) for z in L(dort)))]
+def mit_von(alt, neu, z):  # der frühere Ort reist mit der Datei: so erkennt jedes Gerät sie auch in einer älteren Liste
+    v = {**(alt.get("frueher") if isinstance(alt.get("frueher"), dict) else {}), alt["pfad"]: z}; v.pop(neu["pfad"], None); return {**neu, "frueher": v}
+def in_orte(x):  # wie inOrte im Hub: steht noch ein früherer Ort in einer Liste, bekommt der Eintrag den neuen und kommt nicht doppelt
+    V = {}; q = {}; gut = lambda e: isinstance(e, dict) and isinstance(e.get("pfad"), str)
+    for k in LISTEN:
+        for e in x.get(k) if isinstance(x.get(k), list) else []:
+            if gut(e) and isinstance(e.get("frueher"), dict):
+                for p, z in e["frueher"].items():
+                    if p != e["pfad"] and not (p in V and V[p][1] >= float(z or 0)): V[p] = (e["pfad"], float(z or 0), e)
+    if not V: return q
+    def neu(e):
+        p = e["pfad"]; da = {p}; letzt = None
+        while p in V and V[p][0] not in da and not float(e.get("t") or 0) > V[p][1] and not float((e.get("frueher") or {}).get(V[p][0]) or 0) > V[p][1]: letzt = V[p]; p = letzt[0]; da.add(p)
+        return letzt
+    for k in LISTEN:
+        l = x.get(k)
+        if not isinstance(l, list): continue
+        Z = [neu(e) if gut(e) else None for e in l]
+        if not any(Z): continue
+        da = {e["pfad"] for e, n in zip(l, Z) if gut(e) and not n}; q[k] = []
+        for e, n in zip(l, Z):
+            if not n: q[k].append(e); continue
+            if n[0] in da: continue
+            da.add(n[0]); q[k].append({**{a: b for a, b in e.items() if a not in ("od_id", "od_rest")}, "pfad": n[0], **{a: n[2][a] for a in ("od_id", "od_rest") if n[2].get(a)}, "frueher": dict(n[2].get("frueher") or {})})
+    return q
+def in_verl(base, x, y):
+    k = lambda e: (int(e.get("t") or 0), str(e.get("text") or "")); L = lambda l: [e for e in l or [] if isinstance(e, dict)]; B, A, N = ({k(e) for e in L(l)} for l in (base, x, y)); G = {k(e): e for e in L(x) + L(y) if k(e) not in B or k(e) in A and k(e) in N}
+    return [G[q] for q in sorted(G)]
 def jetzt(): return int(time.time() * 1000)
 def endung(n):
     """Dateiendung. Was wie eine Zahl beginnt, gehört zum Namen («Clip v1.2», «Rad 2.5 mm»), ausser bei bekannten Endungen wie .3mf."""
@@ -305,18 +349,39 @@ class Verteiler:
             l.append({"id": u["id"], **json.loads(json.dumps(u["f"])), "_neu": "v" + u["id"], "_ft": {k: u["t"] for k in u["f"]}, "geaendert": u["t"]}); return True
         if r.get("geloescht"): return False
         z = False; ft = r.get("_ft") if isinstance(r.get("_ft"), dict) else {}
+        if u.get("pf"):  # Datei umgezogen: in der neuesten Liste nur diesen Pfad ändern. Die Feldzeit rückt nur um eins vor, damit eine gleichzeitige Eingabe auf einem Gerät (neuer Anhang) immer gewinnt; ihr alter Pfad wird beim nächsten Lauf nachgeführt (pf_alt)
+            for k in LISTEN:
+                l = r.get(k)
+                if not isinstance(l, list) or int(ft.get(k) or 0) > u["t"] or not any(isinstance(e, dict) and e.get("pfad") in u["pf"] for e in l): continue  # später gespeicherte Listen prüft erst pf_alt: der alte Pfad kann inzwischen neu belegt sein
+                um = lambda e: isinstance(e, dict) and e.get("pfad") in u["pf"]; da = {e.get("pfad") for e in l if isinstance(e, dict) and not um(e)}  # steht der neue Ort schon in der Liste, kommt die Datei nicht doppelt
+                r[k] = [mit_von(e, {**e, "pfad": u["pf"][e["pfad"]]}, u["t"]) if um(e) else e for e in l if not (um(e) and u["pf"][e["pfad"]] in da)]; ft[k] = int(ft.get(k) or r.get("geaendert") or 0) + 1; z = True
+            if z: r["_ft"] = ft; r["geaendert"] = max(int(r.get("geaendert") or 0) + 1, *[ft[k] for k in LISTEN if k in ft])
+            return z
         for k, v in u["f"].items():
             alt = ft.get(k) or (0 if k not in r else 0)
             if (alt or 0) >= u["t"] or r.get(k) == v: continue
-            r[k] = json.loads(json.dumps(v)); ft[k] = u["t"]; z = True
+            b = (u.get("b") or {}).get(k)  # Listen: nur die eigene Änderung auf die neueste Fassung anwenden, inzwischen Angehängtes bleibt
+            r[k] = json.loads(json.dumps(v if b is None or not isinstance(r.get(k), list) else in_verl(b, v, r[k]) if k == "verlauf" else in_drei(b, v, r[k]))); ft[k] = u["t"]; z = True
+        if u["c"] == "inputs" and any(k in u["f"] for k in LISTEN):
+            for k, l in in_orte(r).items():
+                if l != r[k]: r[k] = json.loads(json.dumps(l)); ft[k] = max(u["t"], int(ft.get(k) or 0) + 1); z = True
         if z: r["_ft"] = ft; r["geaendert"] = max(int(r.get("geaendert") or 0), u["t"])
         return z
     def setze(self, c, r, felder, neu=False):
         if isinstance(felder.get("verteilen"), dict):  # die Datenbank des Hubs führt Unterfelder zusammen: was nicht mehr gilt, muss ausdrücklich leer sein
             v = felder["verteilen"]; v = {**{k: None for k in ZUSTAND}, **v}; vs = v.get("vorschlag")
             felder = {**felder, "verteilen": {**v, "vorschlag": {**{k: None for k in VORSCHLAG}, **(vs if isinstance(vs, dict) else {})}}}
-        t = max(jetzt(), self.t0, max([int(v) for v in (r.get("_ft") or {}).values() if isinstance(v, (int, float))] + [0]) + 1); u = {"c": c, "id": str(r["id"]), "t": t, "f": felder, **({"neu": True} if neu else {})}
+        t = max(jetzt(), self.t0, max([int(v) for v in (r.get("_ft") or {}).values() if isinstance(v, (int, float))] + [0]) + 1); 
+        for k in LISTEN if c == "inputs" else ():  # Einträge stehen hier immer in der gleichen Reihenfolge wie vorher
+            if isinstance(felder.get(k), list) and isinstance(r.get(k), list): felder = {**felder, k: [mit_von(r[k][i], e, t) if i < len(r[k]) and isinstance(e, dict) and isinstance(r[k][i], dict) and e.get("pfad") and r[k][i].get("pfad") and e["pfad"] != r[k][i]["pfad"] else e for i, e in enumerate(felder[k])]}
+        bas = {k: r[k] for k in (*LISTEN, "verlauf") if c == "inputs" and isinstance(felder.get(k), list) and isinstance(r.get(k), list)}
+        u = {"c": c, "id": str(r["id"]), "t": t, "f": felder, **({"b": bas} if bas else {}), **({"neu": True} if neu else {})}
         self.st["offen"].append(json.loads(json.dumps(u))); self.anwenden(self.d, u)
+    def umgezogen(self, x, neu):
+        """Pfade einzelner Dateien in einer Eingabe nachführen, ohne ihre Listen zu ersetzen."""
+        pf = {e["pfad"]: neu[e["pfad"]] for k in LISTEN for e in x.get(k) or [] if isinstance(e, dict) and e.get("pfad") in neu}
+        if not pf: return
+        u = {"c": "inputs", "id": str(x["id"]), "t": max(jetzt(), self.t0), "f": {}, "pf": pf}; self.st["offen"].append(json.loads(json.dumps(u))); self.anwenden(self.d, u)
     def hub_speichern(self):
         """Gemerkte Änderungen in hub-daten.json übernehmen. Läuft die Windows-App, holt sie sich die Änderungen selbst (sonst entstehen Konfliktkopien)."""
         if self.aktiv or not self.st["offen"] and not any(sl_offen(p, self.d) and sl_anwenden(p) for p in self.projekte()): return
@@ -392,7 +457,7 @@ class Verteiler:
         e = endung(f["name"])
         if f["name"].lower().endswith(".gcode.3mf") or e in SLICE: return "Slices"
         if e == ".3mf": return self.art_3mf(f)
-        return "Konstruktionen" if e in CAD else "Modelle" if e in NETZ else "Eingaben/01_Input"
+        return "Konstruktionen" if e in CAD else "Modelle" if e in NETZ else "Bilder" if e in BILD else "Dokumente" if e in DOK else "Eingaben/01_Input"
     def plan(self, wurzel, F, ist_ordner, hub):
         """Was kommt wohin? Ordner mit Inventor-Dateien werden als Ganzes verschoben, sonst jede Datei nach Art."""
         ops = []; inv = [f for f in F if endung(f["name"]) in INVENTOR]; ganz = None
@@ -422,6 +487,7 @@ class Verteiler:
                 fa = FACHNAME[norm(teile[0])]; teile = teile[1:]
                 if fa == "Eingaben": fa = "Eingaben/" + (teile.pop(0) if teile and teile[0] in EUNTER else "01_Input")
             else: fa = self.fach(f)
+            if teile and FACHNAME.get(norm(teile[0])) == fa: teile = teile[1:]  # «Bilder/Bilder» vermeiden
             ops.append(dict(id=f["id"], art="datei", von=f["von"], fach=fa, unter="/".join(teile), name=f["name"], size=f["size"], hash=f["hash"]))
         return ops
 
@@ -612,10 +678,12 @@ class Verteiler:
             l = x.get(k)
             if isinstance(l, list) and any(isinstance(e, dict) and e.get("pfad") in neu_pfad for e in l): f[k] = [{**self.ohne_kennung(e), "pfad": neu_pfad[e["pfad"]], **kenn[e["pfad"]]} if isinstance(e, dict) and e.get("pfad") in neu_pfad else e for e in l]
         kennt = {e.get("pfad") for k in LISTEN for e in (f.get(k) or x.get(k) or []) if isinstance(e, dict)}; fehlt = [(a, z) for a, z in neu_pfad.items() if z not in kennt]
-        if fehlt: f["dateien"] = ((f.get("dateien") or x.get("dateien") or []) + [{"name": z.rpartition("/")[2], "pfad": z, **kenn[a]} for a, z in fehlt])[:80]
+        if fehlt: f["dateien"] = ((f.get("dateien") or x.get("dateien") or []) + [{"name": z.rpartition("/")[2], "pfad": z, **kenn[a], "frueher": {a: jetzt()}} for a, z in fehlt])[:80]
         v = dict(alt); v.update(fertig=jetzt(), ziel=basis, lauf=self.lauf, anzahl=n)
         f["verteilen"] = v; f["verlauf"] = (x.get("verlauf") or [])[-40:] + [{"t": jetzt(), "text": "%d Datei(en) in den Projektordner verteilt" % len(neu_pfad)}]
         self.setze("inputs", x, f); self.verknuepfen(p, basis); self.zahl["verteilt"] += 1; self.zahl["dateien"] += len(neu_pfad)
+        for a, q in kenn.items():  # trägt ein Gerät den alten Pfad erst später ein, führt ihn der nächste Lauf nach
+            if not q.get("od_rest"): self.st.setdefault("pf_alt", {})[a] = [q["od_id"], jetzt()]
         if neu_pfad: self.meld.append(dict(id="vd-%s-%s" % (x["id"], self.lauf), t=jetzt(), quelle="app", geraet="github", titel="📁 Verteilt: " + str(p.get("name"))[:60], text="%d Datei(en) → %s" % (len(neu_pfad), basis.replace("/", "\\")), stufe="ok", link="#eingabe/" + str(x["id"]), gruppe="vt-" + str(x["id"])))
     @staticmethod
     def ohne_kennung(e): return {k: v for k, v in e.items() if k not in ("od_id", "od_rest")}
@@ -799,7 +867,7 @@ class Verteiler:
             try: self.inventar(); ok = True
             except (Warten, RuntimeError) as e: self.warn.append(str(e))
             except Exception as e: self.warn.append("Dateien nicht verglichen (%s)" % type(e).__name__)
-            for was, s in (("Ordner", self.ordner_neu), ("Doppelte", self.aufraeumen)) if ok else ():
+            for was, s in (("Ordner", self.ordner_neu), ("Bilder und Dokumente", self.einsortieren), ("Doppelte", self.aufraeumen)) if ok else ():
                 try: s()
                 except (Warten, RuntimeError) as e: self.warn.append(str(e))
                 except Exception as e: self.warn.append("%s nicht ausgewertet (%s)" % (was, type(e).__name__))
@@ -975,6 +1043,54 @@ class Verteiler:
             q = [h for h in H[(e[5], e[2])] if i not in Z or Z[i][0] == h[1]]
             if q: D.append((offen[q[0][1]], i, r, q[0][0]))
         return D
+    def einsortieren(self):
+        """Bilder und Dokumente, die noch in Eingaben/01_Input eines Projektordners liegen, kommen in «Bilder» und «Dokumente» desselben Projekts. Überschrieben wird nie, der Verweis in der Eingabe zieht mit. Zuerst gemerkt, dann verschoben: nach einem Abbruch macht der nächste Lauf dort weiter."""
+        P = self.st.setdefault("sort", {}); neu = {}; je = {}; IO = self.inv_ordner(self.bestand())
+        alt = self.st["pf_alt"] = {k: v for k, v in (self.st.get("pf_alt") or {}).items() if isinstance(v, list) and v[1] > self.t0 - 30 * 864e5}; orte = {r for _, r, _ in self.bestand()}
+        spaet = {k: z for k, z in ((k, self.weg(v[0])) for k, v in alt.items() if k not in orte) if z and z != k}  # ein Gerät hat den alten Pfad erst nach dem Verschieben gespeichert
+        for x in self.d.get("inputs") or []:
+            if isinstance(x, dict) and not x.get("geloescht"): self.umgezogen(x, spaet)
+        def fertig(i, q):
+            alt[q["von"]] = [i, jetzt()]; neu[q["von"]] = q["nach"]; je.setdefault(q["p"], []).append(q["nach"]); self.prot.append(dict(id="%s-s%s" % (self.lauf, hashlib.sha1(i.encode()).hexdigest()[:10]), t=jetzt(), lauf=self.lauf, projekt=q["p"], item=i, art="sortiert", von=q["von"], nach=q["nach"], ok=True))
+        try:
+            for i, q in list(P.items()):
+                if isinstance(q, dict):
+                    m = self.eintrag(i)
+                    if m and self.pfad(m) == q.get("nach"): fertig(i, q)
+                P.pop(i)
+            X = [x for x in self.d.get("inputs") or [] if isinstance(x, dict) and not x.get("geloescht")]; kennt = {e.get("pfad") for x in X for k in LISTEN for e in x.get(k) or [] if isinstance(e, dict)}
+            ruht = {str(x.get("projekt_id")) for x in X if isinstance(x.get("verteilen"), dict) and (x["verteilen"].get("laeuft") or self.holt_zurueck(x))}; plan = []
+            for p in self.projekte():
+                b = self.basis(p)
+                if self.fertig(p) or str(p["id"]) in ruht or not b or b.split("/")[0] not in WURZEL.values(): continue
+                vor = b + "/Eingaben/01_Input/"; belegt = {r.lower() for _, r, _ in self.bestand() if r.startswith(b + "/")}
+                for i, r, e in sorted(self.bestand(), key=lambda q: q[1]):
+                    fa = self.fach({"name": e[1]}) if r.startswith(vor) and endung(e[1]) in BILD + DOK else ""
+                    if fa not in ("Bilder", "Dokumente") or any(r.startswith(o) for o in IO) or max(e[3], e[4]) > time.time() - (3600 if r in kennt else 86400): continue  # gerade erst abgelegt: das Gerät trägt den Pfad vielleicht noch ein
+                    T = r[len(vor):].split("/")[:-1]; T = T[1:] if T and FACHNAME.get(norm(T[0])) == fa else T; z = "/".join([b, fa, *T, e[1]])
+                    if z.lower() in belegt: continue  # gleicher Name schon dort: liegen lassen
+                    belegt.add(z.lower()); plan.append((i, {"p": str(p["id"]), "von": r, "nach": z}))
+            plan = plan[:80]; Z = {}
+            if plan: P.update(plan); self.stand_speichern()
+            for i, q in plan:
+                m = self.eintrag(i); o, _, n = q["nach"].rpartition("/")
+                if m and self.pfad(m) == q["von"] and m.get("eTag") and m.get("size") == self.E[i][2] and ((m.get("file") or {}).get("hashes") or {}).get("quickXorHash") == self.E[i][5]:  # inzwischen geändert oder ohne Versionskennung: später
+                    if o not in Z:
+                        Z[o] = self.ordner(o)["id"]; T = o.split("/"); eltern = self.wurzel
+                        for k in range(1, len(T) + 1):  # neue Ordner gleich ins Verzeichnis, sonst fehlen die Dateien bis zum nächsten Lauf
+                            w = "/".join(T[:k]); w = self.oid.get(w) or self.ordner(w)["id"]; self.inv["e"][w] = self.E.setdefault(w, [eltern, T[k - 1], 0, 0, 0, None, 1]); eltern = w
+                    if self.schieben(i, Z[o], n, m.get("eTag")) == "ok": self.E[i] = self.inv["e"][i] = [Z[o], *self.E[i][1:]]; self.inv_neu = True; fertig(i, q)  # auch im Verzeichnis: das Handy findet die Datei sofort am neuen Ort
+                P.pop(i, None)
+        finally: self.sortiert(neu, je)  # auch nach einem Abbruch: was schon verschoben ist, wird nachgeführt
+    def sortiert(self, neu, je):
+        """Verweise in den Eingaben auf die neuen Pfade stellen und melden."""
+        if not neu: return
+        self.kinder.clear()
+        for x in self.d.get("inputs") or []:
+            if not isinstance(x, dict) or x.get("geloescht"): continue
+            self.umgezogen(x, neu)
+        for pid, L in je.items():
+            p = next((p for p in self.d["projects"] if isinstance(p, dict) and str(p.get("id")) == pid), {}); self.meld.append(dict(id="so-%s-%s" % (pid, self.lauf), t=jetzt(), quelle="app", geraet="github", titel="🖼 Einsortiert: " + str(p.get("name"))[:60], text="%d Datei(en) liegen jetzt in den Ordnern Bilder und Dokumente des Projekts" % len(L), stufe="ok", link="#auftraege" if str(p.get("typ")) == "Kundenauftrag" else "#projekte", projekt=pid))
     def aufraeumen(self):
         """Doppelte nach _zu_loeschen verschieben: nur, was Dominik angeklickt hat, oder mit der Einstellung «automatisch». Vorher wird beides nochmals frisch geprüft."""
         B = self.bestand(); Z = self.gehoert(B); c = next((x for x in self.d.get("einstellungen") or [] if isinstance(x, dict) and x.get("id") == "dateien"), {}); auto = c.get("doppelt") == "auto"; weg = self.st.setdefault("auf", {}); plan = self.st.setdefault("auf_plan", {}); je = {}
@@ -1033,14 +1149,16 @@ class Verteiler:
                     if h in H and h and not eigen:
                         if ort not in H[h].setdefault("d", []): H[h]["d"].append(ort)
                         continue
-                    x = {"i": i, "n": e[1], "o": ort, "a": self.sorte(r, e[1]), "t": sek(e)}; X[r] = x
+                    x = {"i": i, "n": e[1], "o": ort, "oi": e[0], "a": self.sorte(r, e[1]), "t": sek(e)}; X[r] = x
                     if h: H.setdefault(h, x)
             N = {}
             for x in X.values():
                 if not x.get("z"): N.setdefault(x["n"].lower(), []).append(x)
             for l in N.values():
                 if len(l) > 1: max(l, key=lambda x: x["t"])["nn"] = 1  # gleicher Name, anderer Inhalt: die neuere kennzeichnen
-            L = sorted(X.values(), key=lambda x: ("MKSBD".index(x["a"]), x["n"].lower(), x["o"]))[:150]; d = sorted(D.get(pid, []), key=lambda x: (x["o"], x["n"]))[:100]; f = {}
+            L = sorted(X.values(), key=lambda x: ("MKSBD".index(x["a"]), x["n"].lower(), x["o"])); d = sorted(D.get(pid, []), key=lambda x: (x["o"], x["n"]))[:100]; f = {}
+            if len(L) > 150:  # jede Art bleibt sichtbar, auch wenn es von einer sehr viele gibt
+                fest = {id(x) for a in "MKSBD" for x in [x for x in L if x["a"] == a][:30]}; frei = 150 - len(fest); L = [x for x in L if id(x) in fest or (frei := frei - 1) >= 0]
             if L != (p.get("ablage") or []): f["ablage"] = L
             if n != (p.get("ablage_z") or 0): f["ablage_z"] = n
             if d != (p.get("ablage_doppelt") or []): f["ablage_doppelt"] = d
