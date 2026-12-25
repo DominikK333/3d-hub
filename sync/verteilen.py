@@ -26,6 +26,7 @@ class Warten(Exception):
     """Noch nicht sicher (z. B. Datei wird gerade hochgeladen oder OneDrive antwortet nicht): nächster Lauf."""
 
 
+FREI = ("freigegeben", "gesliced", "material", "druck", "fertig", "rechnung")  # Stufen ab der Freigabe
 NUR = ("modell", "step", "stl", "slice")  # «Was brauchst du?»: nur diese Datei, kein Druck
 def von_bei(e, o):  # gleicher Ort auf beiden Seiten: die Vermerke früherer Orte bleiben von beiden
     v = dict(e.get("frueher") or {}); n = 0
@@ -600,6 +601,13 @@ class Verteiler:
         self.umziehen(p, m["id"], rel, z + "/" + name, "archiv")
 
     # ---- Eine Eingabe verteilen ----
+    def gleichnamig(self, x, kunde):
+        """Laufende Projekte bzw. Aufträge mit gleichem Namen und Kunden."""
+        return [q for q in self.projekte() if norm(q.get("name")) == norm(x.get("titel")) and not self.fertig(q) and norm(q.get("kunde")) == norm(kunde) and (str(q.get("typ")) == "Kundenauftrag") == bool(kunde)]
+    def idee(self, x, w):
+        """Eigene Eingabe, die noch nicht freigegeben ist (Dominik, 25.12.2026): kein Projekt, die Dateien bleiben bei der Eingabe. Kundenaufträge, bestehende Projekte und eine Wahl von Hand gelten wie immer."""
+        if x.get("ziel") == "kunde" or (w or {}).get("art") or str(x.get("stufe") or "") in FREI: return False
+        return not any(x.get("projekt_id") and str(q["id"]) == str(x["projekt_id"]) for q in self.projekte()) and len(self.gleichnamig(x, "")) != 1
     def projekt_fuer(self, x, w):
         P = self.projekte(); w = w or {}
         for pid in (w.get("projekt_id"), x.get("projekt_id")):
@@ -607,15 +615,21 @@ class Verteiler:
             if p and pid != w.get("projekt_id") and w.get("art") in ("projekt", "kunde") and not w.get("beide") and ((str(p.get("typ")) == "Kundenauftrag") != (x.get("ziel") == "kunde") or x.get("ziel") == "kunde" and norm(p.get("kunde")) != norm(x.get("kunde"))): continue  # neu gewählt: die frühere Zuordnung passt nicht mehr dazu
             if p: return p
         kunde = str(x.get("kunde") or "").strip() if x.get("ziel") == "kunde" else ""
-        gl = [q for q in P if norm(q.get("name")) == norm(x.get("titel")) and not self.fertig(q) and norm(q.get("kunde")) == norm(kunde) and (str(q.get("typ")) == "Kundenauftrag") == bool(kunde)]
+        gl = self.gleichnamig(x, kunde)
         if len(gl) == 1: return gl[0]
         pid = "pr-" + str(x["id"])
         if any(isinstance(q, dict) and str(q.get("id")) == pid for q in self.d.get("projects") or []): pid += "-" + str(self.t0)[-6:]  # früher gelöscht: neue Nummer
         try: anz = max(1, int(round(float(x.get("anzahl") or 1))))
         except Exception: anz = 1
         f = {"name": x.get("titel"), "typ": "Kundenauftrag" if kunde else "Eigenes", **({"kunde": kunde} if kunde else {}), **({"frist": x["frist"]} if x.get("frist") else {}), "status": "geplant", "erstellt": self.heute, "eingabe_id": x["id"],
-             **({"nur": x["nur"]} if x.get("nur") in NUR else {}), "positionen": [] if x.get("nur") in NUR else self.teile(x.get("titel"), [q.get("name") for q in x.get("modelle") or [] if isinstance(q, dict)], x.get("material"), x.get("farbe"), anz)}
+             **({"nur": x["nur"]} if x.get("nur") in NUR else {}), "positionen": [] if x.get("nur") in NUR else self.vorgemerkt(x) or self.teile(x.get("titel"), [q.get("name") for q in x.get("modelle") or [] if isinstance(q, dict)], x.get("material"), x.get("farbe"), anz)}
         p = {"id": pid}; self.setze("projects", p, f, neu=True); return next(q for q in self.projekte() if str(q["id"]) == pid)
+    @staticmethod
+    def vorgemerkt(x):
+        """Teile, die Claude bei einer Idee schon notiert hat (Feld teile der Eingabe). Gleich in der App: inTeile."""
+        z = lambda v: max(0, int(sl_zahl(v) * 100 + 0.5) / 100); g = lambda v: int(v) if v == int(v) else v
+        return [{"teil": str(t["teil"]).strip()[:120], "material": str(t.get("material") or x.get("material") or "PLA"), "farbe": str(t.get("farbe") or x.get("farbe") or ""), **({"hersteller": str(t["hersteller"])} if t.get("hersteller") else {}), "gramm": g(z(t.get("gramm"))), **({"minuten": g(z(t.get("minuten")))} if z(t.get("minuten")) else {}),
+                 "anzahl": max(1, int(z(t.get("anzahl")) or 1)), "gedruckt": 0, "filament": t["filament"] if t.get("filament") in ("auto", "lager", "neu") else "auto"} for t in (x.get("teile") if isinstance(x.get("teile"), list) else []) if isinstance(t, dict) and str(t.get("teil") or "").strip()][:60]
     @staticmethod
     def teile(titel, namen, material=None, farbe=None, anz=1):
         """Teile eines neuen Projekts: zwei oder mehr Netzmodelle (STL …) = je ein Teil, sonst ein Teil mit dem Namen des Projekts."""
@@ -825,6 +839,7 @@ class Verteiler:
             v = x.get("verteilen") if isinstance(x.get("verteilen"), dict) else {}; w = x.get("vt_wahl") if isinstance(x.get("vt_wahl"), dict) else None
             if x.get("nur") in NUR and x.get("ziel") != "kunde" and not x.get("projekt_id") and not (w and w.get("art")): continue  # eigene Eingabe, nur eine Datei gebraucht: kein Projekt, sie bleibt in ihrem Ordner
             if v.get("offen") and not (w and (w.get("t") or 0) > (v.get("seit") or 0)): continue
+            if not v.get("laeuft") and self.idee(x, w): continue  # noch nicht freigegeben: alles bleibt in ihrem Ordner
             try:
                 rel = HUBEIN + "/" + c["name"]; F = [f for f in self.dateien(rel) if not ueberfluessig(f["name"])]
                 if not F: continue
