@@ -329,7 +329,11 @@ class Verteiler:
         return d, m
     def schreiben(self, rel, d, m):
         f = tempfile.mktemp(); json.dump(d, open(f, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-        self.g.put(rel, f, m.get("eTag") if m else None, neu=not m)
+        for i in range(2):  # kurzer Aussetzer von OneDrive: gleich nochmals. Kam der erste Versuch doch an, meldet OneDrive «geändert» und der Aufrufer liest neu
+            try: return self.g.put(rel, f, m.get("eTag") if m else None, neu=not m)
+            except RuntimeError as e:
+                if i or not re.search(r"^Upload (429|5\d\d)$", str(e)): raise
+                time.sleep(2)
     def anhaengen(self, rel, neu, maxn):
         for _ in range(4):
             d, m = self.lesen(rel); d = d if isinstance(d, list) else []; ids = {e.get("id") for e in d if isinstance(e, dict)}
