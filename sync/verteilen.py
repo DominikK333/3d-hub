@@ -773,6 +773,7 @@ class Verteiler:
         x = {"id": xid}; e = lambda f: {"name": f["name"], "pfad": f["von"], "groesse": f["size"]}
         f = {"titel": titel, "text": "", "art": "Modell" if mod else "Foto" if bild else "Idee", "ziel": vs.get("art") or "projekt", "kunde": vs.get("kunde") or "", "material": "PLA", "farbe": "", "anzahl": 1, "frist": None, "stufe": "neu", "erstellt": self.heute, "erstellt_ms": jetzt(),
              "dateien": [e(q) for q in F][:80], "modelle": [e(q) for q in sorted(mod, key=lambda q: endung(q["name"]) not in NETZ) if endung(q["name"]) not in INVENTOR][:80], "verlauf": [{"t": jetzt(), "text": "Aus 00_EINGANG übernommen"}], "verteilen": v}
+        if any(endung(q["name"]) in LISTE + TON for q in F) and not any(isinstance(c, dict) and c.get("id") == "eingaben" and not c.get("geloescht") and c.get("auto") == "aus" for c in self.d.get("einstellungen") or []): f["auftrag_claude"] = {"schritt": "auswerten", "t": jetzt()}  # Listen, Links und Notizen liest Claude beim nächsten Check
         self.setze("inputs", x, f, neu=True); return next(q for q in self.d["inputs"] if str(q.get("id")) == xid)
     def eingang(self):
         bekannt = {}
