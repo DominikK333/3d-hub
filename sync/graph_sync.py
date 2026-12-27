@@ -1241,6 +1241,23 @@ def _rg_eins(p, d, w, now, fil):
 
 
 VT_LAUF = {"t": ""}  # Text des letzten Verteilens fürs Protokoll
+def feldzeiten(alt, neu):
+    """Jedes Feld, das dieser Lauf ändert, bekommt seine Feldzeit (_ft). Sonst hält ein Gerät ohne gemeinsamen Stand den älteren eigenen Wert für neuer. Spulenrest und Buchungen haben eigene Regeln."""
+    A = json.load(open(alt, encoding="utf-8-sig")); N = json.load(open(neu, encoding="utf-8-sig")); z = 0; jetzt = int(time.time() * 1000)
+    for c, L in N.items():
+        if not isinstance(L, list) or not isinstance(A.get(c), list): continue
+        da = {str(r.get("id")): r for r in A[c] if isinstance(r, dict) and r.get("id") is not None}
+        for r in L:
+            a = da.get(str(r.get("id"))) if isinstance(r, dict) else None
+            if not a: continue
+            fa = a.get("_ft") if isinstance(a.get("_ft"), dict) else {}; fn = dict(r["_ft"]) if isinstance(r.get("_ft"), dict) else {}
+            t = r.get("geaendert") if isinstance(r.get("geaendert"), (int, float)) and r["geaendert"] > (a.get("geaendert") or 0) else jetzt; m = 0
+            for f in set(a) | set(r):
+                if f in ("id", "geaendert", "_ft") or c == "filaments" and (f in ("rest", "status", "genutzt", "notiz_verbrauch") or f.startswith(("bk", "xl_"))): continue
+                if a.get(f) != r.get(f) and (fn.get(f) or 0) == (fa.get(f) or 0) and (fn.get(f) or 0) < t: fn[f] = int(t); m = 1
+            if m: r["_ft"] = fn; z += 1
+    if z: json.dump(N, open(neu, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    return z
 def main():
     VT_LAUF = globals().setdefault("VT_LAUF", {"t": ""})
     def verteilen_step(aktiv):
@@ -1256,16 +1273,25 @@ def main():
     except Exception: BK = "FEHLER Sicherung fehlgeschlagen"
     bk_ok = not str(BK or "").startswith("FEHLER")
     w = tempfile.mkdtemp(); L = os.path.join(w, "L"); out = os.path.join(w, "out"); os.makedirs(L)
-    # Läuft die Windows-App gerade (Herzschlag < 20 Min), gleicht sie selbst ab -> diesen Lauf auslassen
-    hb = os.path.join(w, "hb.json")
-    if get("00_HUB/System/laptop_status.json", hb):
-        try:
-            hbj = json.load(open(hb, encoding="utf-8-sig"))
-            if str(hbj.get("geraet", "")).startswith("Windows-App") and time.time() * 1000 - hbj.get("laptop", 0) < 20 * 60000:
-                VT = verteilen_step(True)  # Projektordner und Verteilen laufen auch, wenn die Windows-App offen ist
-                if VT.startswith("FEHLER"): bk_ok = False; BK = "; ".join(x for x in (VT, str(BK or "")) if x)
-                log({"zeit": datetime.now(timezone.utc).isoformat(), "ok": bk_ok, "uebersprungen": True, "text": "übersprungen – Windows-App aktiv" + ("" if bk_ok else " · " + BK) + (" · " + VT if VT and bk_ok else ""), **({"backup": BK} if BK else {})}); print("OK (Windows-App aktiv, übersprungen)"); return
-        except Exception: pass
+    # Läuft die Windows-App gerade (Herzschlag < 20 Min)? Speichert sie im Ordner am PC, gleicht sie selbst ab -> diesen Lauf auslassen.
+    # Speichert sie direkt in der Cloud (cloud = true, seit 27.12.2026), macht dieser Abgleich alles ausser den Rechnungsaufträgen: die legt die Hauptapp selbst an.
+    fest = bool(globals().get("WDH")) and bool(globals().get("HAUPT"))  # Wiederholung desselben Laufs: war die Hauptapp beim ersten Versuch offen, legt dieser Lauf nie Rechnungsaufträge an, auch wenn ihr Lebenszeichen inzwischen abgelaufen ist
+    globals()["HAUPT"] = fest; hb = os.path.join(w, "hb.json"); hst = os.path.join(w, "hst.json"); LZ = []
+    try:
+        if get("00_HUB/System/laptop_status.json", hb): LZ.append(json.load(open(hb, encoding="utf-8-sig")))
+    except Unklar: raise
+    except Exception: pass
+    try:  # dasselbe Lebenszeichen steht in den Hub-Daten: kommt auch an, wenn OneDrive am PC mit dem Hochladen nicht nachkommt
+        if get("00_HUB/hub-daten.json", hst): LZ += [x for x in json.load(open(hst, encoding="utf-8-sig")).get("einstellungen") or [] if isinstance(x, dict) and x.get("id") == "status"]
+    except Unklar: raise
+    except Exception: pass
+    LZ = [x for x in LZ if isinstance(x, dict) and str(x.get("geraet", "")).startswith("Windows-App") and isinstance(x.get("laptop"), (int, float)) and time.time() * 1000 - x["laptop"] < 20 * 60000]
+    hbj = max(LZ, key=lambda x: x["laptop"]) if LZ else None
+    if hbj and hbj.get("cloud") is True: globals()["HAUPT"] = True
+    elif hbj:
+        VT = verteilen_step(True)  # Projektordner und Verteilen laufen auch, wenn die Windows-App offen ist
+        if VT.startswith("FEHLER"): bk_ok = False; BK = "; ".join(x for x in (VT, str(BK or "")) if x)
+        log({"zeit": datetime.now(timezone.utc).isoformat(), "ok": bk_ok, "uebersprungen": True, "text": "übersprungen – Windows-App aktiv" + ("" if bk_ok else " · " + BK) + (" · " + VT if VT and bk_ok else ""), **({"backup": BK} if BK else {})}); print("OK (Windows-App aktiv, übersprungen)"); return
     verteilen_step(False)
     files = {"hub": ("00_HUB/hub-daten.json", "hub-daten.json"), "xlsx": ("01_Material/Materialbestand.xlsx", "Materialbestand.xlsx"),
              "stand": ("00_HUB/System/excel_stand.json", "excel_stand.json"), "journal": ("00_HUB/System/journal.json", "journal.json"),
@@ -1315,8 +1341,12 @@ def main():
     uk = "; ".join([uk] * bool(uk) + re.findall(r"^Rechnungsjournal: (Rechnung .+ nicht übernommen .+)$", bericht, re.M))  # bezahlte Rechnung im Excel mit anderem Betrag
     globals()["TEILE_UNKLAR"] = uk
     rg_err = None
-    try: _, rg_neu, rg_ue = rg_step(w, os.path.join(out, "hub-daten.json"))
+    rg_neu = rg_ue = 0  # läuft die Hauptapp, legt nur sie Rechnungsaufträge an (nie zwei Aufträge für denselben Beleg)
+    try:
+        if not globals().get("HAUPT"): _, rg_neu, rg_ue = rg_step(w, os.path.join(out, "hub-daten.json"))
     except Exception as e: rg_neu = rg_ue = 0; rg_err = type(e).__name__; print("Hinweis: Offerte/Rechnung übersprungen (%s)" % rg_err)
+    try: feldzeiten(P("hub-daten.json"), os.path.join(out, "hub-daten.json"))
+    except Exception: pass  # nur Zusatzangaben, ohne sie gilt wie bisher die Änderungszeit des Eintrags
     up = 0; fehler = ""
     def up1(rel, src, local, m, hilf=False):
         nonlocal up
@@ -1370,6 +1400,8 @@ def main():
         if not fehler or fehler.startswith("Bezahlt-Angabe gleichzeitig"): up1("00_HUB/System/journal_stand.json", os.path.join(out, "journal_stand.json"), P("journal_stand.json"), None, True)  # erst nach den Bezahlt-Angaben
     except RuntimeError as e:
         if not up: rg_zurueck(w)  # Hub-Stand nicht gespeichert: neue Rechnungsaufträge dieses Laufs gelten nicht
+        if str(e) == "geändert" and not up and globals().get("WDH", 0) < 2:  # die Hub-Daten wurden gerade von einem Gerät gespeichert: mit dem neuen Stand nochmals
+            globals()["WDH"] = globals().get("WDH", 0) + 1; time.sleep(5); return main()
         log({"zeit": datetime.now(timezone.utc).isoformat(), "ok": False, "text": "Datei wurde während des Abgleichs geändert – nächster Lauf holt es nach" if str(e) == "geändert" else ("OneDrive meldete keine Versionskennung – nicht überschrieben, nächster Lauf holt es nach" if str(e) == "ohne Versionskennung" else "Upload-Fehler")})
         print("Abgleich verschoben (Datei gerade geändert)"); return
     try: meld_speichern(w)
