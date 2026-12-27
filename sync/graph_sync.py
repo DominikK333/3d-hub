@@ -1241,6 +1241,38 @@ def _rg_eins(p, d, w, now, fil):
 
 
 VT_LAUF = {"t": ""}  # Text des letzten Verteilens fürs Protokoll
+POS_ZAEHL = {"gedruckt", "druck_daten", "druck_ts", "abbuchungen", "ab_weg", "fehldrucke"}
+def pos_h(t):
+    h = 2166136261; b = str(t).encode("utf-16-le", "surrogatepass")
+    for i in range(0, len(b), 2): h = ((h ^ (b[i] | b[i + 1] << 8)) * 16777619) & 0xffffffff
+    return "%x" % h
+def pos_zeiten(a, n, ft, t):
+    """Teile-Liste: vermerkt je Teil ergänzt (pn_), entfernt (pw_), von Hand gezählt (pm_) und je Angabe die Änderungszeit (pf_), gleich wie posStempel in der App. Kennung: tid, sonst der Name."""
+    def karte(l):
+        if not isinstance(l, list): return None
+        m = {}
+        for x in l:
+            k = str(x.get("tid") or x.get("teil") or "") if isinstance(x, dict) else ""
+            if not k or k in m: return None
+            m[k] = x
+        return m
+    A, N = karte(a), karte(n)
+    if A is None or N is None: return
+    def st(k): ft[k] = int(max(t, (ft.get(k) or 0) + 1))
+    def hand(x):
+        try: return max(0, (float(x.get("gedruckt") or 0)) - len(x.get("abbuchungen") or []))
+        except (TypeError, ValueError): return 0
+    ft["pz"] = int(max(t, (ft.get("pz") or 0) + 1, ft.get("positionen") or 0))
+    for k, x in N.items():
+        h = pos_h(k); y = A.get(k)
+        if y is None: st("pn_" + h); continue
+        for f in set(x) | set(y):
+            if f not in POS_ZAEHL and f != "tid" and x.get(f) != y.get(f): st("pf_%s_%s" % (h, f if re.fullmatch(r"\w+", f, re.A) else pos_h(f)))
+        if hand(x) != hand(y): st("pm_" + h)
+    weg = [e["id"] for k in A if k not in N for e in (A[k].get("abbuchungen") or []) + (A[k].get("fehldrucke") or []) if isinstance(e, dict) and e.get("id")]
+    for k in A:
+        if k not in N: st("pw_" + pos_h(k))
+    return weg  # Drucke der entfernten Teile: werden wie in der App als entfernt vermerkt (jd_)
 def feldzeiten(alt, neu):
     """Jedes Feld, das dieser Lauf ändert, bekommt seine Feldzeit (_ft). Sonst hält ein Gerät ohne gemeinsamen Stand den älteren eigenen Wert für neuer. Spulenrest und Buchungen haben eigene Regeln."""
     A = json.load(open(alt, encoding="utf-8-sig")); N = json.load(open(neu, encoding="utf-8-sig")); z = 0; jetzt = int(time.time() * 1000)
@@ -1252,9 +1284,14 @@ def feldzeiten(alt, neu):
             if not a: continue
             fa = a.get("_ft") if isinstance(a.get("_ft"), dict) else {}; fn = dict(r["_ft"]) if isinstance(r.get("_ft"), dict) else {}
             t = r.get("geaendert") if isinstance(r.get("geaendert"), (int, float)) and r["geaendert"] > (a.get("geaendert") or 0) else jetzt; m = 0
+            jw = []
             for f in set(a) | set(r):
                 if f in ("id", "geaendert", "_ft") or c == "filaments" and (f in ("rest", "status", "genutzt", "notiz_verbrauch") or f.startswith(("bk", "xl_"))): continue
                 if a.get(f) != r.get(f) and (fn.get(f) or 0) == (fa.get(f) or 0) and (fn.get(f) or 0) < t: fn[f] = int(t); m = 1
+                if c == "projects" and f == "positionen" and a.get(f) != r.get(f) and (fn.get("pz") or 0) == (fa.get("pz") or 0): jw = pos_zeiten(a.get(f), r.get(f), fn, max(t, fn.get(f) or 0)) or []; m = 1
+            noch = {e.get("id") for x in r.get("positionen") or [] if isinstance(x, dict) for e in (x.get("abbuchungen") or []) + (x.get("fehldrucke") or []) if isinstance(e, dict)} if jw else ()
+            for i in jw:
+                if i not in noch: r["jd_%s" % i] = {"weg": 1, "t": int(t)}
             if m: r["_ft"] = fn; z += 1
     if z: json.dump(N, open(neu, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     return z
