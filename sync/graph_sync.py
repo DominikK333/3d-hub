@@ -107,8 +107,31 @@ def same(a, b):
         except Exception: return False
     return False
 
+RG_FEHLT = "Der Auftrag liegt nicht mehr beim Rechnungstool"
+def pc_stand():
+    """Rechnungs-PC und Lebenszeichen der PCs, wie sie in der Cloud stehen. Die Windows-Automatik erstellt Belege nur mit dieser Bestätigung (28.12.2026)."""
+    try:
+        def text(rel):
+            t = tempfile.mktemp(); m = get(rel, t)
+            return open(t, encoding="utf-8-sig").read().strip()[:200] if m else ""
+        d = {"pc_aktiv_": {}, "pc_sicht_": {}}
+        for c in children("00_HUB/System", streng=True):
+            m = re.fullmatch(r"(pc_aktiv_|pc_sicht_)([A-Za-z0-9_]{1,63}|[A-Za-z0-9_-]{1,15})\.txt", str(c.get("name") or ""))
+            if m: d[m[1]][m[2]] = text("00_HUB/System/" + m[0])
+        if not d["pc_aktiv_"]: return None
+        # Aufträge, die nicht mehr beim Rechnungstool liegen, aber ohne Rückmeldung sind (siehe _rg_fehlt): der Beleg steckt vielleicht noch am anderen PC fest
+        t = tempfile.mktemp(); jetzt = time.time() * 1000
+        if not get("00_HUB/hub-daten.json", t): return None
+        u = [str(p.get("id")) for p in json.load(open(t, encoding="utf-8-sig")).get("projects") or [] if isinstance(p, dict) and not p.get("geloescht") and (
+            (p.get("rg_anfrage") and p.get("rg_anfrage_fehlt")) or (str(p.get("rg_fehler") or "").startswith(RG_FEHLT) and jetzt - (_betr(p.get("rg_fehler_t")) or 0) < 14 * 864e5))]
+        o = {str(c["name"]): str(c.get("createdDateTime") or "") for c in children("00_HUB/System/rechnungen", streng=True) if "file" in c and str(c.get("name") or "").endswith(".json") and c["name"] != "journal_updates.json"}  # noch offene Aufträge
+        return {"rechnungs_pc": text("00_HUB/System/rechnungs_pc.txt"), "aktiv": d["pc_aktiv_"], "sicht": d["pc_sicht_"], "ungeklaert": u, "offen": o}
+    except Exception: print("Hinweis: Rechnungs-PC gerade nicht lesbar – ohne Bestätigung"); return None  # ohne Bestätigung wartet die Windows-Automatik
+
 def log(entry):
     rel = "00_HUB/System/github_abgleich_log.json"
+    ps = pc_stand()
+    if ps: entry = {**entry, "pc": ps}
     for _ in range(3):  # Verlauf nur mit passender Version ersetzen; bei gleichzeitiger Änderung neu lesen und Eintrag anhängen
         t = tempfile.mktemp(); old = []
         try: m = get(rel, t)
@@ -1090,7 +1113,7 @@ def _rg_fehlt(p, now):
     f = _betr(p.get("rg_anfrage_fehlt"))
     if not f: p["rg_anfrage_fehlt"] = now; p["geaendert"] = now; return True
     if now - f <= 2 * 3600000: return False
-    p.update(RG_FREI); p["rg_fehler"] = "Der Auftrag liegt nicht mehr beim Rechnungstool und es gibt keine Rückmeldung dazu – bitte im Rechnungstool prüfen und bei Bedarf neu anstossen."; p["rg_fehler_t"] = now; p["rg_auto_versuch"] = now; p["geaendert"] = now
+    p.update(RG_FREI); p["rg_fehler"] = RG_FEHLT + " und es gibt keine Rückmeldung dazu – bitte im Rechnungstool prüfen und bei Bedarf neu anstossen."; p["rg_fehler_t"] = now; p["rg_auto_versuch"] = now; p["geaendert"] = now
     if p.get("rechnung") == "angefordert": p["rechnung"] = "erstellt" if p.get("rechnung_nr") else None
     RG_Z["unlesbar"] = RG_Z.get("unlesbar", 0) + 1; return True
 def _rg_anpassen(p, d, w, now, fil):
