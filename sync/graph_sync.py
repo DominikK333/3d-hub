@@ -864,6 +864,21 @@ def rg_wieder(p, e, fil):
     fe = rg_fp(e.get("positionen"))
     if (fe != rg_fp(rows)) if fe else not (e.get("sig") and e.get("sig") != "unbekannt" and e.get("sig") == sig(p, fil)): return None
     return dict(rg_anfrage=int(an), rg_art=e.get("art"), rg_anfrage_sig=e.get("sig") or "unbekannt", rg_anfrage_rid=e.get("rid"), rg_anfrage_kunde=str(p["kunde"]).strip(), rg_anfrage_total=round(sum(round(float(r["preis"]) * 100) * float(r["menge"]) for r in rows) / 100, 2), rg_anfrage_nr=None, rg_anfrage_of_nr=None, rg_anfrage_fp=rg_fp(rows))
+def rg_warten(d, w, now):
+    """Wartet ein Auftrag aufs Rechnungstool und läuft der Rechnungs-PC gerade nicht: einmal je Auftrag melden (Dominik, 28.12.2026). Ändert nie etwas am Auftrag."""
+    P = [p for p in d.get("projects") or [] if not p.get("geloescht") and not p.get("archiviert") and rg_faehig(p) and p.get("rg_anfrage") and not p.get("rg_fehler")]
+    if not P: return
+    if any(isinstance(x, dict) and x.get("id") == "status" and isinstance(x.get("laptop"), (int, float)) and now - x["laptop"] < 20 * 60000 for x in d.get("einstellungen") or []): return  # Hauptapp offen
+    f = os.path.join(w, "rgpc.txt")
+    try:
+        if get("00_HUB/System/rechnungs_pc.txt", f):  # NAME|letzter Lauf in Ortszeit, bei jedem Lauf der Windows-Automatik erneuert
+            from zoneinfo import ZoneInfo
+            t = datetime.fromisoformat(open(f, encoding="utf-8-sig").read().strip().split("|")[1].strip()).replace(tzinfo=ZoneInfo("Europe/Zurich")).timestamp() * 1000
+            if now - t < 45 * 60000: return
+    except Exception: return  # nicht lesbar: lieber nicht melden als falsch
+    for p in P:
+        beide, off = p.get("rg_art") == "beide", p.get("rg_art") == "offerte"
+        _rg_meldung(p, "Laptop einschalten: %s" % ("Offerte und Rechnung warten" if beide else "Offerte wartet" if off else "Rechnung wartet"), "%s · %s – %s, sobald der Rechnungs-PC läuft (innert 30 Min., Rechnungstool geschlossen)." % (p.get("kunde") or "", p.get("name"), "entstehen" if beide else "entsteht"), "warn", "wartet-%s" % p["rg_anfrage"])
 def rg_step(w, hubfile):
     """Liest hub-daten (Ergebnis von hub_sync), trägt fertige Offerten/Rechnungen ein und legt Aufträge fürs Rechnungstool ab.
     Die Windows-Automatik am Laptop erstellt daraus Offerte + Rechnung im Excel. Gibt (geändert, Anzahl neue Aufträge, Anzahl übernommen) zurück."""
@@ -877,6 +892,8 @@ def rg_step(w, hubfile):
         except Exception:
             rg_zurueck(w); raise  # z. B. Upload eines späteren Auftrags gescheitert: schon abgelegte Aufträge dieses Laufs zurückziehen (sonst Datei ohne Anfrage im Hub)
     if changed: json.dump(d, open(hubfile, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    try: rg_warten(d, w, now)
+    except Exception: print("Hinweis: Mitteilung zu wartenden Belegen nicht erstellt")  # eine Mitteilung darf den Abgleich nie stoppen
     return changed, RG_Z["neu"], RG_Z["uebern"]
 def rg_storno(w, rel, a, m, grund, abstand=2):
     """Auftragsdatei zurückziehen: nur genau diese Fassung (If-Match), bis zu drei Versuche. True = sicher erledigt."""
