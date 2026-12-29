@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script>/* App-Installation der Web-App (Edge/Chrome/Handy) */(function(){if(!/\.github\.io$/.test(location.hostname))return;var a=function(r,h,x){var l=document.createElement('link');l.rel=r;l.href=h;if(x)l.sizes=x;document.head.appendChild(l)};a('manifest','manifest.webmanifest');a('apple-touch-icon','icon-192.png');var m=document.createElement('meta');m.name='theme-color';m.content='#102d54';document.head.appendChild(m);window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__pwa=e;var b=document.getElementById('b-pwa');if(b)b.hidden=false});if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})})();</script>
 <script>try{var th=localStorage.getItem('hub-theme');if(th==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
-<script>/* Web-App: neuere Version von OneDrive verwenden */(function(){try{var own='202612291930';if(!/(\.github\.io|^localhost)$/.test(location.hostname))return;var v=localStorage.getItem('hub-od-ver'),h=localStorage.getItem('hub-od-html');var tr=sessionStorage.getItem('hub-od-try')||'',ok=sessionStorage.getItem('hub-od-ok');var n=tr.split(':')[0]===v?+(tr.split(':')[1]||0):0;if(h&&v&&v>own&&(ok===v||n<1)){sessionStorage.setItem('hub-od-try',v+':'+(n+1));document.write('<plaintext hidden>');setTimeout(function(){document.open();document.write(h);document.close()},0)}}catch(e){}})();</script>
+<script>/* Web-App: neuere Version von OneDrive verwenden */(function(){try{var own='202612291945';if(!/(\.github\.io|^localhost)$/.test(location.hostname))return;var v=localStorage.getItem('hub-od-ver'),h=localStorage.getItem('hub-od-html');var tr=sessionStorage.getItem('hub-od-try')||'',ok=sessionStorage.getItem('hub-od-ok');var n=tr.split(':')[0]===v?+(tr.split(':')[1]||0):0;if(h&&v&&v>own&&(ok===v||n<1)){sessionStorage.setItem('hub-od-try',v+':'+(n+1));document.write('<plaintext hidden>');setTimeout(function(){document.open();document.write(h);document.close()},0)}}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kurz Konstruktion · Konstruktions-Hub</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 1024 1024%27%3E%3Crect width=%271024%27 height=%271024%27 rx=%27200%27 fill=%27%23102d54%27/%3E%3Cpolygon points=%27484,216 510,526 225,669%27 fill=%27%238fc4f0%27/%3E%3Cpolygon points=%27540,216 799,669 566,527%27 fill=%27%23fff%27/%3E%3Cpolygon points=%27538,576 772,718 254,718%27 fill=%27%235d9fd4%27/%3E%3C/svg%3E">
@@ -324,7 +324,7 @@ form.add textarea{grid-column:1/-1}
  </section>
  <section class="view" id="v-dashboard">
   <div class="dgrid">
-   <div class="dcard dwide"><div class="dh"><h3>Als Nächstes drucken</h3><a href="#projekte">Alle Projekte →</a></div><div id="d_next"></div></div>
+   <div class="dcard dwide"><div class="dh"><h3>Als Nächstes drucken</h3><span><a href="#projekte" id="d_plan">Druckplan →</a> &nbsp; <a href="#projekte">Projekte →</a></span></div><div id="d_next"></div></div>
    <div class="dcard"><div class="dh"><h3>Geld diesen Monat</h3><a href="#finanzen">Auswertung →</a></div><div class="dnums" id="d_money"></div><div id="d_spark"></div><div id="d_moneynote"></div></div>
    <div class="dcard dwide"><div class="dh"><h3>Laufende Aufträge</h3><a href="#auftraege">Aufträge →</a></div><div id="d_jobs"></div></div>
    <div class="dcard"><div class="dh"><h3>Drucker &amp; Wartung</h3><a href="#ausstattung">Werkstatt →</a></div><div id="d_printer"></div></div>
@@ -698,7 +698,7 @@ const BASE_PARENT='C:\\Users\\d-kur\\OneDrive\\Dokumente\\Privat\\Dokumente\\Hob
 const DATAFILE='00_HUB\\hub-daten.json';
 const MS_CLIENT_ID='4dff5c63-70fe-48f3-a39b-67a345816937'; // Azure App-Registrierung (Web-App-Modus)
 const GRAPH_CAND=['Konstruktions-Hub','3d druck'].flatMap(n=>{const r='/Privat/Dokumente/Hobby/'+n+'/00_HUB/hub-daten.json';return['/me/drive/special/documents:'+r,'/me/drive/root:/Dokumente'+r,'/me/drive/root:/Documents'+r]});
-const APP_VER='202612291930';try{if(localStorage.getItem('hub-od-ver')===APP_VER)setTimeout(()=>{try{sessionStorage.setItem('hub-od-ok',APP_VER)}catch(e){}},4000)}catch(e){}
+const APP_VER='202612291945';try{if(localStorage.getItem('hub-od-ver')===APP_VER)setTimeout(()=>{try{sessionStorage.setItem('hub-od-ok',APP_VER)}catch(e){}},4000)}catch(e){}
 let GRAPH_PATH=null;
 const AREAS=[['11_Projekte','Projekte'],['06_Slices','Slices'],['04_Konstruktionen','Konstruktionen'],['02_Kundenauftraege','Kundenaufträge'],['05_Modelle','Modelle'],['08_Testdrucke_Kalibrierung','Testdrucke'],['slices','slices (alt)'],['DESIGNS','DESIGNS (alt)'],['Bestellungen','Bestellungen (alt)'],['07_Drucker','Drucker'],['10_Wissen','Wissen'],['01_Material','Material'],['03_Rechnungen','Rechnungen'],['00_EINGANG','Eingang'],['99_Archiv','Archiv']];
 const EXT=/\.(3mf|stl|step|stp|obj|gcode|ipt|iam|idw|dwg|dxf|pdf|png|jpe?g|webp|heic|gif|bmp|docx?|odt|rtf|xls[xm]?|ods|csv|pptx?|odp|txt|md|sc|scprt|scasm|scdwg|ipn)$/i;
@@ -1564,6 +1564,7 @@ function dashboard(){
  $('d_next').innerHTML=open.length?open.slice(0,4).map(o=>{const late=o.p.frist&&o.p.frist<td;const sp=o.lag===2;
   return `<div class="ditem"><span class="dot" style="background:${esc(hex(o.x.farbe))}"></span><div><h4>${esc(o.x.teil)} <span class="meta">· ${esc(o.p.name)}${isK(o.p)?' · '+esc(o.p.kunde||'Auftrag'):''}</span></h4><div class="meta">${esc(o.x.material)} ${esc(o.x.farbe)}${o.x.hersteller?' ('+esc(o.x.hersteller)+')':''} · ${esc(o.x.gramm)} g · noch ${o.rest} Stk${o.p.frist?` · <span style="color:${late?'var(--hot)':'inherit'}">Frist ${esc(o.p.frist)}</span>`:''}${sp?'':o.lag===1?' · <span class="meta">🚚 Material '+esc(o.mi.pu.status.toLowerCase())+'</span>':' · <span style="color:var(--warn)">kein passendes Filament am Lager</span>'}</div></div><button class="btn alt sm" data-dpp="${esc(o.p.id)}" data-i="${o.i}">+1 gedruckt</button></div>`}).join('')+(open.length>4?`<div class="meta" style="padding-top:6px">+ ${open.length-4} weitere offene Teile</div>`:''):'<div class="dempty">Nichts Offenes – alle Teile gedruckt.</div>';
  $('d_next').querySelectorAll('[data-dpp]').forEach(b=>b.onclick=()=>plusOne(b.dataset.dpp,b.dataset.i));
+ if($('d_plan'))$('d_plan').onclick=()=>{setTimeout(()=>{const d=$('dplan2_d');if(d){d.open=true;d.scrollIntoView({block:'start'})}},350)};
  // Geld
  const sum=(l,k)=>l.reduce((a,x)=>a+(+x[k]||0),0);const BUYS=['Bestellt','Unterwegs','Geliefert'];
  const E=sum(live(S.inv).filter(i=>String(i.bezahlt_am||'').startsWith(mon)),'betrag'),A=sum(live(S.pur).filter(p=>BUYS.includes(p.status)&&String(p.datum||'').startsWith(mon)),'preis');
