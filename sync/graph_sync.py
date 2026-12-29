@@ -1,7 +1,7 @@
 # Konstruktions-Hub – stündlicher OneDrive-Abgleich über GitHub Actions (unabhängig von Claude und vom Laptop)
 # Gleicht hub-daten.json, Materialbestand.xlsx, die Excel-Listen und das Rechnungsjournal mit hub_sync.py ab.
 # Schreibt NIE Daten ins öffentliche Log (das Repository ist öffentlich): nur "OK" oder eine kurze Fehlerart.
-import os, sys, json, time, subprocess, shutil, tempfile, urllib.parse
+import os, re, sys, json, time, subprocess, shutil, tempfile, urllib.parse
 from datetime import datetime, timezone
 import requests
 
@@ -228,6 +228,7 @@ def put_gesendet(f, gm):
         json.dump({**oben, "ids": ids[-1000:], "zugestellt": dict(sorted(zu.items(), key=lambda kv: kv[1])[-300:]), "teil": teil}, open(f, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     raise RuntimeError("Versandliste dreimal gleichzeitig geändert")
 
+AL_KEIN = re.compile(r"uebersprungen|Laeuft bereits|Rechnungs-PC |Hauptlaptop |Excel fehlt |nichts gemacht")  # Läufe ohne eigene Arbeit und ohne Versand
 def push_step():
     # Mitteilungen aufs Handy/PC senden – nur wenn der Laptop aus ist (sonst sendet die Hauptapp selbst)
     b = tempfile.mkdtemp(); sysd = os.path.join(b, "00_HUB", "System")
@@ -240,12 +241,18 @@ def push_step():
             if time.time() * 1000 - json.load(open(hb, encoding="utf-8-sig")).get("laptop", 0) < 20 * 60000: return
         except Exception: return "Mitteilungen: übersprungen (Laptop-Status nicht lesbar)"
     # Ein Absender: läuft die Windows-Automatik am Laptop (Lauf in den letzten 45 Min), sendet sie selbst – sonst entstehen zwei Versandlisten
-    try: am = meta("00_HUB/System/automatik_log.txt")
+    try: alogs = [c for c in children("00_HUB/System", streng=True) if re.fullmatch(r"automatik_log(_[A-Za-z0-9_]+)?\.txt", str(c.get("name") or ""))]  # ein Protokoll je Laptop, dazu das alte gemeinsame
     except Unklar: return "Mitteilungen: übersprungen (Laptop-Status nicht lesbar)"  # im Zweifel nicht zweiter Absender
-    if am:
-        try: t_am = datetime.fromisoformat(am["lastModifiedDateTime"].replace("Z", "+00:00")).timestamp()
+    for c in alogs:
+        f = os.path.join(sysd, c["name"])
+        try:
+            t_am = datetime.fromisoformat(c["lastModifiedDateTime"].replace("Z", "+00:00")).timestamp()
+            if time.time() - t_am >= 45 * 60: continue  # dieser Laptop ist aus
+            if not get("00_HUB/System/" + c["name"], f): raise Unklar("404")
+            letzt = open(f, encoding="utf-8-sig", errors="replace").read().rpartition("--- Start")[2]
         except Exception: return "Mitteilungen: übersprungen (Zeit der Windows-Automatik unbekannt)"  # im Zweifel nicht zweiter Absender
-        if time.time() - t_am < 45 * 60: return "Laptop sendet selbst"
+        # Ein Laptop, der nur «übersprungen» schreibt, sendet nicht: dann muss GitHub senden
+        if "Mitteilungen:" in letzt or "--- Ende" not in letzt or "FEHLER" in letzt or not all(AL_KEIN.search(z) for z in letzt.splitlines()[1:] if z.strip() and "---" not in z): return "Laptop sendet selbst"
     gm_ger = get_v("00_HUB/System/push/geraete.json", os.path.join(sysd, "push", "geraete.json"))
     if not gm_ger: return
     try: ger = json.load(open(os.path.join(sysd, "push", "geraete.json"), encoding="utf-8-sig"))
@@ -253,7 +260,7 @@ def push_step():
     if not isinstance(ger, list): return "Mitteilungen: Fehler – Geräteliste beschädigt"
     if not ger: return  # kein Gerät angemeldet: nichts zu senden
     gm = None
-    for rel in ("00_HUB/hub-daten.json", "00_HUB/System/automatik_log.txt", "00_HUB/System/github_abgleich_log.json", "00_HUB/System/cloud/cloud_log.json",
+    for rel in ("00_HUB/hub-daten.json", *("00_HUB/System/" + c["name"] for c in alogs), "00_HUB/System/github_abgleich_log.json", "00_HUB/System/cloud/cloud_log.json",
                 "00_HUB/System/push/einstellungen.json", "00_HUB/System/push/gesendet.json"):
         m0 = get(rel, os.path.join(b, *rel.split("/")))
         if rel.endswith("gesendet.json"): gm = m0
