@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script>/* App-Installation der Web-App (Edge/Chrome/Handy) */(function(){if(!/\.github\.io$/.test(location.hostname))return;var a=function(r,h,x){var l=document.createElement('link');l.rel=r;l.href=h;if(x)l.sizes=x;document.head.appendChild(l)};a('manifest','manifest.webmanifest');a('apple-touch-icon','icon-192.png');var m=document.createElement('meta');m.name='theme-color';m.content='#102d54';document.head.appendChild(m);window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__pwa=e;var b=document.getElementById('b-pwa');if(b)b.hidden=false});if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})})();</script>
 <script>try{var th=localStorage.getItem('hub-theme');if(th==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
-<script>/* Web-App: neuere Version von OneDrive verwenden */(function(){try{var own='202612292345';if(!/(\.github\.io|^localhost)$/.test(location.hostname))return;var v=localStorage.getItem('hub-od-ver'),h=localStorage.getItem('hub-od-html');var tr=sessionStorage.getItem('hub-od-try')||'',ok=sessionStorage.getItem('hub-od-ok');var n=tr.split(':')[0]===v?+(tr.split(':')[1]||0):0;if(h&&v&&v>own&&(ok===v||n<1)){sessionStorage.setItem('hub-od-try',v+':'+(n+1));document.write('<plaintext hidden>');setTimeout(function(){document.open();document.write(h);document.close()},0)}}catch(e){}})();</script>
+<script>/* Web-App: neuere Version von OneDrive verwenden */(function(){try{var own='202612300045';if(!/(\.github\.io|^localhost)$/.test(location.hostname))return;var v=localStorage.getItem('hub-od-ver'),h=localStorage.getItem('hub-od-html');var tr=sessionStorage.getItem('hub-od-try')||'',ok=sessionStorage.getItem('hub-od-ok');var n=tr.split(':')[0]===v?+(tr.split(':')[1]||0):0;if(h&&v&&v>own&&(ok===v||n<1)){sessionStorage.setItem('hub-od-try',v+':'+(n+1));document.write('<plaintext hidden>');setTimeout(function(){document.open();document.write(h);document.close()},0)}}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kurz Konstruktion · Konstruktions-Hub</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 1024 1024%27%3E%3Crect width=%271024%27 height=%271024%27 rx=%27200%27 fill=%27%23102d54%27/%3E%3Cpolygon points=%27484,216 510,526 225,669%27 fill=%27%238fc4f0%27/%3E%3Cpolygon points=%27540,216 799,669 566,527%27 fill=%27%23fff%27/%3E%3Cpolygon points=%27538,576 772,718 254,718%27 fill=%27%235d9fd4%27/%3E%3C/svg%3E">
@@ -702,7 +702,7 @@ const BASE_PARENT='C:\\Users\\d-kur\\OneDrive\\Dokumente\\Privat\\Dokumente\\Hob
 const DATAFILE='00_HUB\\hub-daten.json';
 const MS_CLIENT_ID='4dff5c63-70fe-48f3-a39b-67a345816937'; // Azure App-Registrierung (Web-App-Modus)
 const GRAPH_CAND=['Konstruktions-Hub','3d druck'].flatMap(n=>{const r='/Privat/Dokumente/Hobby/'+n+'/00_HUB/hub-daten.json';return['/me/drive/special/documents:'+r,'/me/drive/root:/Dokumente'+r,'/me/drive/root:/Documents'+r]});
-const APP_VER='202612292345';try{if(localStorage.getItem('hub-od-ver')===APP_VER)setTimeout(()=>{try{sessionStorage.setItem('hub-od-ok',APP_VER)}catch(e){}},4000)}catch(e){}
+const APP_VER='202612300045';try{if(localStorage.getItem('hub-od-ver')===APP_VER)setTimeout(()=>{try{sessionStorage.setItem('hub-od-ok',APP_VER)}catch(e){}},4000)}catch(e){}
 let GRAPH_PATH=null;
 const AREAS=[['11_Projekte','Projekte'],['06_Slices','Slices'],['04_Konstruktionen','Konstruktionen'],['02_Kundenauftraege','Kundenaufträge'],['05_Modelle','Modelle'],['08_Testdrucke_Kalibrierung','Testdrucke'],['slices','slices (alt)'],['DESIGNS','DESIGNS (alt)'],['Bestellungen','Bestellungen (alt)'],['07_Drucker','Drucker'],['10_Wissen','Wissen'],['01_Material','Material'],['03_Rechnungen','Rechnungen'],['00_EINGANG','Eingang'],['99_Archiv','Archiv']];
 const EXT=/\.(3mf|stl|step|stp|obj|gcode|ipt|iam|idw|dwg|dxf|pdf|png|jpe?g|webp|heic|gif|bmp|docx?|odt|rtf|xls[xm]?|ods|csv|pptx?|odp|txt|md|sc|scprt|scasm|scdwg|ipn)$/i;
@@ -2947,7 +2947,7 @@ async function excelSync0(silent,haelt){
 /* ---------- Automatik (Windows-Aufgabe) ---------- */
 const AUTO_TASK='Konstruktions-Hub Automatik';
 const psq=s=>"'"+String(s).replace(/'/g,"''")+"'";
-async function autoLogTail(n){try{return(await desk.fs.readFile(join(base(),'00_HUB','System','automatik_log.txt'),'utf8')).trim().split(/\r?\n/).slice(-n)}catch(e){return[]}}
+async function autoLogTail(n){try{if(!AL_ICH)AL_ICH=await psRun('$env:COMPUTERNAME',15000)}catch(e){}for(const f of[AL_ICH&&alDatei(AL_ICH),'automatik_log.txt'])if(f)try{return(await desk.fs.readFile(join(base(),'00_HUB','System',f),'utf8')).trim().split(/\r?\n/).slice(-n)}catch(e){}return[]} /* Protokoll dieses Laptops, vor dem ersten eigenen Lauf das alte */
 async function autoDesk(){
  const sys=join(base(),'00_HUB','System');const st=$('autostat');
  $('b-auto-setup').hidden=false;$('b-auto-run').hidden=false;
@@ -3085,11 +3085,11 @@ var MT_ERR=0,MT_DATEI=new Set();const rdTxt0=(...a)=>rdTxt(...a),lsDir0=(...a)=>
    if((st==='still'||st==='ok')&&/fehlt|FEHLER/.test(bk)){st='warn';ti='Sicherung unvollständig'}if(z.nur_push)ti='Mitteilungen: Versand fehlgeschlagen';
    add({id:'gh-'+z.zeit,t:Date.parse(z.zeit),quelle:'github',titel:ti,text:tx.replace(/^ · /,''),stufe:st,link:'#einstellungen',...(z.uebersprungen||String(z.text||'').startsWith('übersprungen')?{skip:1}:{}),...(z.nur_push?{push:1}:{})})}}catch(e){}
  try{const g=js(await rdTxt(PUSH_DIR+'/gesendet.json'))||{};MT_ZU_MAX=Math.max(0,...Object.values(g.zugestellt||{}).map(Number).filter(Number.isFinite))}catch(e){}
- try{const L=(await rdTxt('00_HUB/System/automatik_log.txt')).replace(/^\uFEFF/,'').split(/\r?\n/);let r=null;
+ try{
   const fin=r=>{if(!r)return;const body=r.z.filter(x=>!x.startsWith('---')),fe=body.filter(x=>/FEHLER/.test(x)),rg=body.filter(x=>/^Rechnung /.test(x)&&x.includes('->'));let st,ti;
    if(fe.length){st='fehler';ti='Windows-Automatik: Fehler'}else if(rg.length){st='ok';ti=`Windows-Automatik: ${rg.length} Rechnung(en) erstellt`}else if(body.every(x=>/Keine Rechnungsauftraege|uebersprungen|Laeuft bereits|Automatik eingerichtet/.test(x))){st='still';ti='Windows-Automatik gelaufen – nichts zu tun'}else{st='ok';ti='Windows-Automatik gelaufen'}
-   add({id:'auto-'+r.s,t:Date.parse(r.s),quelle:'automatik',titel:ti,text:(fe.length?fe:rg.length?rg:body).slice(0,3).join(' · ').slice(0,300),stufe:st,link:'#einstellungen',...(!fe.length&&body.every(x=>/uebersprungen|Laeuft bereits/i.test(x))?{skip:1}:{})})}; /* «Laeuft bereits»/«uebersprungen» ist kein erfolgreicher Lauf und erledigt keinen Fehler */
-  for(const l of L){const m=l.match(/^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d) (.*)$/);if(!m)continue;if(m[2].startsWith('--- Start')){fin(r);r={s:m[1],z:[]}}else if(r){r.z.push(m[2]);if(m[2].startsWith('--- Ende')){fin(r);r=null}}}}catch(e){}
+   add({id:'auto-'+r.s+(r.pc?'-'+r.pc:''),t:Date.parse(r.s),quelle:'automatik',titel:ti,text:(fe.length?fe:rg.length?rg:body).slice(0,3).join(' · ').slice(0,280)+(r.pc?' · '+r.pc:''),stufe:st,link:'#einstellungen',...(alLeer(r)?{skip:1}:{})})}; /* «Laeuft bereits»/«uebersprungen» ist kein erfolgreicher Lauf und erledigt keinen Fehler */
+  for(const r of await alLaeufe(rdTxt))if(!r.offen)fin(r)}catch(e){} /* ein noch laufender Lauf zählt erst, wenn er fertig ist */
  try{let cp=0;for(const z of liste(js(await rdTxt('00_HUB/System/cloud/cloud_log.json')))){if(!z||!z.zeit)continue;const f=z.fehler||[];let ct=msTime(z.zeit);if(ct>Date.now()+300000)ct=cp?cp+60000:0;/* Zeit in der Zukunft = Tippfehler im Log: nach dem vorherigen Lauf einordnen */cp=ct||cp;add({id:'cloud-'+z.zeit,t:ct,quelle:'cloud',titel:'Cloud-Check gelaufen'+(z.testlauf?' (Test)':''),text:f.length?'Hinweis: '+f[0]:`alles erledigt (${(z.erledigt||[]).length} Schritte)`,stufe:f.length?'warn':'ok',link:'#uebersicht',mehr:z.erledigt||[]})}}catch(e){}
  for(const d of live(S.cfg||[])){if(d.id==='bericht'&&d.t)add({id:'bericht-'+d.t,t:d.t,quelle:'bericht',titel:(d.art||'')+'bericht',text:d.text||'',stufe:{gruen:'ok',gelb:'warn',rot:'fehler'}[d.ampel]||'info',link:'#mitteilungen',mehr:d.punkte||[]});
   if(d.id==='warenkorb'&&d.lauf&&d.lauf.t){const L=d.lauf,ok=L.ok||[],fe=L.fehler||[];add({id:'wk-'+L.t,t:L.t,quelle:L.via==='cloud'?'cloud':'laptopcheck',titel:ok.length?'Warenkorb gefüllt':'Warenkorb: nichts gefüllt',text:[ok.join(', '),fe.join(', ')].filter(Boolean).join(' · '),stufe:fe.length?'warn':ok.length?'ok':'still',link:'#einkaeufe'})}}
@@ -3199,12 +3199,24 @@ async function lsDir(rel){
   for(let k=0;j['@odata.nextLink']&&k<50;k++){const t=await token();const n=await fetch(j['@odata.nextLink'],{headers:{Authorization:'Bearer '+t}});if(!n.ok)throw new Error('Ordnerliste unvollständig ('+n.status+')');j=await n.json();out.push(...(j.value||[]))} // alle Seiten, sonst gilt eine vorhandene Datei als fehlend
   return out.map(e=>({name:e.name,dir:!!e.folder,datei:!!e.file,size:e.size}))}
  if(canOD())return(await odList(OD_BASE+rel)).map(e=>({name:e.name,dir:e.typ==='folder'}));throw new Error('kein Dateizugriff')}
-/* ---------- Windows-Automatik: letzter Lauf aus 00_HUB/System/automatik_log.txt ---------- */
+/* ---------- Protokolle der Windows-Automatik: jeder Laptop schreibt nur in seine Datei automatik_log_<PC>.txt, hier werden alle zusammen gelesen (dazu die alte gemeinsame automatik_log.txt). Neue Laptops kommen von selbst dazu ---------- */
+const AL_RE=/^automatik_log(?:_([A-Za-z0-9_]+))?\.txt$/,AL_GH='00_HUB/System/github_abgleich_log.json',alDatei=n=>'automatik_log_'+String(n||'').trim().replace(/[^A-Za-z0-9]/g,'_')+'.txt';
+/* Lauf ohne eigene Arbeit: sagt nichts darüber, ob das Rechnungstool geht – erledigt keinen Fehler und verdeckt keinen guten Lauf */
+const AL_KEIN=/uebersprungen|Laeuft bereits|^Rechnungs-PC |^Hauptlaptop |^Excel fehlt |nichts gemacht|^Rechnungstool bleibt zu|^Backup: (?!kein Auftrag offen)/;
+const alLeer=r=>!r.z.some(x=>/FEHLER/.test(x))&&r.z.filter(x=>!x.startsWith('---')).every(x=>AL_KEIN.test(x));
+let AL_N=null,AL_T=0,AL_ICH='';
+async function alNamen(){if(AL_N&&Date.now()-AL_T<(desk?.fs?6e4:6e5))return AL_N;const s=new Set(['automatik_log.txt']);let gut=false;try{for(const n of JSON.parse(ls.get('hub-al')||'[]'))if(AL_RE.test(n))s.add(n)}catch(e){}
+ try{const g=JSON.parse(String(await rdTxt(AL_GH)).replace(/^\uFEFF/,''));for(const z of(Array.isArray(g)?g:[]).slice(-40))for(const n of Object.keys(z&&z.pc&&z.pc.aktiv||{}))s.add(alDatei(n));gut=true}catch(e){} /* GitHub kennt jeden PC an seinem Lebenszeichen */
+ if(canFiles())try{for(const e of await lsDir('00_HUB/System'))if(AL_RE.test(e.name))s.add(e.name);gut=true}catch(e){}
+ if(gut){AL_N=[...s];AL_T=Date.now();ls.set('hub-al',JSON.stringify(AL_N))}return[...s]}
+/* alle Läufe aller Laptops nach Zeit; eine fehlende Datei ist kein Fehler, ist gar keine lesbar, schlägt es fehl */
+async function alLaeufe(rd){const N=await alNamen(),R=[];let gut=0,f=null;await Promise.all(N.map(async n=>{let t;try{t=await(rd||rdTxt)('00_HUB/System/'+n)}catch(e){f=e;return}gut++;const pc=(AL_RE.exec(n)||[])[1]||'';let r=null;
+  for(const l of String(t).replace(/^\uFEFF/,'').split(/\r?\n/)){const m=l.match(/^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d) (.*)$/);if(!m)continue;if(m[2].startsWith('--- Start')){if(r)R.push(r);r={s:m[1],pc,z:[]}}else if(r){r.z.push(m[2]);if(m[2].startsWith('--- Ende')){r.ende=true;R.push(r);r=null}}}if(r)R.push({...r,offen:true})}));
+ if(!gut)throw f||new Error('kein Protokoll');return R.sort((a,b)=>a.s<b.s?-1:a.s>b.s?1:0)}
 let AUTO=null,autoT=0;
 async function autoStatus(force){if(!force&&AUTO&&Date.now()-autoT<10*60000)return AUTO;autoT=Date.now();
- try{const t=await rdTxt('00_HUB/System/automatik_log.txt');const L=t.replace(/^\uFEFF/,'').split(/\r?\n/).map(l=>l.match(/^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d) (.*)$/)).filter(Boolean);
-  let i=-1;L.forEach((m,k)=>{if(m[2].startsWith('--- Start'))i=k});if(i<0){AUTO={none:true};return AUTO}
-  const run=L.slice(i);AUTO={t:Date.parse(run[0][1]),errs:run.filter(m=>/FEHLER/.test(m[2])).map(m=>m[2]),ende:run.some(m=>m[2].startsWith('--- Ende')),zeilen:run.map(m=>m[2])}}
+ try{const R=await alLaeufe();if(!R.length){AUTO={none:true};return AUTO}
+  const lz=R[R.length-1];let r=R.filter(x=>!alLeer(x)).pop()||lz;if(!r.z.some(x=>/FEHLER/.test(x))&&Date.parse(lz.s)-Date.parse(r.s)>26*36e5)r=lz;AUTO={t:Date.parse(r.s),pc:r.pc,errs:r.z.filter(x=>/FEHLER/.test(x)),ende:!!r.ende,zeilen:r.z}} /* es zählt der letzte Lauf, der wirklich gearbeitet hat, egal auf welchem Laptop */
  catch(e){AUTO=AUTO&&!AUTO.none?AUTO:{none:true,err:String(e.message||e)}}return AUTO}
 /* ---------- Nachbestell-Vorschläge für fast leere Spulen ---------- */
 function nbCand(){const pend=live(S.pur).filter(p=>p.auto&&p.status==='Geplant'||purFil(p)&&INC.includes(p.status)).map(p=>p.key||keyOf(p.material,baseCol(p.farbe)));
@@ -3270,7 +3282,7 @@ async function selfTest(){const out=$('st_out');if(!out)return;const R=[];const 
  try{const l=await lsDir('00_HUB');const k=l.filter(e=>/^hub-daten-.+\.json$/i.test(e.name));add(k.length?null:true,'Konfliktkopien',k.length?k.length+' Stück ('+k.map(e=>e.name).join(', ')+') – der nächste Abgleich räumt sie auf':'keine')}catch(e){add(null,'Konfliktkopien','nicht prüfbar: '+(e.message||e))}
  const lap=desk?.fs?now:Math.max(LAP||0,(S.cfg||[]).find(x=>x.id==='status')?.laptop||0);add(lap?ageH(lap)<48:null,'Laptop',lap?(now-lap<20*60000?'an':'zuletzt '+ago(lap)):'noch keine Meldung');{const zg=desk?.fs?(window.DESK_PERM||''):((S.cfg||[]).find(x=>x.id==='status')?.zugriff||'');if(zg&&zg!=='granted')add(false,'Hauptapp-Zugriff','nicht erlaubt – in der Hauptapp oben «Zugriff auf Ordner und Slicer erlauben» klicken (sonst keine Mitteilungen/Automatik)')}
  const st=(S.cfg||[]).find(x=>x.id==='status');if(st&&st.fehler)add(false,'Laptop-Meldung',st.fehler);
- try{const A=await autoStatus(true);if(A.none)add(null,'Windows-Automatik','kein Protokoll gefunden');else add(A.errs.length?false:ageH(A.t)<26,'Windows-Automatik','letzter Lauf '+ago(A.t)+(A.errs.length?' – '+A.errs[0]:A.ende?' – ok':' – läuft oder abgebrochen'))}catch(e){add(null,'Windows-Automatik',String(e.message||e))}
+ try{const A=await autoStatus(true);if(A.none)add(null,'Windows-Automatik','kein Protokoll gefunden');else add(A.errs.length?false:ageH(A.t)<26,'Windows-Automatik','letzter Lauf '+ago(A.t)+(A.pc?' auf '+A.pc:'')+(A.errs.length?' – '+A.errs[0]:A.ende?' – ok':' – läuft oder abgebrochen'))}catch(e){add(null,'Windows-Automatik',String(e.message||e))}
  try{let j=null;try{j=JSON.parse(await rdTxt('00_HUB/System/cloud/cloud_log.json'))}catch(e){}const z=Array.isArray(j)?j[j.length-1]:null;
   if(!z)add(null,'Cloud-Check','kein Protokoll');else{const t=Date.parse(String(z.zeit).length<=16?z.zeit+':00':z.zeit);add((z.fehler||[]).length?null:ageH(t)<30,'Cloud-Check','letzter Lauf '+ago(t)+((z.fehler||[]).length?' – Hinweis: '+z.fehler[0]:' – ok'))}}catch(e){add(null,'Cloud-Check',String(e.message||e))}
  try{GH=null;ghT=0;const g=await ghStatus();if(!g||g.none)add(null,'GitHub-Abgleich','noch kein Lauf');else if(g.unklar)add(null,'GitHub-Abgleich','Protokoll gerade nicht lesbar – letzter bekannter Lauf '+ago(g.t));else add(g.ok&&ageH(g.t)<6,'GitHub-Abgleich','letzter Lauf '+ago(g.t)+(g.ok?' – ok':' – '+g.text)+(g.backup?' · '+g.backup:''))}catch(e){add(null,'GitHub-Abgleich',String(e.message||e))}
@@ -3458,6 +3470,7 @@ async function pcSetup(){const out=$('pc_res');const L=[];const show=()=>out.inn
  await step('Computername',async()=>({txt:await psRun('$env:COMPUTERNAME',15000)}));
  await step('Excel (für Rechnungen)',async()=>{const o=await psRun("if([type]::GetTypeFromProgID('Excel.Application')){'ja'}else{'nein'}",20000);return o==='ja'?{txt:'installiert'}:{warn:1,txt:'fehlt – dieser PC macht keine Rechnungen'}});
  await step('Windows-Automatik (alle 30 Min)',async()=>{const ps=base()+'\\00_HUB\\System\\hub_automatik_einrichten.ps1';const r=await desk.childProcess.exec(`powershell -NoProfile -ExecutionPolicy Bypass -File "${ps}"`,{timeout:60000});const o=String(r&&r.stdout||'').trim();if(progFehler(r)||!/eingerichtet/i.test(o))throw new Error((r&&r.stderr||o||progFehler(r)||'unbekannt').slice(0,160));return{txt:o.replace(/^Automatik eingerichtet\.\s*/,'')}});
+ await step('Eigenes Protokoll dieses Laptops',async()=>{const n=await psRun('$env:COMPUTERNAME',15000),f=alDatei(n);let t='';try{t=await desk.fs.readFile(join(base(),'00_HUB','System',f),'utf8')}catch(e){}if(!t.includes('Protokoll eingerichtet: '+n))throw new Error(f+' wurde nicht angelegt, bitte nochmals drücken');AL_N=null;AL_ICH=n;return{txt:f}});
  await step('Autostart der Windows-App',async()=>{await cfgSet({autostart:true}).catch(()=>{});const o=await autostart(true);if(!o)throw new Error('Windows hat nicht geantwortet, bitte nochmals');return o==='fehlt'?{warn:1,txt:'Verknüpfung nicht gefunden – App im Startmenü anheften und nochmals'}:{txt:o||'ok'}});
  await step('Bambu Studio (zum Slicen)',async()=>{let ok=false;for(const p of ['C:\\Program Files\\Bambu Studio\\bambu-studio.exe','C:\\Program Files (x86)\\Bambu Studio\\bambu-studio.exe']){try{if(await desk.fs.exists(p))ok=true}catch(e){}}return ok?{txt:'installiert'}:{warn:1,txt:'nicht gefunden – nur nötig, wenn auf diesem PC gesliced wird'}});
  await step('Lebenszeichen an OneDrive',async()=>{await heartbeat();return{txt:'gesendet'}});
@@ -3478,7 +3491,7 @@ async function autostart(force){ // Windows-App startet mit Windows (Verknüpfun
 async function graphImgs(){if(ST_IMG.ist||!GRAPH_PATH||window.__gi)return;window.__gi=1;const base=GRAPH_PATH.replace(/hub-daten\.json$/,'System/bilder/');let n=0;
  for(const k of Object.keys(ST_IMG)){try{const r=await gfetch(base+k+'.webp:/content');if(r.ok){ST_IMG[k]=URL.createObjectURL(await r.blob());n++}}catch(e){}}
  if(!n)return;['st_img_ist','st_img_opt','st_img_now'].forEach(i=>{const e=$(i);if(e)delete e.dataset.q});bildZeig()}
-async function autoGraph(){try{const r=await gfetch(GRAPH_PATH.replace(/hub-daten\.json$/,'System/automatik_log.txt')+':/content');if(!r.ok)return;const l=(await r.text()).trim().split(/\r?\n/);const last=l[l.length-1]||'';$('autostat').textContent=(last?`zuletzt: ${last.slice(0,16).replace('T',' ')}`:'')+' · sofort starten: Windows-App oder 00_HUB\\Automatik starten\\Windows-Automatik jetzt.bat'}catch(e){}}
+async function autoGraph(){try{const A=await autoStatus(true),last=A.t?new Date(A.t).toLocaleString('de-CH',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';$('autostat').textContent=(last?`zuletzt: ${last}${A.pc?' auf '+A.pc:''}`:'')+' · sofort starten: Windows-App oder 00_HUB\\Automatik starten\\Windows-Automatik jetzt.bat'}catch(e){}}
 
 async function ensureBase(){ // nie einen alten (umbenannten) Ordner neu anlegen
  const ok=async b=>{try{await desk.fs.readFile(b+'\\00_HUB\\hub-daten.json','utf8');return true}catch(e){return false}};
