@@ -71,7 +71,7 @@ def wegraeumen(g, hoechstens=20):
     if not isinstance(B, list): return 0, []
     schon = lesen(g, GEMERKT)  # schon einmal weggeräumt: liegt so eine Datei wieder da, hat sie jemand zurückgeholt
     if schon is None and not g.meta(GEMERKT): schon = {}  # gibt es noch nicht; eine leere oder beschädigte Merkliste zählt nicht als «fehlt»
-    if not isinstance(schon, dict) or any(zahl(x) is None for x in schon.values()): return 0, []
+    if not isinstance(schon, dict) or any(type(x) not in (int, float) or zahl(x) is None for x in schon.values()): return 0, []
     n = v = 0; meld = []; ziel = None; belegt = set(); neu_weg = {}
     for name, c in list(da.items()):
         passt = []
@@ -105,7 +105,7 @@ def merken(g, neu):
     for _ in range(4):
         f = tempfile.mktemp(); m = g.get_v(GEMERKT, f); D = json.load(open(f, encoding="utf-8-sig")) if m else {}
         if not isinstance(D, dict): return
-        D = dict(sorted({**D, **neu}.items(), key=lambda x: x[1])[-2000:]); json.dump(D, open(f, "w", encoding="utf-8"), indent=1)
+        D = dict(sorted({**D, **neu}.items(), key=lambda x: zahl(x[1]) or 0)[-2000:]); json.dump(D, open(f, "w", encoding="utf-8"), indent=1)
         try: g.put(GEMERKT, f, m.get("eTag") if m else None, neu=not m); return
         except RuntimeError as e:
             if str(e) != "geändert": raise
