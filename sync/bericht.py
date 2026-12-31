@@ -1,12 +1,12 @@
 # Konstruktions-Hub – eigener Bericht am Morgen und am Abend, dazu gebuchte Druckdateien wegräumen (läuft im GitHub-Abgleich, ohne KI und ohne Laptop)
-# Liest nur. Geschrieben wird einzig eine Mitteilung (00_HUB/System/mitteilungen/github.json). Verschoben werden nur Dateien, die im Protokoll eingang_log.json als gebucht vermerkt sind (weg = true).
+# Liest nur. Geschrieben werden einzig eine Mitteilung (00_HUB/System/mitteilungen/github.json) und die Kennungen weggeräumter Dateien (gedruckt_weggeraeumt.json). Verschoben werden nur Dateien, die im Protokoll eingang_log.json als gebucht vermerkt sind (weg = true).
 # Regeln: nie löschen, nie überschreiben, nie raten. Schreibt NIE Namen oder Beträge ins öffentliche Log von GitHub.
 import json, os, re, tempfile, time
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 TZ = ZoneInfo("Europe/Zurich"); SYS = "00_HUB/System/"; MELD = SYS + "mitteilungen/github.json"
-GEDRUCKT = "00_EINGANG/gedruckt/"; WEG = "_zu_loeschen/Eingang/gedruckt"
+GEDRUCKT = "00_EINGANG/gedruckt/"; WEG = "_zu_loeschen/Eingang/gedruckt"; GEMERKT = SYS + "gedruckt_weggeraeumt.json"
 KEIN = re.compile(r"uebersprungen|Laeuft bereits|Rechnungs-PC |Hauptlaptop |Excel fehlt |nichts gemacht|Rechnungstool bleibt zu|Protokoll eingerichtet|^Mitteilungen:")  # Zeilen ohne eigene Arbeit
 UNTERWEGS = ("Geplant", "Im Warenkorb", "Bestellt", "Unterwegs")
 
@@ -23,7 +23,9 @@ def zeit(s):
 def tag(s):
     try: return datetime.strptime(str(s)[:10], "%Y-%m-%d").date()
     except Exception: return None
-def lebt(L): return [x for x in (L if isinstance(L, list) else []) if isinstance(x, dict) and not x.get("geloescht")]
+def lebt(L):
+    if L is not None and not isinstance(L, list): raise TypeError("keine Liste")  # beschädigt: der Punkt gilt als nicht lesbar, nie als «nichts fällig»
+    return [x for x in L or [] if isinstance(x, dict) and not x.get("geloescht")]
 def kurz(t, n): t = " ".join(str(t or "").split()); return t if len(t) <= n else t[:n - 1].rstrip() + "…"
 def liste(L, n=3): return ", ".join(L[:n]) + (" und %d weitere" % (len(L) - n) if len(L) > n else "")
 def dm(d): return d.strftime("%d.%m.")
@@ -62,11 +64,14 @@ def ordner(g, rel):
     return g.mkdir(o, n) if ordner(g, o) else None
 def wegraeumen(g, hoechstens=20):
     """Dateien aus 00_EINGANG/gedruckt, die der Laptop-Check gebucht hat (weg = true), nach _zu_loeschen verschieben. Gibt (verschoben, Mitteilungen) zurück."""
-    da = {c["name"].lower(): c for c in g.children(GEDRUCKT.rstrip("/"), streng=True) if "file" in c and str(c.get("name") or "").lower().endswith(".3mf")}
+    start = time.time(); da = {c["name"].lower(): c for c in g.children(GEDRUCKT.rstrip("/"), streng=True) if "file" in c and str(c.get("name") or "").lower().endswith(".3mf")}
     if not da: return 0, []
     log = lesen(g, SYS + "eingang_log.json"); B = log.get("verarbeitet") if isinstance(log, dict) else None
     if not isinstance(B, list): return 0, []
-    n = v = 0; start = time.time(); meld = []; ziel = None; belegt = set()
+    schon = lesen(g, GEMERKT)  # schon einmal weggeräumt: liegt so eine Datei wieder da, hat sie jemand zurückgeholt
+    if schon is None: schon = {}
+    if not isinstance(schon, dict): return 0, []
+    n = v = 0; meld = []; ziel = None; belegt = set(); neu_weg = {}
     for name, c in list(da.items()):
         passt = []
         for e in B:
@@ -77,20 +82,31 @@ def wegraeumen(g, hoechstens=20):
             passt.append((am, an))
         if not passt: continue
         am, an = max(passt)
-        if an > am:  # nach der Buchung nochmals hineingelegt: vielleicht ein zweiter Druck, nie still wegräumen
-            if len(meld) < 5: meld.append(dict(id="gd-" + str(c["id"]), t=int(time.time() * 1000), quelle="app", geraet="github", titel="🖨 Druckdatei liegt nochmals im Eingang", text="%s wurde am %s schon gebucht. War es ein zweiter Druck, beim Projekt «+1 gedruckt» wählen. Die Datei bleibt liegen." % (c["name"], am.strftime("%d.%m., %H:%M")), stufe="warn", link="#projekte")); continue
+        if an > am or c["id"] in schon:  # nach der Buchung nochmals hineingelegt: vielleicht ein zweiter Druck, nie still wegräumen
+            if len(meld) < 5:
+                meld.append(dict(id="gd-" + str(c["id"]), t=int(time.time() * 1000), quelle="app", geraet="github", titel="🖨 Druckdatei liegt nochmals im Eingang", text="%s wurde am %s schon gebucht. War es ein zweiter Druck, beim Projekt «+1 gedruckt» wählen. Die Datei bleibt liegen." % (c["name"], am.strftime("%d.%m., %H:%M")), stufe="warn", link="#projekte"))
+            continue
         if v >= hoechstens or time.time() - start > 60: break  # auch erfolglose Versuche zählen: der Abgleich darf nie aufgehalten werden
         if not c.get("eTag"): continue  # ohne Versionskennung wäre nicht sicher, dass es noch diese Fassung ist
         if not ziel:
             ziel = ordner(g, WEG)
-            if not ziel: return n, meld
+            if not ziel: break
             belegt = {str(x.get("name") or "").lower() for x in g.children(WEG, streng=True)}
         s, x = os.path.splitext(c["name"]); neu = c["name"]; k = 2
         while neu.lower() in belegt: neu = "%s_%d%s" % (s, k, x); k += 1
-        v += 1; r = g.S.patch("https://graph.microsoft.com/v1.0/me/drive/items/" + c["id"], json={"parentReference": {"id": ziel["id"]}, "name": neu, "@microsoft.graph.conflictBehavior": "fail"}, headers={"If-Match": c["eTag"]}, timeout=20)
-        if r.status_code == 200: n += 1; belegt.add(neu.lower())
+        v += 1; r = g.S.patch("https://graph.microsoft.com/v1.0/me/drive/items/" + c["id"], json={"parentReference": {"id": ziel["id"]}, "name": neu, "@microsoft.graph.conflictBehavior": "fail"}, headers={"If-Match": c["eTag"]}, timeout=10)
+        if r.status_code == 200: n += 1; belegt.add(neu.lower()); neu_weg[c["id"]] = int(time.time() * 1000)
         elif r.status_code not in (404, 409, 412): break  # OneDrive hat einen Aussetzer: der nächste Lauf versucht es wieder
+    if neu_weg: merken(g, neu_weg)
     return n, meld
+def merken(g, neu):
+    for _ in range(4):
+        f = tempfile.mktemp(); m = g.get_v(GEMERKT, f); D = json.load(open(f, encoding="utf-8-sig")) if m else {}
+        if not isinstance(D, dict): return
+        D = dict(sorted({**D, **neu}.items(), key=lambda x: x[1])[-1000:]); json.dump(D, open(f, "w", encoding="utf-8"), indent=1)
+        try: g.put(GEMERKT, f, m.get("eTag") if m else None, neu=not m); return
+        except RuntimeError as e:
+            if str(e) != "geändert": raise
 
 
 # ---------- Bericht ----------
@@ -209,12 +225,12 @@ def punkte(g, art, jetzt):
         if not W: p("gruen", "Wartung: nichts fällig")
     versuch("Wartung", wartung)
 
-    EK = lebt(d.get("purchases"))
+    ek = lambda: lebt(d.get("purchases"))
     def filament():
         G = {}
         for f in lebt(d.get("filaments")):
             if f.get("status") != "Leer": G.setdefault(stoff(f), []).append(f)
-        da = {stoff(x) for x in EK if x.get("status") in UNTERWEGS and x.get("material")}; K = []
+        da = {stoff(x) for x in ek() if x.get("status") in UNTERWEGS and x.get("material")}; K = []
         for k, L in G.items():
             r = [zahl(f.get("rest")) if f.get("rest") is not None else (zahl(f.get("netto")) or 1000) if f.get("status") == "Neu / verschlossen" else None for f in L]
             if None in r or sum(r) >= 250 or k in da or all(f.get("nachbestellen") is False for f in L): continue
@@ -223,7 +239,7 @@ def punkte(g, art, jetzt):
     versuch("Filament", filament)
 
     def einkauf():
-        A = lambda s: [kurz(x.get("artikel"), 50) for x in EK if x.get("status") == s]; W = [x for x in EK if x.get("status") == "Im Warenkorb"]
+        EK = ek(); A = lambda s: [kurz(x.get("artikel"), 50) for x in EK if x.get("status") == s]; W = [x for x in EK if x.get("status") == "Im Warenkorb"]
         if W: p("gelb", "Im Warenkorb, nur noch bestellen (%s): " % liste(sorted({str(x.get("shop") or "Shop unbekannt") for x in W})) + liste([kurz(x.get("artikel"), 50) for x in W]), "Warenkorb wartet auf Bestellung")
         for s, t in (("Geplant", "Geplant, kommt in den Warenkorb"), ("Bestellt", "Bestellt"), ("Unterwegs", "Unterwegs")):
             if A(s): p("gruen", t + ": " + liste(A(s)))
