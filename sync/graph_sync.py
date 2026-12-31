@@ -74,6 +74,15 @@ def put(rel, src, etag=None, neu=False, frei=False):
         if r.status_code not in ((200, 201) if letzter else (202,)): raise RuntimeError("Upload unvollständig (%d)" % r.status_code)  # 202 beim letzten Block heisst: noch nicht fertig – nie als gespeichert zählen
         fertig = letzter
     if not fertig: raise RuntimeError("Upload unvollständig")
+def bericht_step():
+    """Eigener Bericht am Morgen und Abend, gebuchte Druckdateien wegräumen (bericht.py). Stört den Abgleich nie."""
+    if "__file__" not in globals() or globals().get("BERICHT_DA"): return
+    globals()["BERICHT_DA"] = True
+    try:
+        import bericht
+        t = bericht.lauf(sys.modules[__name__])
+        if t: print("Hinweis: " + t)
+    except Exception as e: print("Hinweis: Bericht übersprungen (%s)" % type(e).__name__)
 def kopien_weg(hoechstens=30):
     """Konfliktkopien der Statusdatei und der Versandliste nach _zu_loeschen verschieben, nie löschen (Dominik, 31.12.2026). Beide liest niemand, gelesen wird nur die Datei ohne Zusatz. Erst nach zwei Stunden, damit OneDrive am PC fertig ist."""
     L = [c for o, n in (("00_HUB/System", "laptop_status"), ("00_HUB/System/push", "gesendet")) for c in children(o) if "file" in c and re.fullmatch(n + r"-(?:Dominik|Laptop_onway)(?:-\d+)?\.json", str(c.get("name") or ""), re.I) and datetime.fromisoformat(c["lastModifiedDateTime"].replace("Z", "+00:00")).timestamp() < time.time() - 7200]
@@ -1387,7 +1396,7 @@ def main():
     elif hbj:
         VT = verteilen_step(True)  # Projektordner und Verteilen laufen auch, wenn die Windows-App offen ist
         if VT.startswith("FEHLER"): bk_ok = False; BK = "; ".join(x for x in (VT, str(BK or "")) if x)
-        log({"zeit": datetime.now(timezone.utc).isoformat(), "ok": bk_ok, "uebersprungen": True, "text": "übersprungen – Windows-App aktiv" + ("" if bk_ok else " · " + BK) + (" · " + VT if VT and bk_ok else ""), **({"backup": BK} if BK else {})}); print("OK (Windows-App aktiv, übersprungen)"); return
+        log({"zeit": datetime.now(timezone.utc).isoformat(), "ok": bk_ok, "uebersprungen": True, "text": "übersprungen – Windows-App aktiv" + ("" if bk_ok else " · " + BK) + (" · " + VT if VT and bk_ok else ""), **({"backup": BK} if BK else {})}); bericht_step(); print("OK (Windows-App aktiv, übersprungen)"); return
     verteilen_step(False)
     files = {"hub": ("00_HUB/hub-daten.json", "hub-daten.json"), "xlsx": ("01_Material/Materialbestand.xlsx", "Materialbestand.xlsx"),
              "stand": ("00_HUB/System/excel_stand.json", "excel_stand.json"), "journal": ("00_HUB/System/journal.json", "journal.json"),
@@ -1513,6 +1522,7 @@ def main():
     # fehler: sichtbarer Text aus dem Hochladen oder leer
     txt = "; ".join(t for t in [str(fehler) if fehler else "", str(globals().get("TEILE_UNKLAR") or ""), (globals().get("VT_LAUF") or {}).get("t", ""), "" if bk_ok else str(BK), ("Offerte/Rechnung: Fehler (%s) – nächster Lauf versucht es nochmals" % rg_err) if rg_err else "", ("Offerte/Rechnung: OneDrive bei %d Auftrag/Aufträgen nicht lesbar – nächster Lauf" % len(RG_UNKLAR)) if RG_UNKLAR else "", ("Offerte/Rechnung: %d Rückmeldung(en) unlesbar, nicht passend oder mit Fehler – im Hub als Fehler markiert" % (globals().get("RG_Z") or {}).get("unlesbar", 0)) if (globals().get("RG_Z") or {}).get("unlesbar") else "", ("Offerte/Rechnung: %d Auftrag/Aufträge konnten nicht zurückgezogen werden – bitte im Rechnungsordner prüfen" % (globals().get("RG_Z") or {}).get("storno_fehler", 0)) if (globals().get("RG_Z") or {}).get("storno_fehler") else ""] if t) or "ok"
     log({"zeit": datetime.now(timezone.utc).isoformat(), "ok": not fehler and bk_ok and not str((globals().get("VT_LAUF") or {}).get("t", "")).startswith("FEHLER") and not rg_err and not RG_UNKLAR and not (globals().get("RG_Z") or {}).get("unlesbar") and not (globals().get("RG_Z") or {}).get("storno_fehler"), "hochgeladen": up, "konfliktkopien": len(extra), **({"rechnungsauftraege": rg_neu} if rg_neu else {}), **({"rechnungen_uebernommen": rg_ue} if rg_ue else {}), "text": txt, **({"backup": BK} if BK else {})})
+    bericht_step()  # vor dem Versand, damit der Bericht gleich mitgeht
     try: pm = push_step()
     except Exception: pm = "Mitteilungen: Fehler"
     if pm and (str(pm).startswith("Mitteilungen: Fehler") or str(pm).startswith("Mitteilungen: übersprungen")):  # Versand gescheitert oder unklar: eigener roter Eintrag, damit der Lauf nicht grün erscheint
@@ -1523,3 +1533,4 @@ if __name__ == "__main__":
     try: main()
     except SystemExit: raise
     except Exception as e: die(type(e).__name__)
+    finally: bericht_step()  # endete der Abgleich vorher (z. B. Listenfehler), kommt der Bericht trotzdem
