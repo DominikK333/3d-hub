@@ -47,6 +47,7 @@ def anhaengen(g, neu):
             L = json.load(open(f, encoding="utf-8-sig"))
             if not isinstance(L, list): return False
         ids = {e.get("id") for e in L if isinstance(e, dict)}; dazu = [e for e in neu if e["id"] not in ids]
+        dazu = [e for e in dazu if e.get("quelle") != "bericht"][:5] + [e for e in dazu if e.get("quelle") == "bericht"]  # höchstens 5 neue Hinweise pro Lauf, der Rest folgt
         if not dazu: return False
         json.dump((L + dazu)[-200:], open(f, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
         try: g.put(MELD, f, m.get("eTag") if m else None, neu=not m); return True
@@ -69,7 +70,7 @@ def wegraeumen(g, hoechstens=20):
     log = lesen(g, SYS + "eingang_log.json"); B = log.get("verarbeitet") if isinstance(log, dict) else None
     if not isinstance(B, list): return 0, []
     schon = lesen(g, GEMERKT)  # schon einmal weggeräumt: liegt so eine Datei wieder da, hat sie jemand zurückgeholt
-    if schon is None: schon = {}
+    if schon is None and not g.meta(GEMERKT): schon = {}  # gibt es noch nicht; eine leere oder beschädigte Merkliste zählt nicht als «fehlt»
     if not isinstance(schon, dict): return 0, []
     n = v = 0; meld = []; ziel = None; belegt = set(); neu_weg = {}
     for name, c in list(da.items()):
@@ -83,8 +84,7 @@ def wegraeumen(g, hoechstens=20):
         if not passt: continue
         am, an = max(passt)
         if an > am or c["id"] in schon:  # nach der Buchung nochmals hineingelegt: vielleicht ein zweiter Druck, nie still wegräumen
-            if len(meld) < 5:
-                meld.append(dict(id="gd-" + str(c["id"]), t=int(time.time() * 1000), quelle="app", geraet="github", titel="🖨 Druckdatei liegt nochmals im Eingang", text="%s wurde am %s schon gebucht. War es ein zweiter Druck, beim Projekt «+1 gedruckt» wählen. Die Datei bleibt liegen." % (c["name"], am.strftime("%d.%m., %H:%M")), stufe="warn", link="#projekte"))
+            meld.append(dict(id="gd-" + str(c["id"]), t=int(time.time() * 1000), quelle="app", geraet="github", titel="🖨 Druckdatei liegt nochmals im Eingang", text="%s wurde am %s schon gebucht. War es ein zweiter Druck, beim Projekt «+1 gedruckt» wählen. Die Datei bleibt liegen." % (c["name"], am.strftime("%d.%m., %H:%M")), stufe="warn", link="#projekte"))
             continue
         if v >= hoechstens or time.time() - start > 60: break  # auch erfolglose Versuche zählen: der Abgleich darf nie aufgehalten werden
         if not c.get("eTag"): continue  # ohne Versionskennung wäre nicht sicher, dass es noch diese Fassung ist
@@ -94,7 +94,9 @@ def wegraeumen(g, hoechstens=20):
             belegt = {str(x.get("name") or "").lower() for x in g.children(WEG, streng=True)}
         s, x = os.path.splitext(c["name"]); neu = c["name"]; k = 2
         while neu.lower() in belegt: neu = "%s_%d%s" % (s, k, x); k += 1
-        v += 1; r = g.S.patch("https://graph.microsoft.com/v1.0/me/drive/items/" + c["id"], json={"parentReference": {"id": ziel["id"]}, "name": neu, "@microsoft.graph.conflictBehavior": "fail"}, headers={"If-Match": c["eTag"]}, timeout=10)
+        v += 1
+        try: r = g.S.patch("https://graph.microsoft.com/v1.0/me/drive/items/" + c["id"], json={"parentReference": {"id": ziel["id"]}, "name": neu, "@microsoft.graph.conflictBehavior": "fail"}, headers={"If-Match": c["eTag"]}, timeout=10)
+        except Exception: break  # keine Antwort: was schon verschoben ist, wird trotzdem gemerkt
         if r.status_code == 200: n += 1; belegt.add(neu.lower()); neu_weg[c["id"]] = int(time.time() * 1000)
         elif r.status_code not in (404, 409, 412): break  # OneDrive hat einen Aussetzer: der nächste Lauf versucht es wieder
     if neu_weg: merken(g, neu_weg)
