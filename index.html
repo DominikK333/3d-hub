@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script>/* App-Installation der Web-App (Edge/Chrome/Handy) */(function(){if(!/\.github\.io$/.test(location.hostname))return;var a=function(r,h,x){var l=document.createElement('link');l.rel=r;l.href=h;if(x)l.sizes=x;document.head.appendChild(l)};a('manifest','manifest.webmanifest');a('apple-touch-icon','icon-192.png');var m=document.createElement('meta');m.name='theme-color';m.content='#102d54';document.head.appendChild(m);window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__pwa=e;var b=document.getElementById('b-pwa');if(b)b.hidden=false});if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})})();</script>
 <script>try{var th=localStorage.getItem('hub-theme');if(th==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
-<script>/* Web-App: neuere Version von OneDrive verwenden */(function(){try{var own='202612311955';if(!/(\.github\.io|^localhost)$/.test(location.hostname))return;var v=localStorage.getItem('hub-od-ver'),h=localStorage.getItem('hub-od-html');var tr=sessionStorage.getItem('hub-od-try')||'',ok=sessionStorage.getItem('hub-od-ok');var n=tr.split(':')[0]===v?+(tr.split(':')[1]||0):0;if(h&&v&&v>own&&(ok===v||n<1)){sessionStorage.setItem('hub-od-try',v+':'+(n+1));document.write('<plaintext hidden>');setTimeout(function(){document.open();document.write(h);document.close()},0)}}catch(e){}})();</script>
+<script>/* Web-App: neuere Version von OneDrive verwenden */(function(){try{var own='202612312010';if(!/(\.github\.io|^localhost)$/.test(location.hostname))return;var v=localStorage.getItem('hub-od-ver'),h=localStorage.getItem('hub-od-html');var tr=sessionStorage.getItem('hub-od-try')||'',ok=sessionStorage.getItem('hub-od-ok');var n=tr.split(':')[0]===v?+(tr.split(':')[1]||0):0;if(h&&v&&v>own&&(ok===v||n<1)){sessionStorage.setItem('hub-od-try',v+':'+(n+1));document.write('<plaintext hidden>');setTimeout(function(){document.open();document.write(h);document.close()},0)}}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kurz Konstruktion · Konstruktions-Hub</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 1024 1024%27%3E%3Crect width=%271024%27 height=%271024%27 rx=%27200%27 fill=%27%23102d54%27/%3E%3Cpolygon points=%27484,216 510,526 225,669%27 fill=%27%238fc4f0%27/%3E%3Cpolygon points=%27540,216 799,669 566,527%27 fill=%27%23fff%27/%3E%3Cpolygon points=%27538,576 772,718 254,718%27 fill=%27%235d9fd4%27/%3E%3C/svg%3E">
@@ -703,7 +703,7 @@ const BASE_PARENT='C:\\Users\\d-kur\\OneDrive\\Dokumente\\Privat\\Dokumente\\Hob
 const DATAFILE='00_HUB\\hub-daten.json';
 const MS_CLIENT_ID='4dff5c63-70fe-48f3-a39b-67a345816937'; // Azure App-Registrierung (Web-App-Modus)
 const GRAPH_CAND=['Konstruktions-Hub','3d druck'].flatMap(n=>{const r='/Privat/Dokumente/Hobby/'+n+'/00_HUB/hub-daten.json';return['/me/drive/special/documents:'+r,'/me/drive/root:/Dokumente'+r,'/me/drive/root:/Documents'+r]});
-const APP_VER='202612311955';try{if(localStorage.getItem('hub-od-ver')===APP_VER)setTimeout(()=>{try{sessionStorage.setItem('hub-od-ok',APP_VER)}catch(e){}},4000)}catch(e){}
+const APP_VER='202612312010';try{if(localStorage.getItem('hub-od-ver')===APP_VER)setTimeout(()=>{try{sessionStorage.setItem('hub-od-ok',APP_VER)}catch(e){}},4000)}catch(e){}
 let GRAPH_PATH=null;
 const AREAS=[['11_Projekte','Projekte'],['06_Slices','Slices'],['04_Konstruktionen','Konstruktionen'],['02_Kundenauftraege','Kundenaufträge'],['05_Modelle','Modelle'],['08_Testdrucke_Kalibrierung','Testdrucke'],['slices','slices (alt)'],['DESIGNS','DESIGNS (alt)'],['Bestellungen','Bestellungen (alt)'],['07_Drucker','Drucker'],['10_Wissen','Wissen'],['01_Material','Material'],['03_Rechnungen','Rechnungen'],['00_EINGANG','Eingang'],['99_Archiv','Archiv']];
 const EXT=/\.(3mf|stl|step|stp|obj|gcode|ipt|iam|idw|dwg|dxf|pdf|png|jpe?g|webp|heic|gif|bmp|docx?|odt|rtf|xls[xm]?|ods|csv|pptx?|odp|txt|md|sc|scprt|scasm|scdwg|ipn)$/i;
@@ -1122,25 +1122,26 @@ const restZuViel=(rest,netto)=>rest!=null&&rest!==''&&isFinite(+rest)&&+rest>(+n
   await save('filaments',id,p,'Spule gespeichert')}}
 /* «🛒 Nachbestellen» bei leeren Rollen: genau eine Rolle, nur dieses eine Mal (Feld nb1). Die Schalter «nie / bei Verbrauch / immer» bleiben unberührt. */
 const nb1Plus=x=>istPlus((x.material||'')+' '+(x.hersteller||'')),nb1Gleich=(a,b)=>!!a.material&&!!b.material&&matSpool(a,b.material)&&nb1Plus(a)===nb1Plus(b)&&baseCol(a.farbe).toLowerCase()===baseCol(b.farbe).toLowerCase();
-const nb1Offen=f=>live(S.pur).filter(p=>(p.auto||purFil(p))&&p.status!=='Geliefert'&&(nb1Gleich(p,f)||p.nb1&&p.rolle===f.id)&&(p.status==='Geplant'?p.auto||p.nb1:INC.includes(p.status)&&rollenOffen(p)>0));
+const nb1Offen=f=>live(S.pur).filter(p=>(p.auto||purFil(p))&&p.status!=='Geliefert'&&nb1Gleich(p,f)&&(p.status==='Geplant'?p.auto||p.nb1:INC.includes(p.status)&&rollenOffen(p)>0));
 function nb1Html(f){const o=nb1Offen(f),g=o.find(p=>p.status==='Geplant'),w=o[0];
  return `<div class="stdat" style="margin-left:0">${g?`<span class="tag">✓ in den Einkäufen geplant</span>${g.nb1?` <button class="btn alt sm" type="button" data-nb1="${esc(f.id)}">↩ Herausnehmen</button>`:''}`:`<button class="btn alt sm" type="button" data-nb1="${esc(f.id)}">🛒 Nachbestellen</button>${w?` <span class="tag">schon ${esc(w.status==='Im Warenkorb'?'im Warenkorb':w.status.toLowerCase())}</span>`:''}`}</div>`}
 /* Kurze feste Nummer: Nachbestellungen von nachbestellten Rollen dürfen nicht immer länger werden (die Nummer der gelieferten Rolle nutzt nur 40 Zeichen) */
 const nb1Id=id=>{id=String(id);if(id.length<=20&&/^[a-z0-9-]+$/i.test(id))return'nb-'+id;let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<id.length;i++){const c=id.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}return'nb-h'+(a>>>0).toString(36)+(b>>>0).toString(36)};
 /* Hier herausgenommen, aber auf einem anderen Gerät gleichzeitig in den Warenkorb gelegt oder bestellt: der Einkauf kommt zurück */
-async function nb1Heil(){if(!ready)return;for(const p of(S.pur||[]).filter(p=>p.geloescht&&p.nb1_weg&&p.status!=='Geplant'))if(await save('purchases',p.id,{geloescht:false,nb1_weg:false}))toast('«'+(p.artikel||'Einkauf')+'» ist schon '+(p.status==='Im Warenkorb'?'im Warenkorb':String(p.status||'').toLowerCase())+' – bleibt in den Einkäufen')}
+async function nb1Heil(){let n=0;if(!ready)return n;for(const p of(S.pur||[]).filter(p=>p.geloescht&&p.nb1_weg&&p.status!=='Geplant'))if(await save('purchases',p.id,{geloescht:false,nb1_weg:false})){n++;toast('«'+(p.artikel||'Einkauf')+'» ist schon '+(p.status==='Im Warenkorb'?'im Warenkorb':String(p.status||'').toLowerCase())+' – bleibt in den Einkäufen')}return n}
 setInterval(()=>nb1Heil().catch(()=>{}),4000);
 let NB1_LAUF=false;
 async function nb1Klick(id,b){if(NB1_LAUF)return;NB1_LAUF=true;if(b)b.disabled=true;
  try{const f=live(S.fil).find(x=>x.id===id);if(!f)return toast('Diese Rolle gibt es nicht mehr');
   const name=[String(f.hersteller||'').replace(/\s*\(.*\)/,''),f.material,baseCol(f.farbe)].filter(Boolean).join(' '),plan=nb1Offen(f).find(p=>p.status==='Geplant');
   if(plan){if(!plan.nb1)return toast('Steht schon als «Geplant» in den Einkäufen');await save('purchases',plan.id,{geloescht:true,nb1_weg:true},'Aus den Einkäufen genommen');return}
+  if(await nb1Heil())return; /* eben herausgenommen, anderswo aber schon bestellt: der Einkauf ist wieder da */
   if(!f.material||!baseCol(f.farbe))return toast('Bei dieser Rolle fehlt Material oder Farbe – zuerst mit ✏ ergänzen');
   const lager=Math.round(live(S.fil).filter(x=>x.status!=='Leer'&&nb1Gleich(x,f)).reduce((a,x)=>a+restOf(x),0)),unter=nb1Offen(f),gr=[];
   if(lager>0)gr.push('Am Lager sind noch '+lager+' g von dieser Farbe.');for(const p of unter)gr.push((p.status==='Im Warenkorb'?'Im Warenkorb':p.status)+': '+(p.artikel||name)+' ('+rollenOffen(p)+' ×).');
   if(gr.length&&!await uiConfirm(name+'\n\n'+gr.join('\n')+'\n\nTrotzdem eine weitere Rolle nachbestellen?',{ok:'Ja, nachbestellen',no:'Nein'}))return;
   if(nb1Offen(f).some(p=>p.status==='Geplant'))return toast('Steht inzwischen schon in den Einkäufen'); /* während der Rückfrage auf einem anderen Gerät eingeplant */
-  const zur=(S.pur||[]).find(p=>p.geloescht&&p.nb1_weg&&p.status==='Geplant'&&p.rolle===f.id);if(zur){if(await save('purchases',zur.id,{geloescht:false,nb1_weg:false,datum:today()}))toast('🛒 1 Rolle '+name+' in den Einkäufen geplant');return} /* derselbe Einkauf kommt zurück statt eines zweiten: so gibt es auch dann nur eine Bestellung, wenn ihn ein anderes Gerät inzwischen bestellt hat */
+  const zur=(S.pur||[]).find(p=>p.geloescht&&p.nb1_weg&&p.status==='Geplant'&&p.rolle===f.id&&nb1Gleich(p,f));if(zur){if(await save('purchases',zur.id,{geloescht:false,nb1_weg:false,datum:today()}))toast('🛒 1 Rolle '+name+' in den Einkäufen geplant');return} /* derselbe Einkauf kommt zurück statt eines zweiten: so gibt es auch dann nur eine Bestellung, wenn ihn ein anderes Gerät inzwischen bestellt hat */
   const art=(String(f.hersteller||'').match(/\((.*)\)/)||[])[1]||'';let n=0,pid;do{pid=nb1Id(f.id)+(n?'-'+n:'');n++}while((S.pur||[]).some(p=>p.id===pid));
   const ok=await put('purchases',{id:pid,nb1:true,rolle:f.id,artikel:artOf({hersteller:f.hersteller||'',material:f.material,farbe:baseCol(f.farbe)})+(art?' · '+art:''),material:f.material,farbe:baseCol(f.farbe),hersteller:String(f.hersteller||''),shop:shopFor(f.material),menge:1,preis:null,status:'Geplant',datum:today(),projekte:['Nachbestellung']});
   toast(ok?'🛒 1 Rolle '+name+' in den Einkäufen geplant':'Speichern fehlgeschlagen – nichts eingeplant');if(ok)all()
@@ -3260,7 +3261,8 @@ let PCFG=null;
 /* Lesefehler: Vorgaben nur anzeigen, nie merken. Beim Ändern immer zuerst den aktuellen Stand lesen und nur diese eine Angabe ändern, sonst gingen Einstellungen eines anderen Geräts verloren. */
 async function pushCfgLies(){const rs=await rdSicher(PUSH_DIR+'/einstellungen.json');if(rs==='fehler')throw new Error('Einstellungen nicht lesbar');const q=rs==='fehlt'?{}:JSON.parse(rs.t);if(!q||typeof q!=='object'||Array.isArray(q))throw new Error('Einstellungen beschädigt');q.quellen=q.quellen||{};return q}
 async function pushCfg(){if(PCFG)return PCFG;try{return PCFG=await pushCfgLies()}catch(e){return{quellen:{}}}}
-async function pushCfgAend(f){const q=await pushCfgLies();f(q);const alt=PCFG;PCFG=q;try{await pushCfgSave()}catch(e){PCFG=alt;throw e}}
+let PCFG_L=Promise.resolve();const pushCfgAend=f=>{const l=PCFG_L.then(()=>pushCfgAend1(f));PCFG_L=l.catch(()=>{});return l}; /* eine Änderung nach der anderen */
+async function pushCfgAend1(f){const q=await pushCfgLies();f(q);const alt=PCFG;PCFG=q;try{await pushCfgSave()}catch(e){PCFG=alt;throw e}}
 /* Zwei Schalter für die Berichte, gelten bei jeder Einstellung (Dominik, 31.12.2026). Ohne eigene Wahl gilt der frühere Haken «Bericht». Gleiche Regel in push_senden.py */
 const BERICHTE={claude:'Bericht von Claude',github:'Bericht von GitHub'},berArt=e=>String(e.id||'').startsWith('ghb-')?'github':'claude',berAn=(c,k)=>((c.berichte||{})[k]??(c.quellen||{}).bericht)!==false;
 async function pushCfgSave(){const t=JSON.stringify(PCFG,null,1);if(canFiles())await fsWrite(PUSH_DIR+'/einstellungen.json',t);else if(canOD())await odWrite(PUSH_DIR+'/einstellungen.json',t)}
