@@ -23,7 +23,7 @@ def zeit(s):
 def tag(s):
     try: return datetime.strptime(str(s)[:10], "%Y-%m-%d").date()
     except Exception: return None
-def lebt(L): return [x for x in L or [] if isinstance(x, dict) and not x.get("geloescht")]
+def lebt(L): return [x for x in (L if isinstance(L, list) else []) if isinstance(x, dict) and not x.get("geloescht")]
 def kurz(t, n): t = " ".join(str(t or "").split()); return t if len(t) <= n else t[:n - 1].rstrip() + "…"
 def liste(L, n=3): return ", ".join(L[:n]) + (" und %d weitere" % (len(L) - n) if len(L) > n else "")
 def dm(d): return d.strftime("%d.%m.")
@@ -60,34 +60,36 @@ def ordner(g, rel):
     o, _, n = rel.rpartition("/")
     if not o: return None  # _zu_loeschen selbst wird nie angelegt
     return g.mkdir(o, n) if ordner(g, o) else None
-def wegraeumen(g, hoechstens=30):
+def wegraeumen(g, hoechstens=20):
     """Dateien aus 00_EINGANG/gedruckt, die der Laptop-Check gebucht hat (weg = true), nach _zu_loeschen verschieben. Gibt (verschoben, Mitteilungen) zurück."""
     da = {c["name"].lower(): c for c in g.children(GEDRUCKT.rstrip("/"), streng=True) if "file" in c and str(c.get("name") or "").lower().endswith(".3mf")}
     if not da: return 0, []
     log = lesen(g, SYS + "eingang_log.json"); B = log.get("verarbeitet") if isinstance(log, dict) else None
     if not isinstance(B, list): return 0, []
-    n = 0; meld = []; ziel = None; belegt = set()
+    n = v = 0; start = time.time(); meld = []; ziel = None; belegt = set()
     for name, c in list(da.items()):
         passt = []
         for e in B:
             if not isinstance(e, dict) or e.get("weg") is not True: continue
             if str(e.get("pfad") or "").replace("\\", "/").lower() != (GEDRUCKT + name).lower(): continue
             mt = zahl(e.get("mtime")); am = zeit(e.get("am")); t = zeit((c.get("fileSystemInfo") or {}).get("lastModifiedDateTime")); an = zeit(c.get("createdDateTime"))
-            if mt is None or not am or not t or not an or zahl(e.get("groesse")) != c.get("size") or abs(t.timestamp() - mt / 1000) > 2: continue  # nicht genau diese Datei
+            if mt is None or not am or not t or not an or zahl(e.get("groesse")) != c.get("size") or abs(t.timestamp() - mt / 1000) >= 1: continue  # nicht genau diese Datei
             passt.append((am, an))
         if not passt: continue
         am, an = max(passt)
-        if an > am + timedelta(minutes=1):  # nach der Buchung nochmals hineingelegt: vielleicht ein zweiter Druck, nie still wegräumen
-            meld.append(dict(id="gd-" + str(c["id"]), t=int(time.time() * 1000), quelle="app", geraet="github", titel="🖨 Druckdatei liegt nochmals im Eingang", text="%s wurde am %s schon gebucht. War es ein zweiter Druck, beim Projekt «+1 gedruckt» wählen. Die Datei bleibt liegen." % (c["name"], am.strftime("%d.%m., %H:%M")), stufe="warn", link="#projekte")); continue
-        if n >= hoechstens: break
+        if an > am:  # nach der Buchung nochmals hineingelegt: vielleicht ein zweiter Druck, nie still wegräumen
+            if len(meld) < 5: meld.append(dict(id="gd-" + str(c["id"]), t=int(time.time() * 1000), quelle="app", geraet="github", titel="🖨 Druckdatei liegt nochmals im Eingang", text="%s wurde am %s schon gebucht. War es ein zweiter Druck, beim Projekt «+1 gedruckt» wählen. Die Datei bleibt liegen." % (c["name"], am.strftime("%d.%m., %H:%M")), stufe="warn", link="#projekte")); continue
+        if v >= hoechstens or time.time() - start > 60: break  # auch erfolglose Versuche zählen: der Abgleich darf nie aufgehalten werden
+        if not c.get("eTag"): continue  # ohne Versionskennung wäre nicht sicher, dass es noch diese Fassung ist
         if not ziel:
             ziel = ordner(g, WEG)
             if not ziel: return n, meld
             belegt = {str(x.get("name") or "").lower() for x in g.children(WEG, streng=True)}
         s, x = os.path.splitext(c["name"]); neu = c["name"]; k = 2
         while neu.lower() in belegt: neu = "%s_%d%s" % (s, k, x); k += 1
-        r = g.S.patch("https://graph.microsoft.com/v1.0/me/drive/items/" + c["id"], json={"parentReference": {"id": ziel["id"]}, "name": neu, "@microsoft.graph.conflictBehavior": "fail"}, headers={"If-Match": c["eTag"]} if c.get("eTag") else {}, timeout=60)
-        if r.status_code == 200: n += 1; belegt.add(neu.lower())  # sonst (geändert, besetzt, Aussetzer): der nächste Lauf versucht es wieder
+        v += 1; r = g.S.patch("https://graph.microsoft.com/v1.0/me/drive/items/" + c["id"], json={"parentReference": {"id": ziel["id"]}, "name": neu, "@microsoft.graph.conflictBehavior": "fail"}, headers={"If-Match": c["eTag"]}, timeout=20)
+        if r.status_code == 200: n += 1; belegt.add(neu.lower())
+        elif r.status_code not in (404, 409, 412): break  # OneDrive hat einen Aussetzer: der nächste Lauf versucht es wieder
     return n, meld
 
 
