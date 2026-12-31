@@ -71,7 +71,7 @@ def wegraeumen(g, hoechstens=20):
     if not isinstance(B, list): return 0, []
     schon = lesen(g, GEMERKT)  # schon einmal weggeräumt: liegt so eine Datei wieder da, hat sie jemand zurückgeholt
     if schon is None and not g.meta(GEMERKT): schon = {}  # gibt es noch nicht; eine leere oder beschädigte Merkliste zählt nicht als «fehlt»
-    if not isinstance(schon, dict): return 0, []
+    if not isinstance(schon, dict) or any(zahl(x) is None for x in schon.values()): return 0, []
     n = v = 0; meld = []; ziel = None; belegt = set(); neu_weg = {}
     for name, c in list(da.items()):
         passt = []
@@ -80,10 +80,10 @@ def wegraeumen(g, hoechstens=20):
             if str(e.get("pfad") or "").replace("\\", "/").lower() != (GEDRUCKT + name).lower(): continue
             mt = zahl(e.get("mtime")); am = zeit(e.get("am")); t = zeit((c.get("fileSystemInfo") or {}).get("lastModifiedDateTime")); an = zeit(c.get("createdDateTime"))
             if mt is None or not am or not t or not an or zahl(e.get("groesse")) != c.get("size") or abs(t.timestamp() - mt / 1000) >= 1: continue  # nicht genau diese Datei
-            passt.append((am, an))
+            passt.append((am, an, "b|%s|%s|%s|%s" % (name, e.get("mtime"), e.get("groesse"), e.get("am"))))
         if not passt: continue
-        am, an = max(passt)
-        if an > am or c["id"] in schon:  # nach der Buchung nochmals hineingelegt: vielleicht ein zweiter Druck, nie still wegräumen
+        am, an, buchung = max(passt)
+        if an > am or c["id"] in schon or buchung in schon:  # nach der Buchung nochmals hineingelegt: vielleicht ein zweiter Druck, nie still wegräumen. Eine Buchung räumt höchstens eine Datei weg
             meld.append(dict(id="gd-" + str(c["id"]), t=int(time.time() * 1000), quelle="app", geraet="github", titel="🖨 Druckdatei liegt nochmals im Eingang", text="%s wurde am %s schon gebucht. War es ein zweiter Druck, beim Projekt «+1 gedruckt» wählen. Die Datei bleibt liegen." % (c["name"], am.strftime("%d.%m., %H:%M")), stufe="warn", link="#projekte"))
             continue
         if v >= hoechstens or time.time() - start > 60: break  # auch erfolglose Versuche zählen: der Abgleich darf nie aufgehalten werden
@@ -97,7 +97,7 @@ def wegraeumen(g, hoechstens=20):
         v += 1
         try: r = g.S.patch("https://graph.microsoft.com/v1.0/me/drive/items/" + c["id"], json={"parentReference": {"id": ziel["id"]}, "name": neu, "@microsoft.graph.conflictBehavior": "fail"}, headers={"If-Match": c["eTag"]}, timeout=10)
         except Exception: break  # keine Antwort: was schon verschoben ist, wird trotzdem gemerkt
-        if r.status_code == 200: n += 1; belegt.add(neu.lower()); neu_weg[c["id"]] = int(time.time() * 1000)
+        if r.status_code == 200: n += 1; belegt.add(neu.lower()); neu_weg[c["id"]] = neu_weg[buchung] = int(time.time() * 1000)
         elif r.status_code not in (404, 409, 412): break  # OneDrive hat einen Aussetzer: der nächste Lauf versucht es wieder
     if neu_weg: merken(g, neu_weg)
     return n, meld
@@ -105,7 +105,7 @@ def merken(g, neu):
     for _ in range(4):
         f = tempfile.mktemp(); m = g.get_v(GEMERKT, f); D = json.load(open(f, encoding="utf-8-sig")) if m else {}
         if not isinstance(D, dict): return
-        D = dict(sorted({**D, **neu}.items(), key=lambda x: x[1])[-1000:]); json.dump(D, open(f, "w", encoding="utf-8"), indent=1)
+        D = dict(sorted({**D, **neu}.items(), key=lambda x: x[1])[-2000:]); json.dump(D, open(f, "w", encoding="utf-8"), indent=1)
         try: g.put(GEMERKT, f, m.get("eTag") if m else None, neu=not m); return
         except RuntimeError as e:
             if str(e) != "geändert": raise
