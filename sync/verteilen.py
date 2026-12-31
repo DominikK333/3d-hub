@@ -898,7 +898,8 @@ class Verteiler:
             except (Warten, RuntimeError) as e: self.warn.append(str(e))
             except Exception as e: self.warn.append("Dateien nicht ausgewertet (%s)" % type(e).__name__)
             try:
-                if ok: import vorschau; vorschau.lauf(self)  # Bilder der Druckteile und Baugruppen (vorschau.py); ohne numpy/Pillow einfach nicht
+                vo = tempfile.mkdtemp()  # Bilder der Druckteile und Baugruppen: vorschau.py liegt wie hub_sync.py in OneDrive; ohne numpy/Pillow einfach nicht
+                if ok and self.g.get("00_HUB/System/vorschau.py", os.path.join(vo, "vorschau.py")): import sys; sys.path.insert(0, vo); import vorschau; vorschau.lauf(self)
             except (Warten, RuntimeError) as e: self.warn.append(str(e))
             except Exception as e: self.warn.append("Vorschau nicht gemacht (%s)" % type(e).__name__)
             try:
