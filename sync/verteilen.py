@@ -898,6 +898,10 @@ class Verteiler:
             except (Warten, RuntimeError) as e: self.warn.append(str(e))
             except Exception as e: self.warn.append("Dateien nicht ausgewertet (%s)" % type(e).__name__)
             try:
+                if ok: import vorschau; vorschau.lauf(self)  # Bilder der Druckteile und Baugruppen (vorschau.py); ohne numpy/Pillow einfach nicht
+            except (Warten, RuntimeError) as e: self.warn.append(str(e))
+            except Exception as e: self.warn.append("Vorschau nicht gemacht (%s)" % type(e).__name__)
+            try:
                 if ok: self.belege()
             except (Warten, RuntimeError) as e: self.warn.append(str(e))
             except Exception as e: self.warn.append("Belege nicht aufgelistet (%s)" % type(e).__name__)
@@ -1187,6 +1191,7 @@ class Verteiler:
         art = dict(self.ev); R = {}; IO = sorted(self.inv_ordner(self.B), key=len); verteilt = {str(l.get("projekt")) for l in self.prot if (l.get("t") or 0) > self.alt_t}
         for i, r, e in self.B:
             if i not in art or r.startswith((EIN + "/", ARCHIV + "/")): continue
+            if e[1] == "Uebersicht_Druckteile.jpg" or r in (self.st.get("vb_stl") or []): continue  # selbst erzeugte Vorschau (vorschau.py): keine Meldung
             t = r.split("/"); io = next((q for q in IO if r.startswith(q)), None); pid = self.zg.get(i, (None, ""))[0]; b = next((self.basis(p) for p in self.projekte() if str(p["id"]) == pid and self.zg[i][1] == "eigen"), None)
             o = io.rstrip("/") if io else "/".join((b.split("/") + r[len(b) + 1:].split("/")[:1])[: len(b.split("/")) + (1 if "/" in r[len(b) + 1:] else 0)]) if b else "/".join(t[:2]) if len(t) > 2 else t[0]
             R.setdefault((o, pid), []).append((i, e))
