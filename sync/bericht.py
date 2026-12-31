@@ -266,7 +266,7 @@ def bericht(g, jetzt=None):
     if any(isinstance(e, dict) and e.get("id") == kid for e in alt or []): return None
     P = punkte(g, art, jetzt); stark = {"rot": 0, "gelb": 1, "gruen": 2}; P.sort(key=lambda x: stark[x[0]]); a = P[0][0]
     K = [k for q, _, k in P if k and q != "gruen"] or ["Alles läuft"] + [k for q, _, k in P if k]
-    return dict(id=kid, t=int(jetzt.timestamp() * 1000), quelle="bericht", geraet="github", titel="GitHub-%sbericht" % art, text=kurz(" · ".join(K), 140), stufe={"rot": "fehler", "gelb": "warn", "gruen": "ok"}[a], link="#mitteilungen", mehr=[{"rot": "🔴 ", "gelb": "🟡 ", "gruen": "🟢 "}[q] + t for q, t, _ in P])
+    return dict(id=kid, t=int(jetzt.timestamp() * 1000), quelle="bericht", geraet="github", immer=True, titel="GitHub-%sbericht" % art, text=kurz(" · ".join(K), 140), stufe={"rot": "fehler", "gelb": "warn", "gruen": "ok"}[a], link="#mitteilungen", mehr=[{"rot": "🔴 ", "gelb": "🟡 ", "gruen": "🟢 "}[q] + t for q, t, _ in P])
 
 
 def lauf(g, jetzt=None):
