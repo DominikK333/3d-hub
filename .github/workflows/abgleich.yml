@@ -18,6 +18,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -q openpyxl requests pywebpush
+      - run: pip install -q numpy pillow cascadio || true  # Vorschaubilder: fehlt etwas, läuft der Abgleich trotzdem
       - name: Abgleich
         env:
           MS_REFRESH_TOKEN: ${{ secrets.MS_REFRESH_TOKEN }}
