@@ -74,6 +74,18 @@ def put(rel, src, etag=None, neu=False, frei=False):
         if r.status_code not in ((200, 201) if letzter else (202,)): raise RuntimeError("Upload unvollständig (%d)" % r.status_code)  # 202 beim letzten Block heisst: noch nicht fertig – nie als gespeichert zählen
         fertig = letzter
     if not fertig: raise RuntimeError("Upload unvollständig")
+def kopien_weg(hoechstens=30):
+    """Konfliktkopien der Statusdatei und der Versandliste nach _zu_loeschen verschieben, nie löschen (Dominik, 31.12.2026). Beide liest niemand, gelesen wird nur die Datei ohne Zusatz. Erst nach zwei Stunden, damit OneDrive am PC fertig ist."""
+    L = [c for o, n in (("00_HUB/System", "laptop_status"), ("00_HUB/System/push", "gesendet")) for c in children(o) if "file" in c and re.fullmatch(n + r"-(?:Dominik|Laptop_onway)(?:-\d+)?\.json", str(c.get("name") or ""), re.I) and datetime.fromisoformat(c["lastModifiedDateTime"].replace("Z", "+00:00")).timestamp() < time.time() - 7200]
+    if not L: return
+    z = meta("_zu_loeschen/Konfliktkopien_Status")
+    if not z:
+        w = meta("_zu_loeschen")
+        if not w: return
+        r = S.post("https://graph.microsoft.com/v1.0/me/drive/items/%s/children" % w["id"], json={"name": "Konfliktkopien_Status", "folder": {}, "@microsoft.graph.conflictBehavior": "fail"}, timeout=30)
+        if r.status_code != 201: return
+        z = r.json()
+    for c in L[:hoechstens]: S.patch("https://graph.microsoft.com/v1.0/me/drive/items/" + c["id"], json={"parentReference": {"id": z["id"]}, "name": c["name"].replace(".json", "_%d.json" % int(time.time()))}, timeout=30)
 def children(rel, streng=False):
     """Alle Einträge eines Ordners (auch weitere Seiten). streng: Lesefehler als Unklar statt leerer Liste."""
     out = []; url = G + q(rel) + ":/children?$top=200"
@@ -1496,6 +1508,8 @@ def main():
         if dz:
             for nm, iid, _ in extra:
                 S.patch("https://graph.microsoft.com/v1.0/me/drive/items/" + iid, json={"parentReference": {"id": dz["id"]}, "name": nm.replace(".json", "_%d.json" % int(time.time()))}, timeout=30)
+    try: kopien_weg()
+    except Exception: pass  # nur Aufräumen: der nächste Lauf versucht es wieder
     # fehler: sichtbarer Text aus dem Hochladen oder leer
     txt = "; ".join(t for t in [str(fehler) if fehler else "", str(globals().get("TEILE_UNKLAR") or ""), (globals().get("VT_LAUF") or {}).get("t", ""), "" if bk_ok else str(BK), ("Offerte/Rechnung: Fehler (%s) – nächster Lauf versucht es nochmals" % rg_err) if rg_err else "", ("Offerte/Rechnung: OneDrive bei %d Auftrag/Aufträgen nicht lesbar – nächster Lauf" % len(RG_UNKLAR)) if RG_UNKLAR else "", ("Offerte/Rechnung: %d Rückmeldung(en) unlesbar, nicht passend oder mit Fehler – im Hub als Fehler markiert" % (globals().get("RG_Z") or {}).get("unlesbar", 0)) if (globals().get("RG_Z") or {}).get("unlesbar") else "", ("Offerte/Rechnung: %d Auftrag/Aufträge konnten nicht zurückgezogen werden – bitte im Rechnungsordner prüfen" % (globals().get("RG_Z") or {}).get("storno_fehler", 0)) if (globals().get("RG_Z") or {}).get("storno_fehler") else ""] if t) or "ok"
     log({"zeit": datetime.now(timezone.utc).isoformat(), "ok": not fehler and bk_ok and not str((globals().get("VT_LAUF") or {}).get("t", "")).startswith("FEHLER") and not rg_err and not RG_UNKLAR and not (globals().get("RG_Z") or {}).get("unlesbar") and not (globals().get("RG_Z") or {}).get("storno_fehler"), "hochgeladen": up, "konfliktkopien": len(extra), **({"rechnungsauftraege": rg_neu} if rg_neu else {}), **({"rechnungen_uebernommen": rg_ue} if rg_ue else {}), "text": txt, **({"backup": BK} if BK else {})})
