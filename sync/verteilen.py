@@ -14,7 +14,7 @@ WURZEL = {"projekt": "11_Projekte", "kunde": "02_Kundenauftraege"}; ARCHIV = "99
 UNTER = ("Eingaben", "Bilder", "Dokumente", "Konstruktionen", "Modelle", "Slices"); EUNTER = ("01_Input", "02_Konzept", "03_Modell")
 FACHNAME = {"eingaben": "Eingaben", "konstruktionen": "Konstruktionen", "konstruktion": "Konstruktionen", "modelle": "Modelle", "modell": "Modelle", "slices": "Slices", "slice": "Slices", "bilder": "Bilder", "bild": "Bilder", "fotos": "Bilder", "foto": "Bilder", "dokumente": "Dokumente", "dokument": "Dokumente", "pdf": "Dokumente", "pdfs": "Dokumente"}
 LINKZIEL = {"Konstruktionen": "04_Konstruktionen", "Modelle": "05_Modelle", "Slices": "06_Slices"}
-INVENTOR = (".ipt", ".iam", ".idw", ".ipn", ".ipj", ".ide"); CAD = INVENTOR + (".step", ".stp", ".dwg", ".dxf", ".f3d", ".f3z", ".sldprt", ".sldasm", ".slddrw", ".sat", ".igs", ".iges", ".scad", ".fcstd")
+INVENTOR = (".ipt", ".iam", ".idw", ".ipn", ".ipj", ".ide"); CAD = INVENTOR + (".step", ".stp", ".dwg", ".dxf", ".f3d", ".f3z", ".sldprt", ".sldasm", ".slddrw", ".sat", ".igs", ".iges", ".scad", ".fcstd", ".sc", ".scprt", ".scasm", ".scdwg", ".solidcraft")
 NETZ = (".stl", ".obj", ".ply", ".amf", ".glb", ".gltf", ".off"); SLICE = (".gcode", ".bgcode"); LISTE = (".xlsx", ".xls", ".csv", ".pdf", ".docx", ".doc", ".txt", ".md", ".url")
 BILD = (".png", ".jpg", ".jpeg", ".webp", ".heic", ".gif", ".bmp"); DOK = (".pdf", ".docx", ".doc", ".odt", ".rtf", ".xlsx", ".xls", ".ods", ".csv", ".pptx", ".ppt", ".odp"); TON = (".m4a", ".mp3", ".wav", ".ogg", ".webm", ".aac")
 ZUSTAND = ("offen", "grund", "seit", "vorschlag", "namen", "ids", "ordner", "gruppe", "laeuft", "fertig", "ziel", "lauf", "anzahl", "zurueck"); VORSCHLAG = ("art", "name", "kunde", "projekt_id")
@@ -1150,7 +1150,7 @@ class Verteiler:
     def sorte(r, n):
         e = endung(n)
         if n.lower().endswith(".gcode.3mf") or e in SLICE or e == ".3mf" and re.search(r"(^|/)(06_)?slices(/|$)", r, re.I): return "S"
-        return "M" if e in NETZ + (".3mf",) else "K" if e in CAD + (".sc",) else "B" if e in BILD else "D"
+        return "M" if e in NETZ + (".3mf",) else "K" if e in CAD else "B" if e in BILD else "D"
     def ablage(self):
         """Pro offenem Projekt: welche Dateien gibt es dazu und wo liegen sie? Felder ablage, ablage_z (Anzahl), ablage_doppelt."""
         B = self.B = self.bestand(); Z = self.zg = self.gehoert(B); IO = sorted(self.inv_ordner(B), key=len); D = {}; sek = lambda e: int(e[4] or e[3])
