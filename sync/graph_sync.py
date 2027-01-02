@@ -420,10 +420,50 @@ def eng_richt(p, d):
     n = nur_d(p); L = lambda k: [e for e in x.get(k) or [] if isinstance(e, dict)] if isinstance(x.get(k), list) else []; pf = lambda e: str(e.get("pfad") or e.get("name") or "")
     da = {pf(e) for e in L("dateien")}; mit = any(CADF.search(f) for f in da)
     return 0.25 if n == "slice" else (0.25 if mit else 1) if n else 1 if not mit and any(e.get("von") != "Upload" and pf(e) not in da and CADF.search(pf(e)) for e in L("modelle")) else None
+def pl_x(x):
+    """Gehört der Eintrag zu einer Druckplatte? Dann steht jede Farbe der Platte als eigener Eintrag da, zusammengehalten über pl.k (wie plX in index.html)."""
+    q = x.get("pl") if isinstance(x, dict) else None
+    return q if isinstance(q, dict) and isinstance(q.get("k"), str) and q["k"] else None
+def pl_zeilen(pos, zus=0):
+    """Zeilen für Offerte und Rechnung: jedes Teil einzeln, auch wenn mehrere auf einer Platte liegen. Höchstens 12: sonst wird zuerst die Platte mit den meisten Teilen zu einer Zeile (genau gleich wie plZeilen in index.html)."""
+    G = []; M = {}
+    for x in pos:
+        q = pl_x(x); k = q["k"] + "|" + str(int(_n(x.get("anzahl")) or 1)) if q else None
+        if k is None: G.append([x])
+        elif k in M: M[k].append(x)
+        else: M[k] = [x]; G.append(M[k])
+    Z = []
+    for g in G:
+        x = g[0]; n = _n(x.get("anzahl")) or 1
+        if not pl_x(x): z = [{"teil": str(x.get("teil") or "Teil"), "n": n, "s": 1, "m": [(x, _n(x.get("gramm")), _n(x.get("minuten")))]}]; Z.append((z, z)); continue
+        O = {}; ok = True
+        for y in g:
+            o = pl_x(y).get("o")
+            if not isinstance(o, list) or not o: ok = False; break
+            for q in o:
+                if not (isinstance(q, list) and len(q) == 3 and isinstance(q[0], str) and q[0].strip(WS) and _n(q[1]) >= 1 and _n(q[2]) >= 0): ok = False; break
+                e = O.setdefault(q[0], {"st": _n(q[1]), "m": []})
+                if _n(q[2]) > 0: e["m"].append((y, _n(y.get("gramm")) * _n(q[2]) / e["st"], _n(y.get("minuten")) * _n(q[2]) / e["st"]))
+            if not ok: break
+        ok = ok and all(e["m"] for e in O.values())
+        grob = [{"teil": ", ".join(O) if ok else str(pl_x(x).get("n") or x.get("teil") or "Teil"), "n": n, "s": sum(e["st"] for e in O.values()) if ok else 1, "m": [(y, _n(y.get("gramm")), _n(y.get("minuten"))) for y in g]}]
+        Z.append(([{"teil": k, "n": n * e["st"], "s": 1, "m": e["m"]} for k, e in O.items()] if ok else grob, grob))
+    f = [z[0] for z in Z]
+    while sum(len(z) for z in f) + zus > 12:
+        i = max(range(len(f)), key=lambda i: (len(f[i]), -i)) if f else 0
+        if not f or len(f[i]) < 2: break
+        f[i] = Z[i][1]
+    return [z for l in f for z in l]
+def pl_text(z, t):
+    """Beschreibung einer Zeile (wie plText in index.html)."""
+    m = z["m"]; x = m[0][0]
+    suf = " (" + (" ".join(v for v in [x.get("material"), x.get("farbe")] if v) if len(m) == 1 else "/".join(dict.fromkeys(str(y.get("material")) for y, _, _ in m if y.get("material"))) + ", %d Farben" % len(m)) + (", %d g" % _jr(sum(g for _, g, _ in m)) if t == "Nur Filament" else "") + ")"
+    tl = z["teil"]
+    return (tl[:max(20, 89 - len(suf))] + "…" if len(tl) + len(suf) > 90 else tl) + suf
 def ready(p):
     if nur_d(p): return bool(zusatz(p))
     pos = [x for x in (p.get("positionen") or []) if (_n(x.get("anzahl")) or 1) > 0]
-    return 0 < len(pos) and len(pos) + len(zusatz(p)) <= 12 and all(_n(x.get("gramm")) > 0 for x in pos)
+    return 0 < len(pos) and len(pl_zeilen(pos, len(zusatz(p)))) + len(zusatz(p)) <= 12 and all(_n(x.get("gramm")) > 0 for x in pos)
 def fix_rest(P, M, D):
     """Rest eines Fixpreises (D Rappen) auf Stückpreise verteilen – genau gleich wie fixRest in der App."""
     n = len(P)
@@ -651,20 +691,20 @@ def positionen(p, fil, alt=False):  # alt: Formel bis 202612220454 (Preis der Sp
     if not vk_ok(p.get("verkaufspreis")): raise ValueError("Fixpreis ungültig – 0 oder mehr eintragen, oder leer lassen")
     miss = [str(x.get("teil")) for x in pos if not _n(x.get("gramm")) > 0]
     if miss: raise ValueError("Gramm fehlen bei: " + ", ".join(miss) + " – zuerst slicen oder eintragen")
-    zus = zusatz(p)
-    if len(pos) + len(zus) > 12: raise ValueError("Mehr als 12 Positionen (Teile und Engineering) – das Rechnungstool fasst höchstens 12" if zus else "Mehr als 12 Teile – das Rechnungstool fasst höchstens 12 Positionen")
+    zus = zusatz(p); Z = pl_zeilen(pos, len(zus))
+    if len(Z) + len(zus) > 12: raise ValueError("Mehr als 12 Positionen (Teile und Engineering) – das Rechnungstool fasst höchstens 12" if zus else "Mehr als 12 Teile – das Rechnungstool fasst höchstens 12 Positionen")
     msatz = FS["masch_g"] if ptyp(p).startswith("Gewerblich") and not alt else FS["masch"]; alt = alt is True  # alt=3: heutige Formel mit dem früheren Maschinensatz (bis 202612231059)
-    t = ptyp(p); stk = sum((_n(x.get("anzahl")) or 1) for x in pos); rows = []
-    for x in pos:
-        n = _n(x.get("anzahl")) or 1; g = _n(x.get("gramm")); kg = _kgx(fil, x) if alt else kg_satz(x.get("material"))
-        h = _n(x.get("minuten")) / 60 if _n(x.get("minuten")) else g / FS["gph"]
-        filk = g / 1000 * kg; kost = (filk + (h * FS["kw"] * FS["strom"] + h * msatz)) * (1 + FS["fehl"]);  # Zuschlag auf Material, Strom und Maschine – wie Spalte L im Rechnungstool
-        arb = (FS["nach"] + FS["einr"] / stk) / 60
+    t = ptyp(p); stk = sum(z["n"] * z["s"] for z in Z); rows = []  # Teile, auch wenn eine Platte zu einer Zeile zusammengefasst ist
+    for z in Z:
+        filk = 0.0; kst = 0.0
+        for x, g, mi in z["m"]:
+            kg = _kgx(fil, x) if alt else kg_satz(x.get("material")); h = mi / 60 if mi else g / FS["gph"]
+            filk += g / 1000 * kg; kst += h * FS["kw"] * FS["strom"] + h * msatz
+        kost = (filk + kst) * (1 + FS["fehl"])  # Zuschlag auf Material, Strom und Maschine – wie Spalte L im Rechnungstool
+        arb = z["s"] * (FS["nach"] + FS["einr"] / stk) / 60  # pro Teil
         u = (filk if alt else filk * (1 + FS["fehl"])) if t == "Nur Filament" else kost if t == "Material (ohne Lohn)" else kost + arb * FS["freunde"] if t == "Freunde" else kost + arb * FS["gewerbe"]
         if t == "Gewerblich + Marge": u *= 1 + FS["marge"]
-        suf = " (" + " ".join(v for v in [x.get("material"), x.get("farbe")] if v) + (", %d g" % _jr(g) if t == "Nur Filament" else "") + ")"
-        tl = str(x.get("teil") or "Teil")
-        rows.append({"beschreibung": (tl[:max(20, 89 - len(suf))] + "…" if len(tl) + len(suf) > 90 else tl) + suf, "menge": n, "u": u})
+        rows.append({"beschreibung": pl_text(z, t), "menge": z["n"], "u": u})
     vk = p.get("verkaufspreis"); fix = _n(vk) if vk not in (None, "") else None
     if fix is not None:
         su = sum(r["u"] * r["menge"] for r in rows) or 1
@@ -702,7 +742,7 @@ def sig(p, fil=None, alt=False):
     try: pr = [r["preis"] for r in positionen(p, fil or [], alt)]
     except Exception: pr = None
     alt = alt is True
-    a = [[[x.get("teil"), x.get("material"), x.get("farbe"), num(x.get("gramm")), num(_n(x.get("anzahl")) or 1), num(x.get("minuten"))] for x in pos], ptyp(p), (num(p.get("verkaufspreis")) if isinstance(p.get("verkaufspreis"), float) else p.get("verkaufspreis")),
+    a = [[[x.get("teil"), x.get("material"), x.get("farbe"), num(x.get("gramm")), num(_n(x.get("anzahl")) or 1), num(x.get("minuten"))] + ([[[pl_text(z, ptyp(p)), num(z["n"])] for z in pl_zeilen(pos, len(zusatz(p)))]] if i == 0 and any(pl_x(y) for y in pos) else []) for i, x in enumerate(pos)], ptyp(p), (num(p.get("verkaufspreis")) if isinstance(p.get("verkaufspreis"), float) else p.get("verkaufspreis")),
          [num(_jr((_kgx(fil or [], x) if alt else kg_satz(x.get("material"))) * 100) / 100) for x in pos], pr]  # inkl. Kilopreis und der daraus berechneten Stückpreise (wie die App)
     return json.dumps(a + (zusatz_sig(p) if pr is not None else []), ensure_ascii=False, separators=(",", ":"))
 def rg_faehig(p):  # nur echte Kundenaufträge – eigene Projekte und Geschenke nie
@@ -745,9 +785,11 @@ def rg_sig_fp(s0):
         if not isinstance(s, list) or not isinstance(s[0], list) or not isinstance(s[4], list): return None
         t = s[1]; R = []; num = lambda v: int(v) if float(v).is_integer() else float(v)
         x5 = s[5][3] if len(s) > 5 and isinstance(s[5], list) and len(s[5]) > 3 and isinstance(s[5][3], list) else None
-        if len(s) > 5 and (x5 is None or len(s[4]) != len(s[0]) + len(x5)): return None
-        if len(s) <= 5 and len(s[4]) not in (len(s[0]), len(s[0]) + 1): return None
-        for i, x in enumerate(s[0]):
+        pz = s[0][0][6] if s[0] and len(s[0][0]) > 6 and isinstance(s[0][0][6], list) else None; nz = len(pz if pz is not None else s[0])  # Druckplatten: die Zeilen stehen schon fertig da
+        if len(s) > 5 and (x5 is None or len(s[4]) != nz + len(x5)): return None
+        if len(s) <= 5 and len(s[4]) not in (nz, nz + 1): return None
+        for i, z in enumerate(pz or []): R.append([str(z[0]).strip(WS), num(z[1]), _jr(float(s[4][i]) * 100)])
+        for i, x in enumerate(s[0] if pz is None else []):
             suf = " (" + " ".join(str(v) for v in [x[1], x[2]] if v) + (", %d g" % _jr(float(x[3])) if t == "Nur Filament" else "") + ")"; tl = str(x[0] or "Teil")
             R.append([((tl[:max(20, 89 - len(suf))] + "…" if len(tl) + len(suf) > 90 else tl) + suf).strip(WS), num(x[4]), _jr(float(s[4][i]) * 100)])
         for b in x5 or []: R.append([str(b).strip(WS), 1, _jr(float(s[4][len(R)]) * 100)])
