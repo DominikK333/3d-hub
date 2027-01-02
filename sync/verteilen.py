@@ -1240,7 +1240,8 @@ class Verteiler:
             except (Warten, self.g.Unklar) as e: ganz = False; self.warn.append(str(e))
         if ganz: self.st["sl"]["d"] = {k: v for k, v in self.st["sl"].get("d", {}).items() if k in self.sl_da}
     def sl_projekt(self, p, F):
-        D = [self.sl_datei(f) for f in F if f["name"].lower().endswith(".3mf")]; E, U = sl_zuordnen([x.get("teil") for x in p["positionen"] if isinstance(x, dict)], D, p.get("sl_zu"))
+        pl = {str(x["pl"].get("f")) for x in p["positionen"] if isinstance(x, dict) and isinstance(x.get("pl"), dict)}  # Druckplatten: ihre Datei ist schon verknüpft
+        D = [self.sl_datei(f) for f in F if f["name"].lower().endswith(".3mf") and f["id"] not in pl]; E, U = sl_zuordnen([x.get("teil") for x in p["positionen"] if isinstance(x, dict)], D, p.get("sl_zu"))
         T = sl_namen(x.get("teil") for x in p["positionen"] if isinstance(x, dict)); O = {d["id"]: [o for q in d.get("p") or [] for o in q["obj"]] for d in D}
         for e in E:  # Modell nach dem Slicen nochmals geändert? Es zählt, was zum Teil passt, was wie die Druckdatei heisst und was als Objekt auf der Platte liegt
             k = sl_k(e["teil"]); nah = {sl_k(stamm(n)) for n in [e["n"]] + [o for o in O.get(e["id"], []) if sl_passt(o, T) <= {k}]}
